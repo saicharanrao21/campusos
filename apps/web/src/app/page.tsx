@@ -68,6 +68,14 @@ export default function HomePage() {
       icon: <Building2 size={22} aria-hidden="true" />,
     },
     {
+      href: '/attendance',
+      title: 'Attendance, Timetable & Offline Sync',
+      description:
+        'Subject allocations, clash-free timetable auto-generation, staff substitutions, rapid attendance, durable offline queue sync, correction approvals, and leaves.',
+      badge: 'Phase 7 Live',
+      icon: <GraduationCap size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

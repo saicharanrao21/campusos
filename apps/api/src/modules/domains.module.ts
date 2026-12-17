@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuditAndOutboxService } from '../common/audit.service.js';
 import { AuditController } from './compliance/audit.controller.js';
 import { HealthController } from './health/health.controller.js';
+import { AcademicsModule } from './academics/academics.module.js';
 import { AdmissionsModule } from './admissions/admissions.module.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { MigrationModule } from './migration/migration.module.js';
@@ -41,6 +42,7 @@ export const BOUNDED_CONTEXTS = [
     AdmissionsModule,
     StudentsModule,
     MigrationModule,
+    AcademicsModule,
   ],
   controllers: [
     HealthController,
