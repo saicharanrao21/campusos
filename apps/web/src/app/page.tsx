@@ -76,6 +76,14 @@ export default function HomePage() {
       icon: <GraduationCap size={22} aria-hidden="true" />,
     },
     {
+      href: '/finance',
+      title: 'Fees, Receipts & Double-Entry Ledger',
+      description:
+        'Fee structures in integer paise, idempotent UPI/cash collections, signed webhook verification, capped refunds with reversal journals, bank reconciliation, and Tally XML.',
+      badge: 'Phase 8 Live',
+      icon: <Building2 size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

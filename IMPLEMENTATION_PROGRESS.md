@@ -1,7 +1,7 @@
 # CampusOS Implementation Progress Ledger
 
-- **Current Phase**: Phase 6 Complete → Ready to start **Phase 7** (`Attendance and timetable foundations; offline teacher workflow; SMS/push alert hooks`)
-- **Last Completed Phase**: Phase 6 (`Migration studio: CSV/XLSX mapping, dry run, row errors, duplicates, rollback, export/exit`)
+- **Current Phase**: Phase 8 Complete → Starting **Phase 9** (`Exams, question bank, CBT, grading/moderation, report cards, NEP HPC`)
+- **Last Completed Phase**: Phase 8 (`Fees and finance: fee structures, collections, payment gateway sandbox, receipts, ledger, refunds, reconciliation`)
 - **Traceability Matrix**: [TRACEABILITY_MATRIX.csv](docs/traceability/TRACEABILITY_MATRIX.csv) (155 features `CAT-001`..`CAT-155` mapped)
 - **Roles Matrix**: [ROLES_PERMISSION_MATRIX.csv](docs/traceability/ROLES_PERMISSION_MATRIX.csv) (20 roles `ROLE-001`..`ROLE-020`)
 - **Workflow Matrix**: [WORKFLOW_MATRIX.csv](docs/traceability/WORKFLOW_MATRIX.csv) (20 workflows `WFL-001`..`WFL-020`)
@@ -18,9 +18,11 @@
 | 3 | School setup: academic year, calendar, grades, sections, subjects, roles, campuses | `7e83e8b` | COMPLETED | `CAT-013`..`CAT-020`, `WFL-001`, `TST-008` | Reversible migration `0004` + `18/18` TS unit/PostgreSQL Campus-RLS tests + `12/12` full-stack Playwright WCAG 2.2 AA E2E passed | None connected |
 | 4 | Admissions CRM and applicant portal; full enquiry-to-enrolment | `4857cc1` | COMPLETED | `CAT-021`..`CAT-031`, `CAT-127`, `WFL-003`, `TST-009` | Reversible migration `0005` + `19/19` TS unit/PostgreSQL RLS/Capacity/Dedupe/Convert tests + `14/14` full-stack Playwright WCAG 2.2 AA E2E passed | Sandbox payment receipts verified; live `INT-001..005` await Phases 8 & 10 |
 | 5 | Student 360/family, guardians, consent, documents, lifecycle, transfer, certificates | `40fbe26` | COMPLETED | `CAT-032`..`CAT-041`, `CAT-144` (PARTIAL), `WFL-005`, `WFL-013`, `WFL-014`, `WFL-015`, `TST-010` | Reversible migration `0006` + `20/20` TS unit/PostgreSQL RLS/Guardian/Consent/Health/Transfer/Rollover/QR Cert tests + `16/16` full-stack Playwright WCAG 2.2 AA E2E passed | None connected (`outbox_events` ready for Phase 10+) |
-| 6 | Migration studio: CSV/XLSX mapping, dry run, row errors, duplicates, rollback, export/exit | Phase 6 commit | COMPLETED | `CAT-042`, `CAT-139` (PARTIAL), `CAT-145` (Export), `WFL-004`, `WFL-019` (PARTIAL), `TST-011` | Reversible migration `0007` + `21/21` TS unit/PostgreSQL CSV+XLSX Dry-Run/Merge/Rollback/Export tests + `18/18` full-stack Playwright WCAG 2.2 AA E2E passed | None external (zero-CVE pure-TS CSV/XLSX parser) |
-| 7 | Attendance and timetable foundations; offline teacher workflow; SMS/push alert hooks | — | IN_PROGRESS (Next) | `CAT-045`..`CAT-051`, `CAT-108`, `CAT-124`, `CAT-155`, `WFL-006`, `WFL-007`, `TST-012` | Starting next | Pending (`INT-002`/`INT-005` outbox alert hooks) |
-| 8–19 | Subsequent phased roadmap | — | NOT_STARTED | `CAT-052`..`CAT-155` per `TRACEABILITY_MATRIX.csv` | Pending Phase 7 | Pending |
+| 6 | Migration studio: CSV/XLSX mapping, dry run, row errors, duplicates, rollback, export/exit | `35997f8` | COMPLETED | `CAT-042`, `CAT-139` (PARTIAL), `CAT-145` (Export), `WFL-004`, `WFL-019` (PARTIAL), `TST-011` | Reversible migration `0007` + `21/21` TS unit/PostgreSQL CSV+XLSX Dry-Run/Merge/Rollback/Export tests + `18/18` full-stack Playwright WCAG 2.2 AA E2E passed | None external (zero-CVE pure-TS CSV/XLSX parser) |
+| 7 | Attendance and timetable foundations; offline teacher workflow; SMS/push alert hooks | `f8f257e` | COMPLETED | `CAT-045`..`CAT-051`, `CAT-155` (Sync), `WFL-006` (PARTIAL), `WFL-007`, `TST-012` | Reversible migration `0008` + `22/22` TS unit/PostgreSQL ABAC/Timetable/Sync tests + `20/20` Playwright WCAG 2.2 AA E2E + all 8 Flutter `melos` tests passed | Absent/timetable alerts emit `outbox_events` cleanly; live `INT-002`/`005` dispatch awaits Phase 10 |
+| 8 | Fees and finance: fee structures, collections, payment gateway sandbox, receipts, ledger, refunds, reconciliation | HEAD | COMPLETED | `CAT-065`..`CAT-079`, `CAT-148`, `WFL-009`, `WFL-010`, `TST-013`, `TST-014` | [PHASE_8_REPORT.md](docs/reports/PHASE_8_REPORT.md) | `CAT-068`/`CAT-079` gated ADR-007; live `INT-001`/`INT-008` Phase 16 |
+| 9 | Exams, question bank, CBT, grading/moderation, report cards, NEP 2020 HPC | — | IN_PROGRESS (Next) | `CAT-043`, `CAT-044`, `CAT-052`..`CAT-064`, `WFL-008`, `TST-015` | Starting now | `CAT-057`/`CAT-061` link LMS portal Phase 14 |
+| 10–19 | Subsequent phased roadmap | — | NOT_STARTED | `CAT-080`..`CAT-155` per `TRACEABILITY_MATRIX.csv` | Pending Phase 9 | Pending |
 
 ## Environment & Toolchain Notes
 - **Local Node**: `v24.19.0`, npm `11.17.0`; CI pins Node `24.24.0` LTS.
@@ -30,4 +32,4 @@
 - **Git**: Local repository initialized; blueprint folder `CampusOS_Ultimate_Merged_Blueprint/` preserved unmodified as specification baseline.
 
 ## Resume Cursor
-- If interrupted, resume at **Phase 7**: implement Academic Allocations, Timetable & Substitutions (`CAT-045..047`, `WFL-007`), Student Daily/Period Attendance + Leave + Correction Approval (`CAT-048..051`, `CAT-108`, `CAT-124`, `CAT-155`), deterministic offline sync queue reconciliation (`TST-012`), and SMS/Push absent alert outbox hooks (`WFL-006`).
+- If interrupted, resume at **Phase 9**: implement Curriculum/Lesson Plans/Homework/Syllabus Progress/Interventions + Exam Scheduling, Question Bank & Blueprints, CBT engine, Offline Marks Entry, Rubrics, Moderation & Approval Lock (`Teacher` cannot read unassigned class marks or publish unapproved results `TST-015`), Report Cards, Holistic Progress Cards (HPC), Admit Cards, Re-evaluation, and `/exams` UI.
