@@ -4,6 +4,7 @@ import { AuditController } from './compliance/audit.controller.js';
 import { HealthController } from './health/health.controller.js';
 import { AdmissionsModule } from './admissions/admissions.module.js';
 import { IdentityModule } from './identity/identity.module.js';
+import { MigrationModule } from './migration/migration.module.js';
 import { SupportAccessController } from './platform/support-access.controller.js';
 import { SupportAccessService } from './platform/support-access.service.js';
 import { SaasModule } from './saas/saas.module.js';
@@ -33,7 +34,14 @@ export const BOUNDED_CONTEXTS = [
 ] as const;
 
 @Module({
-  imports: [IdentityModule, SaasModule, SchoolSetupModule, AdmissionsModule, StudentsModule],
+  imports: [
+    IdentityModule,
+    SaasModule,
+    SchoolSetupModule,
+    AdmissionsModule,
+    StudentsModule,
+    MigrationModule,
+  ],
   controllers: [
     HealthController,
     TenancyController,

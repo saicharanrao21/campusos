@@ -60,6 +60,14 @@ export default function HomePage() {
       icon: <GraduationCap size={22} aria-hidden="true" />,
     },
     {
+      href: '/migration',
+      title: 'Migration Studio & Exit Export',
+      description:
+        'CSV/XLSX bulk roster mapping, fail-closed dry runs with row-level error diagnostics, atomic rollback, duplicate merge rollback, and verifiable tenant exit exports.',
+      badge: 'Phase 6 Live',
+      icon: <Building2 size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

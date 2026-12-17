@@ -64,6 +64,7 @@ test('End-to-end Student 360: admission -> APAAR ID -> DPDP consent grant/withdr
   await page.getByRole('button', { name: 'Verify Certificate Publicly' }).click();
   await expect(page.getByText(/Valid=true/)).toBeVisible();
   await page.getByRole('button', { name: 'Revoke Certificate' }).click();
+  await expect(page.getByText(/bonafide · revoked/)).toBeVisible();
   await page.getByRole('button', { name: 'Verify Certificate Publicly' }).click();
   await expect(page.getByText(/Valid=false/)).toBeVisible();
 
