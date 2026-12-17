@@ -16,6 +16,6 @@ WFL-014,Inter-Campus Student Transfer,CAT-020;CAT-039;CAT-140,5,Transfer -> elig
 WFL-015,Academic Rollover & Undo Window,CAT-015;CAT-040,5,Academic rollover -> dry run -> conflict resolution -> commit -> undo window -> audit,ROLE-004;ROLE-006;ROLE-007,NOT_STARTED,TST-010
 WFL-016,Parent-Teacher Communication & Ack,CAT-109..CAT-114;CAT-117;CAT-122,10,Parent-teacher communication -> policy -> provider -> delivery/read/ack -> escalation,ROLE-012;ROLE-017,NOT_STARTED,TST-016
 WFL-017,Omnichannel Messaging & SMS Fallback,CAT-008;CAT-107..CAT-111;CAT-114..CAT-117;CAT-149,10,SMS/WhatsApp -> template validation -> provider route -> usage debit -> callback -> retry/fallback,ROLE-004;ROLE-010,NOT_STARTED,TST-016
-WFL-018,Support Ticket & Consented Access,CAT-001;CAT-010;CAT-012,1;2,Support ticket -> triage -> scoped consented access -> resolution -> customer confirmation,ROLE-001;ROLE-004;ROLE-020,NOT_STARTED,TST-006
+WFL-018,Support Ticket & Consented Access,CAT-001;CAT-010;CAT-012,1;2,Support ticket -> triage -> scoped consented access -> resolution -> customer confirmation,ROLE-001;ROLE-004;ROLE-020,PARTIAL,TST-006
 WFL-019,Tenant Offboarding, Retention & Erasure,CAT-006;CAT-144;CAT-145,6;18,Tenant offboarding -> export -> retention/legal hold -> billing close -> deletion certificate,ROLE-001;ROLE-002;ROLE-019,NOT_STARTED,TST-024
 WFL-020,Incident Response & Recovery,CAT-011;CAT-094;CAT-141;CAT-142;CAT-143;CAT-146,18,Incident -> detect -> severity -> contain -> communicate -> recover -> postmortem,ROLE-001;ROLE-019,NOT_STARTED,TST-024

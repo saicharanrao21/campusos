@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type postgres from 'postgres';
-import * as schema from './schema/core.js';
+import * as schema from './schema/index.js';
 
 export type CampusOsDatabase = PostgresJsDatabase<typeof schema>;
 export type CampusOsTransaction = Parameters<Parameters<CampusOsDatabase['transaction']>[0]>[0];
@@ -13,6 +13,7 @@ export interface RlsTenantContext {
   campusId?: string | null;
   userId?: string;
   isPlatformAdmin?: boolean;
+  authLookup?: boolean;
 }
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -34,26 +35,35 @@ export async function withTenantContext<T>(
   ctx: RlsTenantContext,
   fn: (txDb: CampusOsTransaction) => Promise<T>,
 ): Promise<T> {
-  if (!ctx.isPlatformAdmin && !ctx.organizationId) {
-    throw new Error('Tenant RLS context requires organizationId unless isPlatformAdmin=true');
+  if (!ctx.isPlatformAdmin && !ctx.authLookup && !ctx.organizationId) {
+    throw new Error('Tenant RLS context requires organizationId unless isPlatformAdmin or authLookup');
   }
-
-  const orgId = assertValidUuidOrEmpty(ctx.organizationId, 'organizationId');
-  const schoolId = assertValidUuidOrEmpty(ctx.schoolId, 'schoolId');
-  const campusId = assertValidUuidOrEmpty(ctx.campusId, 'campusId');
-  const userId = ctx.userId ?? 'anonymous';
-  const isAdmin = ctx.isPlatformAdmin ? 'true' : 'false';
 
   const db = drizzle(sqlClient, { schema });
   return db.transaction(async (txDb) => {
-    await txDb.execute(sql`
-      SELECT
-        set_config('app.org_id', ${orgId}, true),
-        set_config('app.school_id', ${schoolId}, true),
-        set_config('app.campus_id', ${campusId}, true),
-        set_config('app.user_id', ${userId}, true),
-        set_config('app.is_platform_admin', ${isAdmin}, true)
-    `);
+    await setTenantContextInTx(txDb, ctx);
     return fn(txDb);
   });
+}
+
+export async function setTenantContextInTx(
+  txDb: CampusOsTransaction,
+  ctx: RlsTenantContext,
+): Promise<void> {
+  const orgId = assertValidUuidOrEmpty(ctx.organizationId, 'organizationId');
+  const schoolId = assertValidUuidOrEmpty(ctx.schoolId, 'schoolId');
+  const campusId = assertValidUuidOrEmpty(ctx.campusId, 'campusId');
+  const userId = assertValidUuidOrEmpty(ctx.userId, 'userId');
+  const isAdmin = ctx.isPlatformAdmin ? 'true' : 'false';
+  const authLookup = ctx.authLookup ? 'true' : 'false';
+
+  await txDb.execute(sql`
+    SELECT
+      set_config('app.org_id', ${orgId}, true),
+      set_config('app.school_id', ${schoolId}, true),
+      set_config('app.campus_id', ${campusId}, true),
+      set_config('app.user_id', ${userId}, true),
+      set_config('app.is_platform_admin', ${isAdmin}, true),
+      set_config('app.auth_lookup', ${authLookup}, true)
+  `);
 }

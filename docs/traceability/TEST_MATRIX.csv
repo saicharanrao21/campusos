@@ -3,8 +3,8 @@ TST-001,Tenancy & RLS,Cross-organization query isolation via non-superuser app r
 TST-002,Tenancy & RLS,Migration up and rollback SQL verification on clean PostgreSQL schema,Positive,Platform,Integration (Real Postgres),0,PASSED,apps/api/test/phase0.spec.ts (runMigrations up -> down -> up verified)
 TST-003,Design System & A11y,WCAG 2.2 AA contrast touch targets keyboard nav and zero axe-core violations on Web shell,Positive,Prototype/Shell,E2E (Playwright + axe-core),0,PASSED,apps/web/e2e/phase0.spec.ts (6/6 passed across 5 routes)
 TST-004,Mobile Foundation,Flutter design tokens localization (en/te/hi) and 4 app targets compile & widget test,Positive,Mobile shared,Widget/Unit (flutter test),0,PASSED,mobile/melos exec flutter analyze + flutter test passed across all 8 targets
-TST-005,Security & Auth,Revoked session or unverified client tenant header rejected across API guards,Negative,Multi-org/school/campus,Integration,1,NOT_STARTED,
-TST-006,Security & Auth,Support agent access blocked without ticket-bound approved consent window,Negative,Platform vs Tenant,Integration,1,NOT_STARTED,
+TST-005,Security & Auth,Revoked session or unverified client tenant header rejected across API guards,Negative,Multi-org/school/campus,Integration,1,PASSED,apps/api/test/phase1.spec.ts (header tamper 403 + revoked session 401 + cross-org campus 403)
+TST-006,Security & Auth,Support agent access blocked without ticket-bound approved consent window,Negative,Platform vs Tenant,Integration,1,PASSED,apps/api/test/phase1.spec.ts (unapproved assume 403 + read-only impersonation + immediate revoke 401)
 TST-007,Billing & Entitlements,Suspended tenant cannot mutate restricted write APIs while export remains audited,Negative,Tenant subscription,Integration/E2E,2,NOT_STARTED,
 TST-008,School Setup,Academic year/campus isolation prevents Campus Admin A mutating Campus B sections,Negative,Multi-campus,Integration/E2E,3,NOT_STARTED,
 TST-009,Admissions,Enquiry to enrolment conversion creates canonical student + guardian lineage without duplicates,Positive,Campus,E2E,4,NOT_STARTED,

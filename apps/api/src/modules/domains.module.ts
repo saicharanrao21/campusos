@@ -1,6 +1,12 @@
 import { Module } from '@nestjs/common';
-import { HealthController } from './health/health.controller.js';
 import { AuditAndOutboxService } from '../common/audit.service.js';
+import { AuditController } from './compliance/audit.controller.js';
+import { HealthController } from './health/health.controller.js';
+import { IdentityModule } from './identity/identity.module.js';
+import { SupportAccessController } from './platform/support-access.controller.js';
+import { SupportAccessService } from './platform/support-access.service.js';
+import { TenancyController } from './tenancy/tenancy.controller.js';
+import { TenancyService } from './tenancy/tenancy.service.js';
 
 export const BOUNDED_CONTEXTS = [
   'identity',
@@ -23,8 +29,14 @@ export const BOUNDED_CONTEXTS = [
 ] as const;
 
 @Module({
-  controllers: [HealthController],
-  providers: [AuditAndOutboxService],
-  exports: [AuditAndOutboxService],
+  imports: [IdentityModule],
+  controllers: [
+    HealthController,
+    TenancyController,
+    AuditController,
+    SupportAccessController,
+  ],
+  providers: [AuditAndOutboxService, TenancyService, SupportAccessService],
+  exports: [AuditAndOutboxService, IdentityModule],
 })
 export class DomainsModule {}

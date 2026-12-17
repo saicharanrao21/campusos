@@ -2,7 +2,7 @@ import { Global, Inject, Injectable, Module, OnModuleDestroy } from '@nestjs/com
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { MetricsService } from '../common/metrics.service.js';
-import * as schema from './schema/core.js';
+import * as schema from './schema/index.js';
 import {
   withTenantContext,
   type CampusOsDatabase,

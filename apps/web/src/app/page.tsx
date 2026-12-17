@@ -13,6 +13,14 @@ export default function HomePage() {
 
   const surfaces = [
     {
+      href: '/login',
+      title: 'Authentication & Tenant Security',
+      description:
+        'Live database-backed organization onboarding, password + TOTP MFA sign-in, session revocation, hierarchy management, and consented support grants.',
+      badge: 'Phase 1 Live',
+      icon: <ShieldCheck size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

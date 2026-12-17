@@ -10,6 +10,7 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { CORRELATION_ID_HEADER, type ApiErrorResponse } from '@campusos/contracts';
 import { DatabaseModule } from './database/db.module.js';
 import { DomainsModule } from './modules/domains.module.js';
+import { AuthSessionGuard } from './modules/identity/auth.guard.js';
 import { PermissionsGuard } from './security/permissions.guard.js';
 
 @Catch()
@@ -54,6 +55,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 @Module({
   imports: [DatabaseModule, DomainsModule],
   providers: [
+    {
+      provide: APP_GUARD,
+      useClass: AuthSessionGuard,
+    },
     {
       provide: APP_GUARD,
       useClass: PermissionsGuard,

@@ -154,16 +154,16 @@ describe.skipIf(!RUN_PG_TESTS)('Phase 0 PostgreSQL RLS & Reversible Migrations (
   const campusB1Id = randomUUID();
 
   beforeAll(async () => {
-    // Verify rollback & clean forward migration (TST-002)
+    // Verify full reversible rollback & clean forward migration (TST-002)
     await runMigrations('up', ADMIN_URL);
-    await runMigrations('down', ADMIN_URL, 1);
+    await runMigrations('down', ADMIN_URL, 10);
     const reapplied = await runMigrations('up', ADMIN_URL);
     expect(reapplied).toContain('0001_phase0_foundation.sql');
 
     adminSql = postgres(ADMIN_URL!, { max: 2 });
     appSql = postgres(APP_URL!, { max: 4 });
 
-    await withTenantContext(appSql, { isPlatformAdmin: true, userId: 'seed-admin' }, async (tx) => {
+    await withTenantContext(appSql, { isPlatformAdmin: true }, async (tx) => {
       await tx.insert(organizations).values([
         { id: orgAId, slug: `org-a-${orgAId.slice(0, 8)}`, name: 'Green Valley Trust' },
         { id: orgBId, slug: `org-b-${orgBId.slice(0, 8)}`, name: 'Sunrise Academy Trust' },
