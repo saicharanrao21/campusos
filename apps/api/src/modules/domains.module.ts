@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuditAndOutboxService } from '../common/audit.service.js';
 import { AuditController } from './compliance/audit.controller.js';
 import { HealthController } from './health/health.controller.js';
+import { AdmissionsModule } from './admissions/admissions.module.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { SupportAccessController } from './platform/support-access.controller.js';
 import { SupportAccessService } from './platform/support-access.service.js';
@@ -31,7 +32,7 @@ export const BOUNDED_CONTEXTS = [
 ] as const;
 
 @Module({
-  imports: [IdentityModule, SaasModule, SchoolSetupModule],
+  imports: [IdentityModule, SaasModule, SchoolSetupModule, AdmissionsModule],
   controllers: [
     HealthController,
     TenancyController,

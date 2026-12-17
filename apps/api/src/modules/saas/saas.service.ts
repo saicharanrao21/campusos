@@ -35,6 +35,7 @@ import {
   saasCreditNotes,
   saasInvoices,
   schools,
+  students,
   subscriptionEvents,
   subscriptions,
   tenantDomains,
@@ -96,7 +97,7 @@ export class SaasService {
   async assertEntitlementForWrite(
     tx: CampusOsTransaction,
     organizationId: string,
-    resource: 'school' | 'campus',
+    resource: 'school' | 'campus' | 'student',
   ): Promise<void> {
     const [sub] = await tx
       .select()
@@ -137,6 +138,19 @@ export class SaasService {
       if (currentCount >= plan.maxCampuses) {
         throw new ForbiddenException(
           `Plan ${plan.code} limit reached (${plan.maxCampuses} campus max). Upgrade plan to add campuses.`,
+        );
+      }
+    }
+
+    if (resource === 'student') {
+      const rows = await tx
+        .select({ count: sql<number>`count(*)::int` })
+        .from(students)
+        .where(and(eq(students.organizationId, organizationId), eq(students.status, 'active')));
+      const currentCount = rows[0]?.count ?? 0;
+      if (currentCount >= plan.maxStudents) {
+        throw new ForbiddenException(
+          `Plan ${plan.code} limit reached (${plan.maxStudents} active students max). Upgrade plan to admit more students.`,
         );
       }
     }

@@ -44,6 +44,14 @@ export default function HomePage() {
       icon: <GraduationCap size={22} aria-hidden="true" />,
     },
     {
+      href: '/admissions',
+      title: 'Admissions CRM & Enrolment',
+      description:
+        'Enquiries, follow-up SLA, campaign attribution, online applications, document verification, assessments, section waitlists, offers, and atomic student conversion.',
+      badge: 'Phase 4 Live',
+      icon: <GraduationCap size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:
@@ -63,8 +71,8 @@ export default function HomePage() {
       href: '/portal',
       title: t.portalTitle,
       description:
-        'Multi-child parent dashboard, transparent fee ledger, purpose-specific consent controls, and applicant admissions tracker.',
-      badge: 'Phase 4–5 Surface',
+        'Multi-child parent dashboard, transparent fee ledger, purpose-specific consent controls, and live applicant admissions portal.',
+      badge: 'Phase 4 Portal Live',
       icon: <Building2 size={22} aria-hidden="true" />,
     },
     {
