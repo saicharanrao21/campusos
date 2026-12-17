@@ -31,6 +31,7 @@ import {
   users,
 } from '../../database/schema/index.js';
 import type { AuthenticatedActor } from '../../security/permissions.guard.js';
+import { SaasService } from '../saas/saas.service.js';
 import {
   buildOtpAuthUri,
   generateOpaqueToken,
@@ -48,6 +49,7 @@ export class AuthService {
   constructor(
     private readonly dbService: DatabaseService,
     private readonly auditOutbox: AuditAndOutboxService,
+    private readonly saasService: SaasService,
   ) {}
 
   private getSecrets() {
@@ -147,6 +149,8 @@ export class AuthService {
             roleId: 'ROLE-002',
           })
           .returning();
+
+        await this.saasService.provisionDefaultTrialInTx(tx, org!.id, user!.id);
 
         const [device] = await tx
           .insert(devices)

@@ -33,7 +33,7 @@ export async function apiFetch<T>(
   init: RequestInit & { token?: string | null } = {},
 ): Promise<T> {
   const { token, headers, ...rest } = init;
-  const auth = token ?? getStoredTokens().accessToken;
+  const auth = token === null ? null : (token ?? getStoredTokens().accessToken);
   const res = await fetch(`${API_BASE}${path}`, {
     ...rest,
     headers: {

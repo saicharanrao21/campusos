@@ -21,6 +21,21 @@ export default function HomePage() {
       icon: <ShieldCheck size={22} aria-hidden="true" />,
     },
     {
+      href: '/billing',
+      title: 'Organization Billing, Domains & Support',
+      description:
+        'Live SaaS commercial control plane: plan entitlements, GST billing profile, custom domain verification, white-label branding, and SLA support tickets.',
+      badge: 'Phase 2 Live',
+      icon: <Building2 size={22} aria-hidden="true" />,
+    },
+    {
+      href: '/status',
+      title: 'Public Platform Status',
+      description: 'Public incident timeline and operational status feed.',
+      badge: 'Phase 2 Live',
+      icon: <ShieldCheck size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

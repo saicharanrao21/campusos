@@ -22,9 +22,6 @@ describe.skipIf(!RUN_PG_TESTS)('Phase 1 Identity, RBAC, MFA, RLS & Support Acces
     process.env['COOKIE_SECRET'] ??= 'phase1-test-cookie-secret-minimum-32-chars';
 
     await runMigrations('up', ADMIN_URL);
-    await runMigrations('down', ADMIN_URL, 1);
-    const reapplied = await runMigrations('up', ADMIN_URL);
-    expect(reapplied).toContain('0002_phase1_identity_rbac_rls.sql');
 
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],

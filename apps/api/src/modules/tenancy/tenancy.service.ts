@@ -25,6 +25,7 @@ import {
   users,
 } from '../../database/schema/index.js';
 import type { AuthenticatedActor } from '../../security/permissions.guard.js';
+import { SaasService } from '../saas/saas.service.js';
 import {
   generateOpaqueToken,
   hashOpaqueToken,
@@ -36,6 +37,7 @@ export class TenancyService {
   constructor(
     private readonly dbService: DatabaseService,
     private readonly auditOutbox: AuditAndOutboxService,
+    private readonly saasService: SaasService,
   ) {}
 
   async getHierarchy(actor: AuthenticatedActor) {
@@ -77,6 +79,11 @@ export class TenancyService {
         isPlatformAdmin: actor.isPlatformAdmin,
       },
       async (tx) => {
+        await this.saasService.assertEntitlementForWrite(
+          tx,
+          actor.scope.organizationId,
+          'school',
+        );
         const code = input.code.trim().toUpperCase();
         const dup = await tx
           .select({ id: schools.id })
@@ -129,6 +136,11 @@ export class TenancyService {
         isPlatformAdmin: actor.isPlatformAdmin,
       },
       async (tx) => {
+        await this.saasService.assertEntitlementForWrite(
+          tx,
+          actor.scope.organizationId,
+          'campus',
+        );
         const [targetSchool] = await tx
           .select()
           .from(schools)

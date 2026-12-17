@@ -27,6 +27,8 @@ async function bootstrap() {
   await app.register(fastifyHelmet);
   await app.register(fastifyCors, {
     origin: env.CORS_ORIGINS.split(',').map((s) => s.trim()),
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['content-type', 'authorization', 'x-correlation-id', 'idempotency-key'],
     credentials: true,
   });
 
