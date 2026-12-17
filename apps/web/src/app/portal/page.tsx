@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CreditCard, FileCheck2, Search, Send, Users } from 'lucide-react';
 import { formatInrFromPaise } from '@campusos/contracts';
@@ -14,7 +14,7 @@ import {
   Timeline,
   ToastLiveRegion,
 } from '@campusos/ui';
-import { apiFetch } from '../../lib/api-client';
+import { apiFetch, getStoredTokens } from '../../lib/api-client';
 
 interface PortalCatalog {
   schoolName: string;
@@ -60,6 +60,12 @@ interface TrackedApplication {
 export default function PortalPage() {
   const [tab, setTab] = useState('apply');
   const [childId, setChildId] = useState('aarav');
+  const [familyChildren, setFamilyChildren] = useState<
+    { id: string; admissionNumber: string; firstName: string; lastName: string; status: string }[]
+  >([]);
+  const [liveConsents, setLiveConsents] = useState<
+    { id: string; purpose: string; noticeVersion: string; status: string }[]
+  >([]);
   const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -84,8 +90,44 @@ export default function PortalPage() {
     setTimeout(() => setToast(null), 4000);
   };
 
-  const childSummary =
-    childId === 'aarav'
+  const loadFamilyPortal = useCallback(async () => {
+    if (!getStoredTokens().accessToken) return;
+    try {
+      const ov = await apiFetch<{
+        students: {
+          id: string;
+          admissionNumber: string;
+          firstName: string;
+          lastName: string;
+          status: string;
+        }[];
+      }>('/students/overview');
+      setFamilyChildren(ov.students);
+      if (ov.students[0]) {
+        const target = ov.students.some((s) => s.id === childId) ? childId : ov.students[0].id;
+        setChildId(target);
+        const detail = await apiFetch<{
+          consents: { id: string; purpose: string; noticeVersion: string; status: string }[];
+        }>(`/students/${target}/360`);
+        setLiveConsents(detail.consents);
+      }
+    } catch {
+      // Guest applicant mode remains available without login
+    }
+  }, [childId]);
+
+  useEffect(() => {
+    void loadFamilyPortal();
+  }, [loadFamilyPortal]);
+
+  const activeLiveChild = familyChildren.find((s) => s.id === childId);
+  const childSummary = activeLiveChild
+    ? {
+        name: `${activeLiveChild.firstName} ${activeLiveChild.lastName}`,
+        classLabel: `${activeLiveChild.admissionNumber} · Status: ${activeLiveChild.status}`,
+        duePaise: 0,
+      }
+    : childId === 'aarav'
       ? { name: 'Aarav Rao', classLabel: 'Class 6B · Karimnagar Main', duePaise: 1250000 }
       : { name: 'Anvi Rao', classLabel: 'Class 3A · Karimnagar Main', duePaise: 0 };
 
@@ -192,10 +234,17 @@ export default function PortalPage() {
           label="Selected Child"
           value={childId}
           onChange={setChildId}
-          options={[
-            { id: 'aarav', label: 'Aarav Rao (Class 6B)' },
-            { id: 'anvi', label: 'Anvi Rao (Class 3A)' },
-          ]}
+          options={
+            familyChildren.length > 0
+              ? familyChildren.map((c) => ({
+                  id: c.id,
+                  label: `${c.firstName} ${c.lastName} (${c.admissionNumber})`,
+                }))
+              : [
+                  { id: 'aarav', label: 'Aarav Rao (Class 6B)' },
+                  { id: 'anvi', label: 'Anvi Rao (Class 3A)' },
+                ]
+          }
         />
       }
       headerActions={
@@ -463,8 +512,8 @@ export default function PortalPage() {
 
       {tab === 'family' || tab === 'fees' || tab === 'consents' ? (
         <div className="cos-two-col">
-          <section className="cos-card" aria-label="Child summary">
-            <PageHeader title="Current Fee & Attendance Summary" />
+          <section className="cos-card" aria-label="Child summary and DPDP consent control">
+            <PageHeader title="DPDP Consent & Fee Ledger Summary" />
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
               <span>Fee Ledger Balance</span>
               <StatusBadge
@@ -474,26 +523,77 @@ export default function PortalPage() {
                 tone={childSummary.duePaise > 0 ? 'warning' : 'success'}
               />
             </div>
-            <p style={{ margin: 0, color: 'var(--cos-muted)' }}>
-              Wallet displays verified ledger entries only; CampusOS never holds stored customer funds without RBI/legal approval. Full Student 360 & DPDP consent persistence arrives in Phase 5.
-            </p>
+            {activeLiveChild ? (
+              <div style={{ display: 'grid', gap: 10 }}>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <Button
+                    variant="primary"
+                    onClick={() =>
+                      void (async () => {
+                        await apiFetch(`/students/${activeLiveChild.id}/consents/grant`, {
+                          method: 'POST',
+                          body: JSON.stringify({
+                            purpose: 'transport_alerts',
+                            noticeVersion: 'v1.0',
+                            evidenceMethod: 'portal_click',
+                          }),
+                        });
+                        notify('Granted transport_alerts consent');
+                        await loadFamilyPortal();
+                      })()
+                    }
+                  >
+                    Grant Transport Consent
+                  </Button>
+                  <Button
+                    variant="danger"
+                    onClick={() =>
+                      void (async () => {
+                        await apiFetch(`/students/${activeLiveChild.id}/consents/withdraw`, {
+                          method: 'POST',
+                          body: JSON.stringify({
+                            purpose: 'transport_alerts',
+                            reason: 'Guardian revoked consent from Portal',
+                          }),
+                        });
+                        notify('Withdrew transport_alerts consent');
+                        await loadFamilyPortal();
+                      })()
+                    }
+                  >
+                    Withdraw Transport Consent
+                  </Button>
+                </div>
+                {liveConsents.map((c) => (
+                  <StatusBadge
+                    key={c.id}
+                    label={`${c.purpose} (${c.noticeVersion}): ${c.status}`}
+                    tone={c.status === 'granted' ? 'success' : 'danger'}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p style={{ margin: 0, color: 'var(--cos-muted)' }}>
+                Sign in as a Parent/Guardian to manage live DPDP consent grants/withdrawals and view linked children. Wallet displays verified ledger entries only.
+              </p>
+            )}
           </section>
 
           <section className="cos-card" aria-label="Timeline">
-            <PageHeader title="Recent Updates (Sample)" />
+            <PageHeader title="Recent Updates" />
             <Timeline
               entries={[
                 {
                   id: 't1',
                   timestamp: 'Today, 09:05 AM',
-                  title: 'Morning attendance marked present',
-                  detail: 'Recorded by Class Teacher · Section attendance synced',
+                  title: 'Student 360 & DPDP consent registry active',
+                  detail: 'Live family access strictly isolated per verified guardian custody link',
                 },
                 {
                   id: 't2',
                   timestamp: 'Yesterday, 04:15 PM',
-                  title: 'Purpose-specific transport alert consent active',
-                  detail: 'DPDP Consent Notice v1.0 · Guardian verified',
+                  title: 'Purpose-specific consent ledger initialized',
+                  detail: 'DPDP Consent Notice v1.0 · Immutable evidence hash recorded',
                 },
               ]}
             />

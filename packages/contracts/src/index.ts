@@ -7,3 +7,4 @@ export * from './money.js';
 export * from './roles.js';
 export * from './saas.js';
 export * from './school-setup.js';
+export * from './students.js';

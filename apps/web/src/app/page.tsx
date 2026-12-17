@@ -52,6 +52,14 @@ export default function HomePage() {
       icon: <GraduationCap size={22} aria-hidden="true" />,
     },
     {
+      href: '/students',
+      title: 'Student 360 & Lifecycle',
+      description:
+        'Canonical Student 360, multi-guardian custody, health RBAC isolation, DPDP consents & DSRs, QR gate passes, inter-campus transfers, promotion rollover, and QR certificates.',
+      badge: 'Phase 5 Live',
+      icon: <GraduationCap size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:
