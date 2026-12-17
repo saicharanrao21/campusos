@@ -1,0 +1,231 @@
+:root {
+  --cos-ink: #14213d;
+  --cos-green: #1f6f5c;
+  --cos-green-dark: #165244;
+  --cos-green-tint: #e6f0ec;
+  --cos-chalk: #f7faf9;
+  --cos-card: #ffffff;
+  --cos-line: #dbe5e1;
+  --cos-muted: #4b5563;
+  --cos-gold: #f2a900;
+  --cos-gold-bg: #fff3d1;
+  --cos-gold-text: #664300;
+  --cos-red: #b3261e;
+  --cos-red-bg: #fce8e6;
+  --cos-radius-card: 18px;
+  --cos-radius-pill: 999px;
+  --cos-radius-control: 12px;
+  --cos-motion-ms: 200ms;
+  --cos-font-sans: "Atkinson Hyperlegible", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background-color: var(--cos-chalk);
+  color: var(--cos-ink);
+  font-family: var(--cos-font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cos-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  background: var(--cos-ink);
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cos-skip-link:focus {
+  left: 12px;
+  outline: 3px solid var(--cos-gold);
+  outline-offset: 2px;
+}
+
+.cos-focusable:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--cos-gold);
+  outline-offset: 2px;
+}
+
+.cos-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--cos-radius-pill);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform var(--cos-motion-ms) ease, background-color var(--cos-motion-ms) ease, border-color var(--cos-motion-ms) ease;
+}
+
+.cos-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.cos-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cos-btn-primary {
+  background: var(--cos-green);
+  color: #ffffff;
+}
+
+.cos-btn-primary:hover:not(:disabled) {
+  background: var(--cos-green-dark);
+}
+
+.cos-btn-secondary {
+  background: #e3ece9;
+  color: var(--cos-ink);
+}
+
+.cos-btn-secondary:hover:not(:disabled) {
+  background: #d2e2dc;
+}
+
+.cos-btn-gold {
+  background: var(--cos-gold);
+  color: var(--cos-ink);
+  font-weight: 700;
+}
+
+.cos-btn-danger {
+  background: var(--cos-red);
+  color: #ffffff;
+}
+
+.cos-btn-ghost {
+  background: transparent;
+  color: var(--cos-ink);
+}
+
+.cos-btn-ghost:hover:not(:disabled) {
+  background: var(--cos-green-tint);
+}
+
+.cos-shell {
+  display: grid;
+  grid-template-columns: 268px 1fr;
+  min-height: 100vh;
+}
+
+.cos-sidebar {
+  background: #ffffff;
+  border-right: 1px solid var(--cos-line);
+  padding: 20px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.cos-main {
+  padding: 24px clamp(16px, 3vw, 40px);
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.cos-card {
+  background: var(--cos-card);
+  border: 1px solid var(--cos-line);
+  border-radius: var(--cos-radius-card);
+  padding: 20px;
+  box-shadow: 0 4px 18px rgba(20, 33, 61, 0.04);
+}
+
+.cos-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cos-two-col {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+}
+
+.cos-input {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #9eb3aa;
+  border-radius: var(--cos-radius-control);
+  background: #ffffff;
+  color: var(--cos-ink);
+  font: inherit;
+  width: 100%;
+}
+
+.cos-mobilebar {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .cos-shell {
+    grid-template-columns: 1fr;
+  }
+  .cos-sidebar {
+    display: none;
+  }
+  .cos-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cos-two-col {
+    grid-template-columns: 1fr;
+  }
+  .cos-mobilebar {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1px solid var(--cos-line);
+    justify-content: space-around;
+    padding: 6px 8px;
+    z-index: 40;
+  }
+  .cos-main {
+    padding-bottom: 92px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

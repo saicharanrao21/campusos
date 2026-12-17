@@ -1,0 +1,16 @@
+name: campusos_mobile
+
+packages:
+  - packages/**
+  - apps/**
+
+scripts:
+  analyze:
+    exec: flutter analyze --no-fatal-infos
+    description: Analyze all CampusOS Flutter packages and app targets.
+
+  test:
+    exec: flutter test
+    packageFilters:
+      dirExists: test
+    description: Run all Flutter unit and widget tests.

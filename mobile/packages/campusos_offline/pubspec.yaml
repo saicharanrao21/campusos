@@ -1,0 +1,12 @@
+name: campusos_offline
+description: Durable offline queue, retry backoff, and deterministic conflict reconciliation engine.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+resolution: workspace
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

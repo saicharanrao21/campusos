@@ -1,0 +1,21 @@
+name: campusos_core
+description: Shared API client, auth token storage abstraction, correlation IDs, and minor-unit money formatting.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+resolution: workspace
+
+dependencies:
+  dio: ^5.8.0
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  flutter_secure_storage: ^9.2.4
+  go_router: ^15.1.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

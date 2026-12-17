@@ -1,0 +1,18 @@
+name: campusos_mobile_workspace
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+workspace:
+  - packages/campusos_design
+  - packages/campusos_l10n
+  - packages/campusos_core
+  - packages/campusos_offline
+  - apps/parent_app
+  - apps/student_app
+  - apps/teacher_app
+  - apps/driver_app
+
+dev_dependencies:
+  melos: ^6.3.0

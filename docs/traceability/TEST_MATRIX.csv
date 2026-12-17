@@ -1,0 +1,25 @@
+Test ID,Domain,Scenario,Positive/Negative,Tenant Scope,Automation Level,Phase,Status,Evidence
+TST-001,Tenancy & RLS,Cross-organization query isolation via non-superuser app role and SET LOCAL context,Negative,Multi-org (Org A vs Org B),Integration (Real Postgres),0,PASSED,apps/api/test/phase0.spec.ts (PostgreSQL 18.6 port 5433 non-superuser campusos_app)
+TST-002,Tenancy & RLS,Migration up and rollback SQL verification on clean PostgreSQL schema,Positive,Platform,Integration (Real Postgres),0,PASSED,apps/api/test/phase0.spec.ts (runMigrations up -> down -> up verified)
+TST-003,Design System & A11y,WCAG 2.2 AA contrast touch targets keyboard nav and zero axe-core violations on Web shell,Positive,Prototype/Shell,E2E (Playwright + axe-core),0,PASSED,apps/web/e2e/phase0.spec.ts (6/6 passed across 5 routes)
+TST-004,Mobile Foundation,Flutter design tokens localization (en/te/hi) and 4 app targets compile & widget test,Positive,Mobile shared,Widget/Unit (flutter test),0,PASSED,mobile/melos exec flutter analyze + flutter test passed across all 8 targets
+TST-005,Security & Auth,Revoked session or unverified client tenant header rejected across API guards,Negative,Multi-org/school/campus,Integration,1,NOT_STARTED,
+TST-006,Security & Auth,Support agent access blocked without ticket-bound approved consent window,Negative,Platform vs Tenant,Integration,1,NOT_STARTED,
+TST-007,Billing & Entitlements,Suspended tenant cannot mutate restricted write APIs while export remains audited,Negative,Tenant subscription,Integration/E2E,2,NOT_STARTED,
+TST-008,School Setup,Academic year/campus isolation prevents Campus Admin A mutating Campus B sections,Negative,Multi-campus,Integration/E2E,3,NOT_STARTED,
+TST-009,Admissions,Enquiry to enrolment conversion creates canonical student + guardian lineage without duplicates,Positive,Campus,E2E,4,NOT_STARTED,
+TST-010,Students & Privacy,Parent cannot tamper student ID to view another family record; guardian consent withdrawal revokes access,Negative,Cross-family,Integration/E2E,5,NOT_STARTED,
+TST-011,Migration Studio,Failed CSV/XLSX dry-run validation blocks partial commit and surfaces row-level errors,Negative,School,Integration/E2E,6,NOT_STARTED,
+TST-012,Attendance & Offline,Offline queue survives app restart reconciles deterministically and never overwrites server corrections,Positive/Negative,Section,Unit/Integration/Flutter,7,NOT_STARTED,
+TST-013,Finance & Ledger,Duplicate or unsigned payment webhook cannot double-post receipt; concurrent fee posting cannot duplicate receipt,Negative,School ledger,Integration/Concurrency,8,NOT_STARTED,
+TST-014,Finance & Ledger,Refund cannot exceed captured payment amount and generates reversal journal entry,Negative,School ledger,Integration,8,NOT_STARTED,
+TST-015,Exams & Academics,Teacher cannot read unassigned class marks or publish unapproved moderated results,Negative,Class/Subject,Integration/E2E,9,NOT_STARTED,
+TST-016,Communication,Retry loop cannot duplicate high-impact notification and respects quiet hours & SMS fallback,Negative/Positive,Campus,Integration,10,NOT_STARTED,
+TST-017,HR & Payroll,Payroll run locks attendance corrections and restricts salary visibility to HR Manager/Accountant,Negative/Positive,School,Integration/E2E,11,NOT_STARTED,
+TST-018,Transport & Safety,Driver cannot start trip or verify pickup outside assigned route and authorized guardian list,Negative,Route/Trip,Integration/E2E,12,NOT_STARTED,
+TST-019,Operations,Nurse clinic record hidden from unassigned Teacher; library issue enforces copy availability lock,Negative/Positive,Campus,Integration,13,NOT_STARTED,
+TST-020,LMS & Portals,Student cannot submit assessment after window lock or view other student submissions,Negative,Course/Student,Integration/E2E,14,NOT_STARTED,
+TST-021,Flutter Mobile,Parent multi-child switch and Teacher 40-student attendance <30s UX benchmark & TalkBack/VoiceOver semantics,Positive,Mobile apps,Widget/Integration/Perf,15,NOT_STARTED,
+TST-022,Edge Agent,Biometric punch deduplication clock-drift check and durable offline queue replay,Positive/Negative,Campus device,Integration,16,NOT_STARTED,
+TST-023,Analytics & AI,AI semantic query rejects arbitrary SQL and strips unauthorized PII columns/rows,Negative,Multi-role,Integration/Security,17,NOT_STARTED,
+TST-024,Compliance & DR,Erasure job blocked by active legal hold; timed backup restore matches RPO/RTO checksums,Negative/Positive,Platform/Tenant,DR Drill/Integration,18,NOT_STARTED,

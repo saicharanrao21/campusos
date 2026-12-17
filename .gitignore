@@ -1,0 +1,58 @@
+# Dependencies & build caches
+node_modules/
+.pnpm-store/
+.turbo/
+dist/
+build/
+coverage/
+.next/
+out/
+
+# Local environment & secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+**/pubspec_overrides.yaml
+**/build/
+**/.dart_tool/
+**/android/.gradle/
+**/android/local.properties
+**/ios/Pods/
+**/ios/.symlinks/
+**/*.g.dart
+**/*.freezed.dart
+!**/lib/**/*.g.dart
+!**/lib/**/*.freezed.dart
+
+# Test & report outputs
+playwright-report/
+test-results/
+*.lcov
+*.log
+npm-debug.log*
+
+# Local infra state
+infra/.local-pg/
+infra/volumes/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

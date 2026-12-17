@@ -1,0 +1,127 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight, Building2, GraduationCap, LayoutGrid, ShieldCheck } from 'lucide-react';
+import { formatInrFromPaise, type SupportedLocale } from '@campusos/contracts';
+import { StatusBadge, TenantSwitcher } from '@campusos/ui';
+import { WEB_TRANSLATIONS } from '../lib/i18n';
+
+export default function HomePage() {
+  const [locale, setLocale] = useState<SupportedLocale>('en');
+  const t = WEB_TRANSLATIONS[locale];
+
+  const surfaces = [
+    {
+      href: '/erp',
+      title: t.erpTitle,
+      description:
+        'Principal & staff console covering overview priorities, 40-student rapid attendance, student directory, fees & reconciliation, admissions pipeline, and communication centre.',
+      badge: 'Phase 0 Prototype',
+      icon: <GraduationCap size={22} aria-hidden="true" />,
+    },
+    {
+      href: '/super-admin',
+      title: t.superAdminTitle,
+      description:
+        'Multi-tenant trust/school provisioning, subscription plans, entitlements, consented support access, and platform status controls.',
+      badge: 'Phase 1–2 Surface',
+      icon: <ShieldCheck size={22} aria-hidden="true" />,
+    },
+    {
+      href: '/portal',
+      title: t.portalTitle,
+      description:
+        'Multi-child parent dashboard, transparent fee ledger, purpose-specific consent controls, and applicant admissions tracker.',
+      badge: 'Phase 4–5 Surface',
+      icon: <Building2 size={22} aria-hidden="true" />,
+    },
+    {
+      href: '/design-system',
+      title: t.designSystemTitle,
+      description:
+        'Interactive catalog of all 25 CampusOS UI primitives, WCAG 2.2 AA contrast & 48px touch target checks, offline sync states, and Indic font rendering.',
+      badge: 'Verified System',
+      icon: <LayoutGrid size={22} aria-hidden="true" />,
+    },
+  ];
+
+  return (
+    <main style={{ maxWidth: 1180, margin: '0 auto', padding: '40px 20px' }}>
+      <header
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          gap: 20,
+          flexWrap: 'wrap',
+          marginBottom: 32,
+        }}
+      >
+        <div>
+          <StatusBadge label="Phase 0 Foundation · Design & Architecture" tone="success" />
+          <h1 style={{ fontSize: 'clamp(30px, 4vw, 42px)', margin: '12px 0 8px' }}>{t.appName}</h1>
+          <p style={{ margin: 0, color: 'var(--cos-muted)', maxWidth: 680 }}>{t.tagline}</p>
+        </div>
+        <div style={{ minWidth: 210 }}>
+          <TenantSwitcher
+            label="Language / భాష / भाषा"
+            value={locale}
+            onChange={(val) => setLocale(val as SupportedLocale)}
+            options={[
+              { id: 'en', label: 'English (Atkinson)' },
+              { id: 'te', label: 'తెలుగు (Noto Telugu)' },
+              { id: 'hi', label: 'हिन्दी (Noto Devanagari)' },
+            ]}
+          />
+        </div>
+      </header>
+
+      <section
+        aria-label="CampusOS workspaces"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gap: 18,
+          marginBottom: 28,
+        }}
+      >
+        {surfaces.map((s) => (
+          <article key={s.href} className="cos-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 12,
+                  background: 'var(--cos-green-tint)',
+                  color: 'var(--cos-green-dark)',
+                  display: 'grid',
+                  placeItems: 'center',
+                }}
+              >
+                {s.icon}
+              </span>
+              <StatusBadge label={s.badge} tone="neutral" />
+            </div>
+            <h2 style={{ margin: 0, fontSize: 20 }}>{s.title}</h2>
+            <p style={{ margin: 0, color: 'var(--cos-muted)', flexGrow: 1 }}>{s.description}</p>
+            <Link href={s.href} className="cos-btn cos-btn-primary">
+              <span>Open workspace</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+        ))}
+      </section>
+
+      <section className="cos-card" aria-label="Architecture baseline summary">
+        <h2 style={{ margin: '0 0 10px', fontSize: 18 }}>Verified Phase 0 Baseline</h2>
+        <p style={{ margin: 0, color: 'var(--cos-muted)' }}>
+          Multi-tenant PostgreSQL RLS (`Organization → School → Campus`), append-only audit ledger, integer minor-unit
+          money formatting ({formatInrFromPaise(1250000)}), WCAG 2.2 AA 48px touch targets, and Flutter 4-target
+          monorepo (`Parent`, `Student`, `Teacher`, `Driver`).
+        </p>
+      </section>
+    </main>
+  );
+}

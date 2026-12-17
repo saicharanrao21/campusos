@@ -1,0 +1,75 @@
+name: CampusOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ts-checks:
+    name: TypeScript Workspace (Lint, Typecheck, Unit, RLS & E2E)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:18-3.5
+        env:
+          POSTGRES_USER: campusos_owner
+          POSTGRES_PASSWORD: ci_owner_password
+          POSTGRES_DB: campusos_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      valkey:
+        image: valkey/valkey:8-alpine
+        ports:
+          - 6379:6379
+    env:
+      NODE_ENV: test
+      DATABASE_ADMIN_URL: postgresql://campusos_owner:ci_owner_password@localhost:5432/campusos_ci
+      DATABASE_URL: postgresql://campusos_app:ci_app_password@localhost:5432/campusos_ci
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-test-access-secret-must-be-32-chars-min
+      JWT_REFRESH_SECRET: ci-test-refresh-secret-must-be-32-chars-min
+      FIELD_ENCRYPTION_KEY_B64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      COOKIE_SECRET: ci-test-cookie-secret-must-be-32-chars-min
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run db:bootstrap-roles
+      - run: npm run db:migrate
+      - run: npm run test
+      - run: npm run build
+      - name: Install Playwright Chromium
+        run: npx --workspace=@campusos/web playwright install chromium --with-deps
+      - run: npm run test:e2e
+
+  flutter-checks:
+    name: Flutter Monorepo (Analyze & Widget/Unit Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: 'stable'
+          cache: true
+      - working-directory: mobile
+        run: |
+          flutter pub get
+          dart run melos exec -- flutter analyze --no-fatal-infos
+          dart run melos exec --dir-exists="test" -- flutter test
