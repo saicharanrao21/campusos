@@ -6,7 +6,7 @@ TST-004,Mobile Foundation,Flutter design tokens localization (en/te/hi) and 4 ap
 TST-005,Security & Auth,Revoked session or unverified client tenant header rejected across API guards,Negative,Multi-org/school/campus,Integration,1,PASSED,apps/api/test/phase1.spec.ts (header tamper 403 + revoked session 401 + cross-org campus 403)
 TST-006,Security & Auth,Support agent access blocked without ticket-bound approved consent window,Negative,Platform vs Tenant,Integration,1,PASSED,apps/api/test/phase1.spec.ts (unapproved assume 403 + read-only impersonation + immediate revoke 401)
 TST-007,Billing & Entitlements,Suspended tenant cannot mutate restricted write APIs while export remains audited,Negative,Tenant subscription,Integration/E2E,2,PASSED,apps/api/test/phase2.spec.ts (quota cap 403 + suspended write-lock 403 w/ read 200 + GST/credit note/RLS)
-TST-008,School Setup,Academic year/campus isolation prevents Campus Admin A mutating Campus B sections,Negative,Multi-campus,Integration/E2E,3,NOT_STARTED,
+TST-008,School Setup,Academic year/campus isolation prevents Campus Admin A mutating Campus B sections,Negative,Multi-campus,Integration/E2E,3,PASSED,apps/api/test/phase3.spec.ts (ROLE-005 Campus A blocked 403 on Campus B + RLS filters 0 rows)
 TST-009,Admissions,Enquiry to enrolment conversion creates canonical student + guardian lineage without duplicates,Positive,Campus,E2E,4,NOT_STARTED,
 TST-010,Students & Privacy,Parent cannot tamper student ID to view another family record; guardian consent withdrawal revokes access,Negative,Cross-family,Integration/E2E,5,NOT_STARTED,
 TST-011,Migration Studio,Failed CSV/XLSX dry-run validation blocks partial commit and surfaces row-level errors,Negative,School,Integration/E2E,6,NOT_STARTED,

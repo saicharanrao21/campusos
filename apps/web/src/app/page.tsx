@@ -36,6 +36,14 @@ export default function HomePage() {
       icon: <ShieldCheck size={22} aria-hidden="true" />,
     },
     {
+      href: '/setup',
+      title: 'School Setup & Academic Structure',
+      description:
+        'Configure school profile, academic years, terms, holidays, buildings, rooms, grades, campus sections, subjects, numbering rules, and campus policies.',
+      badge: 'Phase 3 Live',
+      icon: <GraduationCap size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

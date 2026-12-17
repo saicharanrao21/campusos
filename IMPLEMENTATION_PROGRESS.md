@@ -1,7 +1,7 @@
 # CampusOS Implementation Progress Ledger
 
-- **Current Phase**: Phase 2 Complete → Ready to start **Phase 3** (`School setup: academic year, calendar, grades, sections, subjects, roles, campuses`)
-- **Last Completed Phase**: Phase 2 (`SaaS commercial control plane: plans, entitlements, subscriptions, billing, usage, support`)
+- **Current Phase**: Phase 3 Complete → Ready to start **Phase 4** (`Admissions CRM and applicant portal; full enquiry-to-enrolment`)
+- **Last Completed Phase**: Phase 3 (`School setup: academic year, calendar, grades, sections, subjects, roles, campuses`)
 - **Traceability Matrix**: [TRACEABILITY_MATRIX.csv](docs/traceability/TRACEABILITY_MATRIX.csv) (155 features `CAT-001`..`CAT-155` mapped)
 - **Roles Matrix**: [ROLES_PERMISSION_MATRIX.csv](docs/traceability/ROLES_PERMISSION_MATRIX.csv) (20 roles `ROLE-001`..`ROLE-020`)
 - **Workflow Matrix**: [WORKFLOW_MATRIX.csv](docs/traceability/WORKFLOW_MATRIX.csv) (20 workflows `WFL-001`..`WFL-020`)
@@ -14,9 +14,10 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Discovery, architecture, CI, design system, prototype, traceability | `4e624ce` | COMPLETED | Foundation + `CAT-154` (PARTIAL), `CAT-129` (PARTIAL), `TST-001`..`TST-004` | TS `typecheck`, `lint`, `build`, 14 Vitest tests, 6 Playwright + axe-core tests, 8 Flutter targets `analyze` + `test` passed | None connected |
 | 1 | Tenant hierarchy, identity, MFA, RBAC/ABAC, RLS, audit and provisioning | `0f69673` | COMPLETED | `CAT-003`, `CAT-012`, `CAT-140`, `CAT-141`, `CAT-143`, `TST-005`, `TST-006` | Reversible migration `0002` + `16/16` TS unit/PostgreSQL RLS/MFA/Support tests + `8/8` full-stack Playwright WCAG 2.2 AA E2E passed | None connected |
-| 2 | SaaS commercial control plane: plans, entitlements, subscriptions, billing, usage, support | Phase 2 commit | COMPLETED | `CAT-001`, `CAT-002`, `CAT-004`..`CAT-011`, `WFL-018`, `TST-007` | Reversible migration `0003` + `17/17` TS unit/PostgreSQL RLS/Entitlement/Billing tests + `10/10` full-stack Playwright WCAG 2.2 AA E2E passed | None connected (`INT-001` checkout & `INT-004` email connect Phases 8 & 10) |
-| 3 | School setup: academic year, calendar, grades, sections, subjects, roles, campuses | — | IN_PROGRESS (Next) | `CAT-013`..`CAT-020`, `TST-008` | Starting next | None |
-| 4–19 | Subsequent phased roadmap | — | NOT_STARTED | `CAT-021`..`CAT-155` per `TRACEABILITY_MATRIX.csv` | Pending Phase 3 | Pending |
+| 2 | SaaS commercial control plane: plans, entitlements, subscriptions, billing, usage, support | `979c403` | COMPLETED | `CAT-001`, `CAT-002`, `CAT-004`..`CAT-011`, `WFL-018`, `TST-007` | Reversible migration `0003` + `17/17` TS unit/PostgreSQL RLS/Entitlement/Billing tests + `10/10` full-stack Playwright WCAG 2.2 AA E2E passed | None connected (`INT-001` checkout & `INT-004` email connect Phases 8 & 10) |
+| 3 | School setup: academic year, calendar, grades, sections, subjects, roles, campuses | Phase 3 commit | COMPLETED | `CAT-013`..`CAT-020`, `WFL-001`, `TST-008` | Reversible migration `0004` + `18/18` TS unit/PostgreSQL Campus-RLS tests + `12/12` full-stack Playwright WCAG 2.2 AA E2E passed | None connected |
+| 4 | Admissions CRM and applicant portal; full enquiry-to-enrolment | — | IN_PROGRESS (Next) | `CAT-021`..`CAT-031`, `CAT-127`, `WFL-003`, `TST-009` | Starting next | Pending (`INT-001` admission deposit abstraction) |
+| 5–19 | Subsequent phased roadmap | — | NOT_STARTED | `CAT-032`..`CAT-155` per `TRACEABILITY_MATRIX.csv` | Pending Phase 4 | Pending |
 
 ## Environment & Toolchain Notes
 - **Local Node**: `v24.19.0`, npm `11.17.0`; CI pins Node `24.24.0` LTS.
@@ -26,4 +27,4 @@
 - **Git**: Local repository initialized; blueprint folder `CampusOS_Ultimate_Merged_Blueprint/` preserved unmodified as specification baseline.
 
 ## Resume Cursor
-- If interrupted, resume at **Phase 3**: implement `school_profiles`, `buildings`, `rooms`, `academic_years`, `terms`, `calendars`, `holidays`, `grades`, `sections`, `houses`, `subjects`, `curriculum_frameworks`, `outcomes`, `custom_forms`, `numbering_rules`, `delegations`, `campus_policies`, cross-campus isolation (`TST-008`), and School Setup Console UI (`/setup`).
+- If interrupted, resume at **Phase 4**: implement Admissions CRM & Applicant Portal (`enquiries`, `enquiry_sources`, `followups`, `applications`, `applicant_documents`, `admission_assessments`, `offers`, `waitlists`, `admission_payments`, duplicate detection, capacity/waitlist, admission-to-student conversion lineage, `TST-009`, and `/admissions` + `/portal` UI).
