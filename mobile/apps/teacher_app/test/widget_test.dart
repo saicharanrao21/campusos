@@ -1,5 +1,6 @@
 import 'package:campusos_offline/campusos_offline.dart';
 import 'package:campusos_teacher_app/main.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,8 +40,47 @@ void main() {
         find.bySemanticsLabel('Mark all present for 40 students in Class 6B'),
         findsOneWidget,
       );
+
+      // Resolve server conflict explicitly without silent overwrite
+      await tester.tap(find.text('Keep Approved Server Leave'));
+      await tester.pumpAndSettle();
+      expect(find.text('Synced with server'), findsOneWidget);
     } finally {
       handle.dispose();
     }
+  });
+
+  testWidgets('Teacher navigates all 5 tabs, submits moderation marks, and switches to Telugu',
+      (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: TeacherApp()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.today_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Good morning, Teacher'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.groups_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Assigned Classes & Syllabus Scope'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.assignment_turned_in_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Marks Entry'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit to Moderation Gate'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(find.text('Moderation Locked'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.menu_outlined));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('తెలుగు'));
+    await tester.pumpAndSettle();
+    expect(find.text('నేడు'), findsOneWidget);
   });
 }
