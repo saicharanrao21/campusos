@@ -1,296 +1,371 @@
-import 'package:campusos_core/campusos_core.dart';
 import 'package:campusos_design/campusos_design.dart';
 import 'package:campusos_l10n/campusos_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+
+import 'src/parent_models.dart';
+import 'src/parent_screens.dart';
 
 void main() {
   runApp(const ProviderScope(child: ParentApp()));
 }
 
-class ParentApp extends StatefulWidget {
-  const ParentApp({super.key, this.repository});
-
-  final CampusOsMobileRepository? repository;
+class ParentApp extends ConsumerStatefulWidget {
+  const ParentApp({super.key});
 
   @override
-  State<ParentApp> createState() => _ParentAppState();
+  ConsumerState<ParentApp> createState() => _ParentAppState();
 }
 
-class _ParentAppState extends State<ParentApp> {
-  Locale _locale = const Locale('en');
-
-  late final GoRouter _router = GoRouter(
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => ParentHomeScreen(
-          locale: _locale,
-          onChangeLocale: (next) => setState(() => _locale = next),
-          repository: widget.repository,
-        ),
-      ),
-      GoRoute(
-        path: '/child/:childId',
-        builder: (context, state) => ParentHomeScreen(
-          locale: _locale,
-          onChangeLocale: (next) => setState(() => _locale = next),
-          initialChildId: state.pathParameters['childId'],
-          repository: widget.repository,
-        ),
-      ),
-    ],
-  );
+class _ParentAppState extends ConsumerState<ParentApp> {
+  int _tabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'CampusOS Parent',
+    final state = ref.watch(parentControllerProvider);
+    final ctrl = ref.read(parentControllerProvider.notifier);
+    final locale = Locale(state.localeCode);
+    final strings = CampusOsStrings.of(locale);
+
+    return MaterialApp(
+      title: 'CampusOS · Parent',
       theme: CampusOsTheme.light(),
-      locale: _locale,
+      locale: locale,
       supportedLocales: CampusOsStrings.supportedLocales,
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      routerConfig: _router,
-    );
-  }
-}
-
-class ParentHomeScreen extends StatefulWidget {
-  const ParentHomeScreen({
-    super.key,
-    required this.locale,
-    required this.onChangeLocale,
-    this.initialChildId,
-    this.repository,
-  });
-
-  final Locale locale;
-  final ValueChanged<Locale> onChangeLocale;
-  final String? initialChildId;
-  final CampusOsMobileRepository? repository;
-
-  @override
-  State<ParentHomeScreen> createState() => _ParentHomeScreenState();
-}
-
-class _ParentHomeScreenState extends State<ParentHomeScreen> {
-  int _selectedChildIndex = 0;
-  int _tabIndex = 0;
-  bool _noticeAcked = false;
-
-  late final List<MobileChildSummary> _children = [
-    const MobileChildSummary(
-      id: 'stu-aarav',
-      admissionNumber: 'ADM-2026-0001',
-      fullName: 'Aarav Rao',
-      sectionLabel: 'Class 6B · Karimnagar',
-      duesPaise: 1250000,
-      attendancePercent: 96,
-      busEtaMinutes: 11,
-      routeName: 'Route 4 · Jayanagar Loop',
-      transportConsentGranted: true,
-    ),
-    const MobileChildSummary(
-      id: 'stu-anvi',
-      admissionNumber: 'ADM-2026-0042',
-      fullName: 'Anvi Rao',
-      sectionLabel: 'Class 3A · Karimnagar',
-      duesPaise: 0,
-      attendancePercent: 98,
-      busEtaMinutes: 6,
-      routeName: 'Route 2 · Vidyanagar Express',
-      transportConsentGranted: true,
-    ),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.initialChildId != null) {
-      final idx = _children.indexWhere((c) => c.id == widget.initialChildId);
-      if (idx >= 0) {
-        _selectedChildIndex = idx;
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = CampusOsStrings.of(widget.locale);
-    final child = _children[_selectedChildIndex];
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('${strings.appName} · Parent'),
-        actions: [
-          Semantics(
-            label: 'Select preferred language',
-            child: DropdownButton<String>(
-              value: widget.locale.languageCode,
-              underline: const SizedBox.shrink(),
-              onChanged: (val) {
-                if (val != null) widget.onChangeLocale(Locale(val));
-              },
-              items: const [
-                DropdownMenuItem(value: 'en', child: Text('EN')),
-                DropdownMenuItem(value: 'te', child: Text('తె')),
-                DropdownMenuItem(value: 'hi', child: Text('हि')),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Semantics(
-            label: 'Switch linked child',
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                ChoiceChip(
-                  label: const Text('Aarav (6B)'),
-                  selected: _selectedChildIndex == 0,
-                  onSelected: (_) => setState(() => _selectedChildIndex = 0),
+      home: Builder(
+        builder: (innerCtx) => Scaffold(
+          appBar: AppBar(
+            title: Text('CampusOS · ${strings.homeLabel}'),
+            actions: [
+              IconButton(
+                tooltip: strings.messagesLabel,
+                onPressed: () => setState(() => _tabIndex = 2),
+                icon: Badge(
+                  isLabelVisible: state.unacknowledgedCount > 0,
+                  label: Text('${state.unacknowledgedCount}'),
+                  child: const Icon(Icons.notifications_outlined),
                 ),
-                ChoiceChip(
-                  label: const Text('Anvi (3A)'),
-                  selected: _selectedChildIndex == 1,
-                  onSelected: (_) => setState(() => _selectedChildIndex = 1),
-                ),
-              ],
-            ),
+              ),
+              IconButton(
+                tooltip: 'Language',
+                onPressed: () {
+                  final next = state.localeCode == 'en'
+                      ? 'te'
+                      : state.localeCode == 'te'
+                          ? 'hi'
+                          : 'en';
+                  ctrl.setLocale(next);
+                },
+                icon: const Icon(Icons.translate_outlined),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          if (_tabIndex == 0) ...[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(child.fullName, style: Theme.of(context).textTheme.titleLarge),
-                    const SizedBox(height: 4),
-                    Text('${child.sectionLabel} · ${child.admissionNumber}'),
-                    const SizedBox(height: 12),
-                    Semantics(
-                      label: '${strings.feeDuesLabel}: ${formatInrPaise(child.duesPaise)}',
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          body: Column(
+            children: [
+              if (state.offlineMode)
+                const CampusOsOfflineBanner(
+                  message: 'Offline mode active · Leave & service requests will queue locally.',
+                ),
+              if (state.errorMessage != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: CampusOsErrorPanel(
+                    message: state.errorMessage!,
+                    onRetry: ctrl.refreshFromApi,
+                  ),
+                ),
+              if (_tabIndex != 4)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: const BoxDecoration(
+                    color: CampusOsColors.surface,
+                    border: Border(bottom: BorderSide(color: CampusOsColors.border)),
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        const Text(
+                          'Child: ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: CampusOsColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        ...state.children.map(
+                          (c) => Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: Semantics(
+                              selected: c.id == state.selectedChild.id,
+                              button: true,
+                              child: ChoiceChip(
+                                label: Text('${c.name} (${c.gradeSection})'),
+                                selected: c.id == state.selectedChild.id,
+                                onSelected: (_) => ctrl.selectChild(c.id),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              Expanded(
+                child: state.loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : IndexedStack(
+                        index: _tabIndex,
                         children: [
-                          Text(strings.feeDuesLabel),
-                          CampusOsStatusBadge(
-                            label: formatInrPaise(child.duesPaise),
-                            tone: child.duesPaise > 0
-                                ? CampusOsBadgeTone.warning
-                                : CampusOsBadgeTone.success,
+                          ParentHomeTab(
+                            state: state,
+                            strings: strings,
+                            onJumpTab: (i) => setState(() => _tabIndex = i),
+                            onOpenLeaveDialog: () => _showLeaveDialog(innerCtx, ctrl),
+                            onPayInvoice: (inv) => _showPaySheet(innerCtx, ctrl, inv),
+                          ),
+                          ParentChildrenTab(
+                            state: state,
+                            strings: strings,
+                            onToggleHomework: ctrl.toggleHomework,
+                            onOpenLeaveDialog: () => _showLeaveDialog(innerCtx, ctrl),
+                          ),
+                          ParentMessagesTab(
+                            messages: state.messages,
+                            strings: strings,
+                            onAcknowledge: (id) async {
+                              await ctrl.acknowledgeMessage(id);
+                              if (innerCtx.mounted) {
+                                ScaffoldMessenger.of(innerCtx).showSnackBar(
+                                  const SnackBar(content: Text('Circular acknowledged')),
+                                );
+                              }
+                            },
+                          ),
+                          ParentPaymentsTab(
+                            state: state,
+                            strings: strings,
+                            onPayInvoice: (inv) => _showPaySheet(innerCtx, ctrl, inv),
+                          ),
+                          ParentMoreTab(
+                            state: state,
+                            strings: strings,
+                            onToggleConsent: ctrl.toggleConsent,
+                            onLocaleChange: ctrl.setLocale,
+                            onOfflineToggle: ctrl.toggleOfflineMode,
+                            onOpenServiceDialog: () => _showServiceDialog(innerCtx, ctrl),
+                            onOpenSignInDialog: () => _showSignInDialog(innerCtx, ctrl),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    CampusOsKpiCard(
-                      title: 'Term Attendance',
-                      value: '${child.attendancePercent}% Present',
-                      semanticsLabel: 'Term attendance ${child.attendancePercent} percent present',
-                      badge: const CampusOsStatusBadge(
-                        label: 'On Track',
-                        tone: CampusOsBadgeTone.success,
+              ),
+            ],
+          ),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _tabIndex,
+            onDestinationSelected: (i) => setState(() => _tabIndex = i),
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home),
+                label: strings.homeLabel,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.family_restroom_outlined),
+                selectedIcon: const Icon(Icons.family_restroom),
+                label: strings.childrenLabel,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.chat_bubble_outline),
+                selectedIcon: const Icon(Icons.chat_bubble),
+                label: strings.messagesLabel,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.payments_outlined),
+                selectedIcon: const Icon(Icons.payments),
+                label: strings.paymentsLabel,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.menu_outlined),
+                selectedIcon: const Icon(Icons.menu),
+                label: strings.moreLabel,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showPaySheet(BuildContext context, ParentController ctrl, FeeInvoice inv) async {
+    String method = 'UPI';
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Pay ${inv.title}', style: Theme.of(ctx).textTheme.titleLarge),
+              const SizedBox(height: 6),
+              Text('${inv.id} · Amount: ₹${inv.amountInr}'),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: ['UPI', 'RuPay / Card', 'NetBanking']
+                    .map(
+                      (m) => ChoiceChip(
+                        label: Text(m),
+                        selected: method == m,
+                        onSelected: (_) => setSheetState(() => method = m),
                       ),
-                    ),
-                  ],
+                    )
+                    .toList(growable: false),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    ctrl.payInvoice(inv.id, method: method);
+                    Navigator.of(ctx).pop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Payment confirmed via $method · Receipt ready')),
+                    );
+                  },
+                  icon: const Icon(Icons.check_circle_outline),
+                  label: Text('Confirm ₹${inv.amountInr} Payment'),
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showLeaveDialog(BuildContext context, ParentController ctrl) async {
+    final dateCtrl = TextEditingController(text: '20 Dec 2026');
+    final reasonCtrl = TextEditingController(text: 'Medical appointment');
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Submit Leave Request'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: dateCtrl,
+              decoration: const InputDecoration(labelText: 'Date / Duration'),
             ),
-          ] else if (_tabIndex == 1) ...[
-            CampusOsKpiCard(
-              title: strings.transportEtaLabel,
-              value: '${child.busEtaMinutes} min away',
-              semanticsLabel:
-                  '${child.routeName}, estimated arrival ${child.busEtaMinutes} minutes',
-              badge: CampusOsStatusBadge(
-                label: child.routeName,
-                tone: CampusOsBadgeTone.success,
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Card(
-              child: ListTile(
-                title: Text('Authorized Pickup Handoff'),
-                subtitle: Text('Primary Guardian + Verified Relative Badge #PG-04'),
-                trailing: CampusOsStatusBadge(
-                  label: 'Verified',
-                  tone: CampusOsBadgeTone.success,
-                ),
-              ),
-            ),
-          ] else ...[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Parent-Teacher Circular: Term 1 Showcase',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 8),
-                    FilledButton(
-                      onPressed: _noticeAcked
-                          ? null
-                          : () async {
-                              if (widget.repository != null) {
-                                await widget.repository!.acknowledgeInboxMessage('msg-1');
-                              }
-                              if (mounted) setState(() => _noticeAcked = true);
-                            },
-                      child: Text(_noticeAcked ? 'Acknowledged' : strings.acknowledgeLabel),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: SwitchListTile(
-                title: const Text('DPDP Transport SMS & Push Consent'),
-                subtitle: const Text('Purpose: Live boarding & arrival alerts'),
-                value: child.transportConsentGranted,
-                onChanged: (val) {
-                  setState(() {
-                    _children[_selectedChildIndex] =
-                        child.copyWith(transportConsentGranted: val);
-                  });
-                },
-              ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: reasonCtrl,
+              decoration: const InputDecoration(labelText: 'Reason'),
             ),
           ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              ctrl.submitLeave(dateCtrl.text, reasonCtrl.text);
+              Navigator.of(ctx).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Leave request logged')),
+              );
+            },
+            child: const Text('Submit Leave'),
+          ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        onDestinationSelected: (idx) => setState(() => _tabIndex = idx),
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            label: 'Overview',
+    );
+  }
+
+  Future<void> _showServiceDialog(BuildContext context, ParentController ctrl) async {
+    String selectedType = 'Bonafide Certificate';
+    final notesCtrl = TextEditingController(text: 'For scholarship verification');
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          title: const Text('New Family Service Request'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: selectedType,
+                items: const [
+                  DropdownMenuItem(value: 'Bonafide Certificate', child: Text('Bonafide Certificate')),
+                  DropdownMenuItem(value: 'Parent Gate Pass', child: Text('Parent Gate Pass')),
+                  DropdownMenuItem(value: 'Transport Route Change', child: Text('Transport Route Change')),
+                ],
+                onChanged: (v) {
+                  if (v != null) setDlgState(() => selectedType = v);
+                },
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: notesCtrl,
+                decoration: const InputDecoration(labelText: 'Request Notes'),
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.directions_bus_outlined),
-            label: strings.transportEtaLabel,
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.notifications_outlined),
-            label: 'Consents',
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () {
+                ctrl.submitServiceRequest(selectedType, notesCtrl.text);
+                Navigator.of(ctx).pop();
+              },
+              child: const Text('Submit Request'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showSignInDialog(BuildContext context, ParentController ctrl) async {
+    final emailCtrl = TextEditingController();
+    final passCtrl = TextEditingController();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sign in to CampusOS API'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: emailCtrl,
+              decoration: const InputDecoration(labelText: 'Parent Email'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: passCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Password'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              await ctrl.signInAndSync(emailCtrl.text, passCtrl.text);
+            },
+            child: const Text('Connect'),
           ),
         ],
       ),
