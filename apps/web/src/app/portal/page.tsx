@@ -8,7 +8,9 @@ import {
   AppShell,
   Button,
   ErrorRecoveryPanel,
+  KpiStrip,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   TenantSwitcher,
   Timeline,
@@ -212,6 +214,11 @@ export default function PortalPage() {
     <AppShell
       workspaceLabel="APPLICANT & FAMILY PORTAL"
       contextBanner="APPLICANT TRACKER (PHASE 4 LIVE) · MULTI-CHILD FAMILY (PHASE 5)"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'Public Microsite', href: '/site' },
+        { label: 'Applicant & Family Portal' },
+      ]}
       navItems={[
         { id: 'apply', label: 'Apply Online', icon: <Send size={18} aria-hidden="true" /> },
         { id: 'track', label: 'Track Application', icon: <Search size={18} aria-hidden="true" /> },
@@ -261,7 +268,36 @@ export default function PortalPage() {
       <ToastLiveRegion message={toast} />
       {error ? (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel title="Portal request blocked" message={error} onRetry={() => setError(null)} />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="GUARDIAN or APPLICANT" />
+          ) : (
+            <ErrorRecoveryPanel title="Portal request blocked" message={error} onRetry={() => setError(null)} />
+          )}
+        </div>
+      ) : null}
+
+      {tab === 'family' || tab === 'fees' || tab === 'consents' ? (
+        <div style={{ marginBottom: 16 }}>
+          <KpiStrip
+            items={[
+              {
+                id: 'ptl-kids',
+                label: 'Linked Children',
+                value: String(familyChildren.length > 0 ? familyChildren.length : 2),
+                statusText: familyChildren.length > 0 ? 'Live DB records' : 'Sample preview',
+                tone: 'success',
+                icon: <Users size={18} aria-hidden="true" />,
+              },
+              {
+                id: 'ptl-con',
+                label: 'Active Consents',
+                value: String(liveConsents.filter((c) => c.status === 'granted').length),
+                statusText: 'DPDP purpose scoped',
+                tone: 'neutral',
+                icon: <FileCheck2 size={18} aria-hidden="true" />,
+              },
+            ]}
+          />
         </div>
       ) : null}
 

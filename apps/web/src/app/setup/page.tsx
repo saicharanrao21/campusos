@@ -2,13 +2,16 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BookOpen, Building, Calendar, Layers, Sliders } from 'lucide-react';
+import { BookOpen, Building, Calendar, Layers, ShieldCheck, Sliders } from 'lucide-react';
 import {
   AppShell,
   Button,
   EmptyState,
   ErrorRecoveryPanel,
+  KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -98,6 +101,11 @@ export default function SchoolSetupPage() {
       <AppShell
         workspaceLabel="SCHOOL SETUP STUDIO"
         contextBanner={`CAMPUSES: ${data?.campuses.length ?? 0} · ACADEMIC YEARS: ${data?.academicYears.length ?? 0}`}
+        breadcrumbs={[
+          { label: 'Hub', href: '/' },
+          { label: 'ERP Dashboard', href: '/erp' },
+          { label: 'School Setup' },
+        ]}
         navItems={[
           { id: 'calendar', label: 'Academic Years & Profile', icon: <Calendar size={18} aria-hidden="true" /> },
           { id: 'classes', label: 'Grades & Sections', icon: <Layers size={18} aria-hidden="true" /> },
@@ -113,7 +121,56 @@ export default function SchoolSetupPage() {
           <Link href="/" className="cos-btn cos-btn-secondary">All surfaces</Link>
         }
       >
-        {error ? <ErrorRecoveryPanel message={error} onRetry={() => void loadOverview()} /> : null}
+        {data ? (
+          <div style={{ marginBottom: 16 }}>
+            <KpiStrip
+              items={[
+                {
+                  id: 'stp-ay',
+                  label: 'Academic Years',
+                  value: String(data.academicYears.length),
+                  statusText: `${data.academicYears.filter((y) => y.isActive).length} active cycle(s)`,
+                  tone: data.academicYears.some((y) => y.isActive) ? 'success' : 'warning',
+                  icon: <Calendar size={18} aria-hidden="true" />,
+                },
+                {
+                  id: 'stp-sec',
+                  label: 'Grades & Sections',
+                  value: `${data.grades.length} / ${data.sections.length}`,
+                  statusText: `${data.campuses.length} campus(es)`,
+                  tone: 'neutral',
+                  icon: <Layers size={18} aria-hidden="true" />,
+                },
+                {
+                  id: 'stp-fac',
+                  label: 'Buildings & Rooms',
+                  value: `${data.buildings.length} / ${data.rooms.length}`,
+                  statusText: 'Facility capacity registry',
+                  tone: 'neutral',
+                  icon: <Building size={18} aria-hidden="true" />,
+                },
+                {
+                  id: 'stp-sub',
+                  label: 'Subjects & Policies',
+                  value: `${data.subjects.length} / ${data.numberingRules.length}`,
+                  statusText: 'UDISE+ & sequence rules',
+                  tone: 'success',
+                  icon: <ShieldCheck size={18} aria-hidden="true" />,
+                },
+              ]}
+            />
+          </div>
+        ) : null}
+
+        {error ? (
+          error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="SCHOOL_ADMIN or CAMPUS_ADMIN" />
+          ) : (
+            <ErrorRecoveryPanel message={error} onRetry={() => void loadOverview()} />
+          )
+        ) : null}
+
+        {hasToken && !data && !error ? <LoadingDashboardSkeleton /> : null}
 
         {tab === 'calendar' && data ? (
           <div className="cos-two-col">

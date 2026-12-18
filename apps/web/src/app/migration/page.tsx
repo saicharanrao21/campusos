@@ -9,7 +9,9 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -154,6 +156,11 @@ export default function MigrationStudioPage() {
     <AppShell
       workspaceLabel="MIGRATION STUDIO · PHASE 6"
       contextBanner="CSV/XLSX MAP → DRY-RUN VALIDATION → ATOMIC COMMIT & ROLLBACK → EXIT EXPORT"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Migration Studio' },
+      ]}
       navItems={[
         { id: 'import', label: 'CSV / XLSX Import', icon: <FileSpreadsheet size={18} aria-hidden="true" /> },
         { id: 'merge', label: 'Duplicate Merge & Data Quality', icon: <GitMerge size={18} aria-hidden="true" /> },
@@ -177,13 +184,19 @@ export default function MigrationStudioPage() {
       <ToastLiveRegion message={toast} />
       {error ? (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel
-            title="Migration validation / action blocked"
-            message={error}
-            onRetry={() => void loadOverview()}
-          />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="SCHOOL_ADMIN or DATA_STEWARD" />
+          ) : (
+            <ErrorRecoveryPanel
+              title="Migration validation / action blocked"
+              message={error}
+              onRetry={() => void loadOverview()}
+            />
+          )}
         </div>
       ) : null}
+
+      {hasToken && (!data || !quality) && !error ? <LoadingDashboardSkeleton /> : null}
 
       {data && quality ? (
         <div style={{ marginBottom: 16 }}>
@@ -195,6 +208,7 @@ export default function MigrationStudioPage() {
                 value: String(data.importJobs.length),
                 statusText: `${data.importJobs.filter((j) => j.status === 'committed').length} committed`,
                 tone: 'neutral',
+                icon: <FileSpreadsheet size={18} aria-hidden="true" />,
               },
               {
                 id: 'mig-dq-apaar',
@@ -202,6 +216,7 @@ export default function MigrationStudioPage() {
                 value: String(quality.issues.missingApaarIdentifier),
                 statusText: `Out of ${quality.totalActiveStudents} active`,
                 tone: quality.issues.missingApaarIdentifier > 0 ? 'warning' : 'success',
+                icon: <ShieldAlert size={18} aria-hidden="true" />,
               },
               {
                 id: 'mig-merges',
@@ -209,6 +224,7 @@ export default function MigrationStudioPage() {
                 value: String(data.mergeLogs.length),
                 statusText: `${data.mergeLogs.filter((m) => m.status === 'rolled_back').length} rolled back`,
                 tone: 'neutral',
+                icon: <GitMerge size={18} aria-hidden="true" />,
               },
               {
                 id: 'mig-exp',
@@ -216,6 +232,7 @@ export default function MigrationStudioPage() {
                 value: String(data.exportJobs.length),
                 statusText: 'SHA-256 verified',
                 tone: 'success',
+                icon: <Download size={18} aria-hidden="true" />,
               },
             ]}
           />

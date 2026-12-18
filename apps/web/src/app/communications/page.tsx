@@ -10,7 +10,9 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -111,6 +113,11 @@ export default function CommunicationsPage() {
     <AppShell
       workspaceLabel="COMMUNICATION HUB · PHASE 10"
       contextBanner="TRAI DLT COMPLIANCE · QUIET HOURS & DND · IDEMPOTENT RETRY · SMS FALLBACK"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Communication Hub' },
+      ]}
       navItems={[
         { id: 'templates', label: 'Templates, Providers & Credits', icon: <FileText size={18} aria-hidden="true" /> },
         { id: 'dispatch', label: 'Dispatch & Campaigns', icon: <MessageSquare size={18} aria-hidden="true" /> },
@@ -125,20 +132,26 @@ export default function CommunicationsPage() {
       <ToastLiveRegion message={toast} />
       {error && (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel
-            title="Communication Action Notice"
-            message={error}
-            onRetry={() => void loadOverview()}
-          />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="COMMUNICATIONS_ADMIN or SCHOOL_ADMIN" />
+          ) : (
+            <ErrorRecoveryPanel
+              title="Communication Action Notice"
+              message={error}
+              onRetry={() => void loadOverview()}
+            />
+          )}
         </div>
       )}
 
+      {Boolean(getStoredTokens().accessToken) && !data && !error ? <LoadingDashboardSkeleton /> : null}
+
       <KpiStrip
         items={[
-          { id: 'kpi-wallet', label: 'Messaging Credits', value: formatInrFromPaise(walletPaise), statusText: 'School usage ledger', tone: 'success' },
-          { id: 'kpi-tpl', label: 'Approved Templates', value: String(data?.templates.length ?? 0), statusText: 'DLT validated', tone: 'neutral' },
-          { id: 'kpi-msgs', label: 'Messages Logged', value: String(data?.messages.length ?? 0), statusText: 'Idempotent key locked', tone: 'neutral' },
-          { id: 'kpi-att', label: 'Delivery Attempts', value: String(data?.deliveryAttempts.length ?? 0), statusText: `${data?.deliveryAttempts.filter((a) => a.isFallback).length ?? 0} SMS fallbacks`, tone: 'warning' },
+          { id: 'kpi-wallet', label: 'Messaging Credits', value: formatInrFromPaise(walletPaise), statusText: 'School usage ledger', tone: 'success', icon: <BellRing size={18} aria-hidden="true" /> },
+          { id: 'kpi-tpl', label: 'Approved Templates', value: String(data?.templates.length ?? 0), statusText: 'DLT validated', tone: 'neutral', icon: <FileText size={18} aria-hidden="true" /> },
+          { id: 'kpi-msgs', label: 'Messages Logged', value: String(data?.messages.length ?? 0), statusText: 'Idempotent key locked', tone: 'neutral', icon: <MessageSquare size={18} aria-hidden="true" /> },
+          { id: 'kpi-att', label: 'Delivery Attempts', value: String(data?.deliveryAttempts.length ?? 0), statusText: `${data?.deliveryAttempts.filter((a) => a.isFallback).length ?? 0} SMS fallbacks`, tone: 'warning', icon: <ShieldAlert size={18} aria-hidden="true" /> },
         ]}
       />
 

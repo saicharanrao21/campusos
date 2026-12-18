@@ -9,6 +9,8 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -98,6 +100,11 @@ export default function CompliancePage() {
     <AppShell
       workspaceLabel="HARDENING & DR · PHASE 18"
       contextBanner="DPDP LEGAL-HOLD ERASURE GUARD · KMS KEY ROTATION · TIMED PG_DUMP/RESTORE CHECKSUM DRILL"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Hardening & DR' },
+      ]}
       navItems={[
         { id: 'privacy', label: 'Retention & Legal Holds', icon: <Lock size={18} aria-hidden="true" /> },
         { id: 'kms', label: 'KMS Key Rotation', icon: <KeyRound size={18} aria-hidden="true" /> },
@@ -115,9 +122,15 @@ export default function CompliancePage() {
     >
       {error ? (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel title="Compliance & Guardrail Alert" message={error} onRetry={() => void loadOverview()} />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="DPO, SECURITY_ADMIN, or ORGANIZATION_OWNER" />
+          ) : (
+            <ErrorRecoveryPanel title="Compliance & Guardrail Alert" message={error} onRetry={() => void loadOverview()} />
+          )}
         </div>
       ) : null}
+
+      {!data && !error ? <LoadingDashboardSkeleton /> : null}
 
       {data ? (
         <div style={{ marginBottom: 20 }}>
@@ -129,6 +142,7 @@ export default function CompliancePage() {
                 value: String(data.retentionPolicies.length),
                 statusText: 'Configured',
                 tone: 'success',
+                icon: <Lock size={18} aria-hidden="true" />,
               },
               {
                 id: 'kpi-hold',
@@ -136,6 +150,7 @@ export default function CompliancePage() {
                 value: String(data.legalHolds.filter((h) => h.status === 'active').length),
                 statusText: 'Blocks erasure 409',
                 tone: activeHold ? 'warning' : 'success',
+                icon: <ShieldAlert size={18} aria-hidden="true" />,
               },
               {
                 id: 'kpi-kms',
@@ -143,6 +158,7 @@ export default function CompliancePage() {
                 value: String(data.kmsKeyRotations.length),
                 statusText: data.kmsKeyRotations[0] ? `v${data.kmsKeyRotations[0].toVersion}` : 'v1 active',
                 tone: 'success',
+                icon: <KeyRound size={18} aria-hidden="true" />,
               },
               {
                 id: 'kpi-dr',
@@ -150,6 +166,7 @@ export default function CompliancePage() {
                 value: String(data.backupRestoreDrills.length),
                 statusText: data.backupRestoreDrills[0] ? `RTO ${data.backupRestoreDrills[0].rtoMs}ms` : 'Ready',
                 tone: data.backupRestoreDrills.length > 0 ? 'success' : 'neutral',
+                icon: <DatabaseBackup size={18} aria-hidden="true" />,
               },
             ]}
           />

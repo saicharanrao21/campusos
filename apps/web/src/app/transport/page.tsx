@@ -10,7 +10,9 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -103,6 +105,11 @@ export default function TransportPage() {
     <AppShell
       workspaceLabel="TRANSPORT & SAFETY · PHASE 12"
       contextBanner="PERMIT EXPIRY LOCK · DRIVER ROUTE ABAC · AUTHORIZED PICKUP GUARD · SOS"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Transport & Fleet' },
+      ]}
       navItems={[
         { id: 'fleet', label: 'Fleet & Routes', icon: <Bus size={18} aria-hidden="true" /> },
         { id: 'trips', label: 'Trips, GPS & Boarding', icon: <MapPin size={18} aria-hidden="true" /> },
@@ -117,16 +124,22 @@ export default function TransportPage() {
       <ToastLiveRegion message={toast} />
       {error && (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel title="Transport Safety Guard" message={error} onRetry={() => void loadOverview()} />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="TRANSPORT_MANAGER, DRIVER, or SCHOOL_ADMIN" />
+          ) : (
+            <ErrorRecoveryPanel title="Transport Safety Guard" message={error} onRetry={() => void loadOverview()} />
+          )}
         </div>
       )}
 
+      {Boolean(getStoredTokens().accessToken) && !data && !error ? <LoadingDashboardSkeleton /> : null}
+
       <KpiStrip
         items={[
-          { id: 'kpi-veh', label: 'Active Vehicles', value: String(data?.vehicles.length ?? 0), statusText: `${data?.routes.length ?? 0} routes`, tone: 'neutral' },
-          { id: 'kpi-trp', label: 'Trips Logged', value: String(data?.trips.length ?? 0), statusText: activeTrip?.status ?? 'No trips yet', tone: 'success' },
-          { id: 'kpi-eta', label: 'Latest ETA', value: data?.gpsEvents[0] ? `${data.gpsEvents[0].etaMinutes} min` : '—', statusText: `${data?.boardingEvents.length ?? 0} boarding events`, tone: 'neutral' },
-          { id: 'kpi-sos', label: 'Incidents & Fuel Logs', value: `${data?.incidents.length ?? 0} / ${data?.maintenanceLogs.length ?? 0}`, statusText: 'Live telemetry', tone: (data?.incidents.length ?? 0) > 0 ? 'warning' : 'success' },
+          { id: 'kpi-veh', label: 'Active Vehicles', value: String(data?.vehicles.length ?? 0), statusText: `${data?.routes.length ?? 0} routes`, tone: 'neutral', icon: <Bus size={18} aria-hidden="true" /> },
+          { id: 'kpi-trp', label: 'Trips Logged', value: String(data?.trips.length ?? 0), statusText: activeTrip?.status ?? 'No trips yet', tone: 'success', icon: <MapPin size={18} aria-hidden="true" /> },
+          { id: 'kpi-eta', label: 'Latest ETA', value: data?.gpsEvents[0] ? `${data.gpsEvents[0].etaMinutes} min` : '—', statusText: `${data?.boardingEvents.length ?? 0} boarding events`, tone: 'neutral', icon: <Wrench size={18} aria-hidden="true" /> },
+          { id: 'kpi-sos', label: 'Incidents & Fuel Logs', value: `${data?.incidents.length ?? 0} / ${data?.maintenanceLogs.length ?? 0}`, statusText: 'Live telemetry', tone: (data?.incidents.length ?? 0) > 0 ? 'warning' : 'success', icon: <AlertTriangle size={18} aria-hidden="true" /> },
         ]}
       />
 

@@ -10,7 +10,9 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -103,6 +105,11 @@ export default function HrPage() {
     <AppShell
       workspaceLabel="HR & PAYROLL · PHASE 11"
       contextBanner="POCSO VERIFIED ONBOARDING · HR/ACCOUNTANT SALARY RBAC · PAYROLL ATTENDANCE LOCK"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'HR & Payroll' },
+      ]}
       navItems={[
         { id: 'directory', label: 'Staff & Onboarding', icon: <UserCheck size={18} aria-hidden="true" /> },
         { id: 'attendance', label: 'Attendance & Leaves', icon: <CalendarClock size={18} aria-hidden="true" /> },
@@ -117,22 +124,29 @@ export default function HrPage() {
       <ToastLiveRegion message={toast} />
       {error && (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel title="HR / Payroll Control Notice" message={error} onRetry={() => void loadOverview()} />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="HR_MANAGER, ACCOUNTANT, or PRINCIPAL" />
+          ) : (
+            <ErrorRecoveryPanel title="HR / Payroll Control Notice" message={error} onRetry={() => void loadOverview()} />
+          )}
         </div>
       )}
 
+      {Boolean(getStoredTokens().accessToken) && !data && !error ? <LoadingDashboardSkeleton /> : null}
+
       <KpiStrip
         items={[
-          { id: 'kpi-staff', label: 'Staff Directory', value: String(data?.employees.length ?? 0), statusText: 'Active & onboarding', tone: 'neutral' },
-          { id: 'kpi-att', label: 'Attendance Logs', value: String(data?.attendanceLogs.length ?? 0), statusText: data?.payrollRuns[0]?.status === 'finalized_locked' ? 'Month locked' : 'Editable', tone: 'warning' },
+          { id: 'kpi-staff', label: 'Staff Directory', value: String(data?.employees.length ?? 0), statusText: 'Active & onboarding', tone: 'neutral', icon: <UserCheck size={18} aria-hidden="true" /> },
+          { id: 'kpi-att', label: 'Attendance Logs', value: String(data?.attendanceLogs.length ?? 0), statusText: data?.payrollRuns[0]?.status === 'finalized_locked' ? 'Month locked' : 'Editable', tone: 'warning', icon: <CalendarClock size={18} aria-hidden="true" /> },
           {
             id: 'kpi-sal',
             label: 'Salary Visibility',
             value: data?.salaryAccessRestricted ? 'Restricted' : `${data?.salaryStructures.length ?? 0} profiles`,
             statusText: 'HR Manager / Accountant only',
             tone: data?.salaryAccessRestricted ? 'danger' : 'success',
+            icon: <Briefcase size={18} aria-hidden="true" />,
           },
-          { id: 'kpi-pay', label: 'Latest Payroll Net', value: formatInrFromPaise(latestPayrollNet), statusText: `${data?.payslips.length ?? 0} payslips`, tone: 'success' },
+          { id: 'kpi-pay', label: 'Latest Payroll Net', value: formatInrFromPaise(latestPayrollNet), statusText: `${data?.payslips.length ?? 0} payslips`, tone: 'success', icon: <IndianRupee size={18} aria-hidden="true" /> },
         ]}
       />
 

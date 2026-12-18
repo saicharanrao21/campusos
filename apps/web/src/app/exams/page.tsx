@@ -9,7 +9,9 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -164,6 +166,11 @@ export default function ExamsPage() {
     <AppShell
       workspaceLabel="EXAMS & CURRICULUM · PHASE 9"
       contextBanner="TEACHER SUBJECT/SECTION ABAC · MANDATORY MODERATION APPROVAL · NEP 2020 HPC"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Exams & Curriculum' },
+      ]}
       navItems={[
         { id: 'curriculum', label: 'Curriculum & Homework', icon: <BookOpen size={18} aria-hidden="true" /> },
         { id: 'exams', label: 'Exams, Banks & CBT', icon: <FileSpreadsheet size={18} aria-hidden="true" /> },
@@ -178,20 +185,26 @@ export default function ExamsPage() {
       <ToastLiveRegion message={toast} />
       {error && (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel
-            title="Academic Operation Blocked"
-            message={error}
-            onRetry={() => void loadOverview()}
-          />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="EXAM_CONTROLLER, TEACHER, or SCHOOL_ADMIN" />
+          ) : (
+            <ErrorRecoveryPanel
+              title="Academic Operation Blocked"
+              message={error}
+              onRetry={() => void loadOverview()}
+            />
+          )}
         </div>
       )}
 
+      {Boolean(getStoredTokens().accessToken) && !data && !error ? <LoadingDashboardSkeleton /> : null}
+
       <KpiStrip
         items={[
-          { id: 'kpi-outcomes', label: 'Curriculum Outcomes', value: String(data?.outcomes.length ?? 0), statusText: 'Bloom mapped', tone: 'neutral' },
-          { id: 'kpi-exams', label: 'Exams Configured', value: String(data?.exams.length ?? 0), statusText: latestExam?.moderationStatus ?? 'No exams', tone: 'warning' },
-          { id: 'kpi-marks', label: 'Marks Recorded', value: String(data?.marksEntries.length ?? 0), statusText: 'ABAC section-locked', tone: 'neutral' },
-          { id: 'kpi-cards', label: 'Published Cards (Acad+HPC)', value: String(publishedCount), statusText: `${data?.admitCards.length ?? 0} admit cards`, tone: 'success' },
+          { id: 'kpi-outcomes', label: 'Curriculum Outcomes', value: String(data?.outcomes.length ?? 0), statusText: 'Bloom mapped', tone: 'neutral', icon: <BookOpen size={18} aria-hidden="true" /> },
+          { id: 'kpi-exams', label: 'Exams Configured', value: String(data?.exams.length ?? 0), statusText: latestExam?.moderationStatus ?? 'No exams', tone: 'warning', icon: <FileSpreadsheet size={18} aria-hidden="true" /> },
+          { id: 'kpi-marks', label: 'Marks Recorded', value: String(data?.marksEntries.length ?? 0), statusText: 'ABAC section-locked', tone: 'neutral', icon: <ClipboardCheck size={18} aria-hidden="true" /> },
+          { id: 'kpi-cards', label: 'Published Cards (Acad+HPC)', value: String(publishedCount), statusText: `${data?.admitCards.length ?? 0} admit cards`, tone: 'success', icon: <Award size={18} aria-hidden="true" /> },
         ]}
       />
 

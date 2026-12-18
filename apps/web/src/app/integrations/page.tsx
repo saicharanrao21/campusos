@@ -9,7 +9,9 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -94,6 +96,11 @@ export default function IntegrationsPage() {
     <AppShell
       workspaceLabel="INTEGRATIONS & EDGE · PHASE 16"
       contextBanner="KMS SECRET REFS · CLOCK-DRIFT BIOMETRIC DEDUPE · SIGNED WEBHOOK DLQ · UDISE+ XML"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Integrations & Edge' },
+      ]}
       navItems={[
         { id: 'biometrics', label: 'Biometric Edge', icon: <Cpu size={18} aria-hidden="true" /> },
         { id: 'webhooks', label: 'API Keys & Webhooks', icon: <Webhook size={18} aria-hidden="true" /> },
@@ -108,16 +115,22 @@ export default function IntegrationsPage() {
       <ToastLiveRegion message={toast} />
       {error && (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel title="Integrations Guard" message={error} onRetry={() => void loadOverview()} />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="ORGANIZATION_OWNER or IT_INTEGRATIONS_ADMIN" />
+          ) : (
+            <ErrorRecoveryPanel title="Integrations Guard" message={error} onRetry={() => void loadOverview()} />
+          )}
         </div>
       )}
 
+      {Boolean(getStoredTokens().accessToken) && !data && !error ? <LoadingDashboardSkeleton /> : null}
+
       <KpiStrip
         items={[
-          { id: 'kpi-dev', label: 'Biometric Devices', value: String(data?.biometricDevices.length ?? 0), statusText: `${data?.biometricPunches.length ?? 0} punches logged`, tone: 'neutral' },
-          { id: 'kpi-wh', label: 'Webhook Endpoints', value: String(data?.webhookEndpoints.length ?? 0), statusText: `${data?.webhookDeliveries.length ?? 0} deliveries`, tone: 'success' },
-          { id: 'kpi-kms', label: 'KMS Refs', value: String(data?.credentialRefs.length ?? 0), statusText: `${data?.apiClients.length ?? 0} API clients`, tone: 'neutral' },
-          { id: 'kpi-job', label: 'Bridge / Export Jobs', value: String(data?.integrationJobs.length ?? 0), statusText: 'SHA-256 verified', tone: 'success' },
+          { id: 'kpi-dev', label: 'Biometric Devices', value: String(data?.biometricDevices.length ?? 0), statusText: `${data?.biometricPunches.length ?? 0} punches logged`, tone: 'neutral', icon: <Cpu size={18} aria-hidden="true" /> },
+          { id: 'kpi-wh', label: 'Webhook Endpoints', value: String(data?.webhookEndpoints.length ?? 0), statusText: `${data?.webhookDeliveries.length ?? 0} deliveries`, tone: 'success', icon: <Webhook size={18} aria-hidden="true" /> },
+          { id: 'kpi-kms', label: 'KMS Refs', value: String(data?.credentialRefs.length ?? 0), statusText: `${data?.apiClients.length ?? 0} API clients`, tone: 'neutral', icon: <KeyRound size={18} aria-hidden="true" /> },
+          { id: 'kpi-job', label: 'Bridge / Export Jobs', value: String(data?.integrationJobs.length ?? 0), statusText: 'SHA-256 verified', tone: 'success', icon: <FileSpreadsheet size={18} aria-hidden="true" /> },
         ]}
       />
 

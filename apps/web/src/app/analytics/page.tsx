@@ -10,6 +10,8 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -146,6 +148,11 @@ export default function AnalyticsPage() {
     <AppShell
       workspaceLabel="BI ANALYTICS & SAFE AI · PHASE 17"
       contextBanner="ADR-010 ZERO RAW SQL · PII COLUMN SCRUBBER · HUMAN-GATED AI DRAFTS · DATA QUALITY"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Analytics & Safe AI' },
+      ]}
       navItems={[
         { id: 'dashboards', label: 'BI & Data Quality', icon: <BarChart3 size={18} aria-hidden="true" /> },
         { id: 'reports', label: 'Report Builder', icon: <FileText size={18} aria-hidden="true" /> },
@@ -165,9 +172,15 @@ export default function AnalyticsPage() {
 
       {error ? (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel title="Analytics or Guardrail Alert" message={error} onRetry={() => void loadOverview()} />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="PRINCIPAL, ANALYST, or SCHOOL_ADMIN" />
+          ) : (
+            <ErrorRecoveryPanel title="Analytics or Guardrail Alert" message={error} onRetry={() => void loadOverview()} />
+          )}
         </div>
       ) : null}
+
+      {!data && !error ? <LoadingDashboardSkeleton /> : null}
 
       {data ? (
         <div style={{ marginBottom: 20 }}>
@@ -179,6 +192,7 @@ export default function AnalyticsPage() {
                 value: `${data.attendanceSummary.attendanceRatePct}%`,
                 statusText: `${data.attendanceSummary.chronicAbsentees.length} chronic`,
                 tone: data.attendanceSummary.attendanceRatePct >= 85 ? 'success' : 'warning',
+                icon: <BarChart3 size={18} aria-hidden="true" />,
               },
               {
                 id: 'kpi-adm',
@@ -186,6 +200,7 @@ export default function AnalyticsPage() {
                 value: `${data.admissionsFunnel.conversionRatePct}%`,
                 statusText: `${data.admissionsFunnel.enrolled} enrolled`,
                 tone: 'success',
+                icon: <Sparkles size={18} aria-hidden="true" />,
               },
               {
                 id: 'kpi-fee',
@@ -193,6 +208,7 @@ export default function AnalyticsPage() {
                 value: `${data.feeAnalytics.collectionRatePct}%`,
                 statusText: `${data.feeAnalytics.overdueCount} due`,
                 tone: data.feeAnalytics.overdueCount > 0 ? 'warning' : 'success',
+                icon: <FileText size={18} aria-hidden="true" />,
               },
               {
                 id: 'kpi-dq',
@@ -200,6 +216,7 @@ export default function AnalyticsPage() {
                 value: `${data.dataQuality.completenessPct}%`,
                 statusText: `${data.dataQuality.missingApaarCount} missing APAAR`,
                 tone: data.dataQuality.completenessPct >= 90 ? 'success' : 'warning',
+                icon: <Bot size={18} aria-hidden="true" />,
               },
             ]}
           />

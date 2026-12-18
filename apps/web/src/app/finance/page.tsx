@@ -10,7 +10,9 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -163,6 +165,11 @@ export default function FinancePage() {
     <AppShell
       workspaceLabel="FEES & LEDGER · PHASE 8"
       contextBanner="INTEGER PAISE ACCOUNTING · APPEND-ONLY JOURNALS · HMAC WEBHOOKS · REFUND CAPS"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Fees & Ledger' },
+      ]}
       navItems={[
         { id: 'structures', label: 'Fee Heads & Demands', icon: <Building size={18} aria-hidden="true" /> },
         { id: 'collections', label: 'Collections & Cash', icon: <Receipt size={18} aria-hidden="true" /> },
@@ -187,13 +194,19 @@ export default function FinancePage() {
       <ToastLiveRegion message={toast} />
       {error ? (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel
-            title="Finance transaction blocked"
-            message={error}
-            onRetry={() => void loadOverview()}
-          />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="FINANCE_ADMIN, ACCOUNTANT, or SCHOOL_ADMIN" />
+          ) : (
+            <ErrorRecoveryPanel
+              title="Finance transaction blocked"
+              message={error}
+              onRetry={() => void loadOverview()}
+            />
+          )}
         </div>
       ) : null}
+
+      {!data && !error ? <LoadingDashboardSkeleton /> : null}
 
       {data ? (
         <div style={{ marginBottom: 16 }}>
@@ -205,6 +218,7 @@ export default function FinancePage() {
                 value: formatInrFromPaise(totalCollected),
                 statusText: `${data.transactions.length} receipts`,
                 tone: 'success',
+                icon: <CreditCard size={18} aria-hidden="true" />,
               },
               {
                 id: 'fin-due',
@@ -212,6 +226,7 @@ export default function FinancePage() {
                 value: formatInrFromPaise(totalOutstanding),
                 statusText: `${data.invoices.length} invoices`,
                 tone: totalOutstanding > 0 ? 'warning' : 'success',
+                icon: <Receipt size={18} aria-hidden="true" />,
               },
               {
                 id: 'fin-jrn',
@@ -219,6 +234,7 @@ export default function FinancePage() {
                 value: String(data.journals.length),
                 statusText: `${data.accounts.length} CoA accounts`,
                 tone: 'neutral',
+                icon: <BookOpenCheck size={18} aria-hidden="true" />,
               },
               {
                 id: 'fin-split',
@@ -226,6 +242,7 @@ export default function FinancePage() {
                 value: data.complianceGates.splitSettlement.enabled ? 'ENABLED' : 'GATED (ADR-007)',
                 statusText: 'Requires KYC & legal review',
                 tone: 'warning',
+                icon: <RotateCcw size={18} aria-hidden="true" />,
               },
             ]}
           />

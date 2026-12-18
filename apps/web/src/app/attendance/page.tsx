@@ -2,15 +2,17 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CalendarClock, CheckSquare, FileWarning, PlaneTakeoff, WifiOff } from 'lucide-react';
+import { CalendarClock, CheckSquare, FileWarning, PlaneTakeoff, Users, WifiOff } from 'lucide-react';
 import {
   AppShell,
   Button,
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   OfflineSyncIndicator,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -234,6 +236,11 @@ export default function AttendanceAndTimetablePage() {
     <AppShell
       workspaceLabel="ACADEMICS & ATTENDANCE · PHASE 7"
       contextBanner="ALLOCATIONS → TIMETABLE → RAPID ATTENDANCE & DETERMINISTIC OFFLINE SYNC"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Attendance & Timetable' },
+      ]}
       navItems={[
         { id: 'attendance', label: 'Attendance & Offline Queue', icon: <CheckSquare size={18} aria-hidden="true" /> },
         { id: 'timetable', label: 'Allocations & Timetable', icon: <CalendarClock size={18} aria-hidden="true" /> },
@@ -260,13 +267,19 @@ export default function AttendanceAndTimetablePage() {
       <ToastLiveRegion message={toast} />
       {error ? (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel
-            title="Academics action blocked"
-            message={error}
-            onRetry={() => void loadOverview()}
-          />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="TEACHER, ACADEMIC_COORDINATOR, or SCHOOL_ADMIN" />
+          ) : (
+            <ErrorRecoveryPanel
+              title="Academics action blocked"
+              message={error}
+              onRetry={() => void loadOverview()}
+            />
+          )}
         </div>
       ) : null}
+
+      {hasToken && !data && !error ? <LoadingDashboardSkeleton /> : null}
 
       {data ? (
         <div style={{ marginBottom: 16 }}>
@@ -278,6 +291,7 @@ export default function AttendanceAndTimetablePage() {
                 value: String(data.students.length),
                 statusText: `${data.attendanceRecords.length} marks recorded`,
                 tone: 'neutral',
+                icon: <Users size={18} aria-hidden="true" />,
               },
               {
                 id: 'att-tt',
@@ -285,6 +299,7 @@ export default function AttendanceAndTimetablePage() {
                 value: String(data.timetableEntries.length),
                 statusText: `${data.periods.length} periods configured`,
                 tone: 'success',
+                icon: <CalendarClock size={18} aria-hidden="true" />,
               },
               {
                 id: 'att-q',
@@ -292,6 +307,7 @@ export default function AttendanceAndTimetablePage() {
                 value: String(offlineQueue.length),
                 statusText: offlineMode ? 'Offline mode active' : 'Online ready',
                 tone: offlineQueue.length > 0 ? 'warning' : 'success',
+                icon: <WifiOff size={18} aria-hidden="true" />,
               },
               {
                 id: 'att-conf',
@@ -299,6 +315,7 @@ export default function AttendanceAndTimetablePage() {
                 value: String(openConflicts),
                 statusText: `${data.attendanceCorrections.length} corrections`,
                 tone: openConflicts > 0 ? 'danger' : 'success',
+                icon: <FileWarning size={18} aria-hidden="true" />,
               },
             ]}
           />

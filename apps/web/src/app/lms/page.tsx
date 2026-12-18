@@ -10,7 +10,9 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   TenantSwitcher,
   ToastLiveRegion,
@@ -139,6 +141,11 @@ export default function LmsPage() {
     <AppShell
       workspaceLabel="LMS & PORTALS · PHASE 14"
       contextBanner="COURSES & UNITS · ASSESSMENT WINDOW LOCK · STUDENT SUBMISSION ISOLATION · EN/TE/HI"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'LMS & Principal Dashboard' },
+      ]}
       navItems={[
         { id: 'courses', label: 'Courses & Resources', icon: <BookOpen size={18} aria-hidden="true" /> },
         { id: 'assignments', label: 'Assignments', icon: <ClipboardCheck size={18} aria-hidden="true" /> },
@@ -177,16 +184,22 @@ export default function LmsPage() {
       </div>
       {error && (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel title="LMS Workspace Guard" message={error} onRetry={() => void loadOverview()} />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="TEACHER, STUDENT, or PRINCIPAL" />
+          ) : (
+            <ErrorRecoveryPanel title="LMS Workspace Guard" message={error} onRetry={() => void loadOverview()} />
+          )}
         </div>
       )}
 
+      {Boolean(getStoredTokens().accessToken) && !data && !error ? <LoadingDashboardSkeleton /> : null}
+
       <KpiStrip
         items={[
-          { id: 'kpi-crs', label: 'Courses', value: String(data?.courses.length ?? 0), statusText: `${data?.resources.length ?? 0} resources`, tone: 'neutral' },
-          { id: 'kpi-asg', label: 'Assignments', value: String(data?.assignments.length ?? 0), statusText: `${data?.submissions.length ?? 0} submissions`, tone: 'success' },
-          { id: 'kpi-qz', label: 'Online Quizzes', value: String(data?.quizzes.length ?? 0), statusText: `${data?.liveSessions.length ?? 0} live sessions`, tone: 'neutral' },
-          { id: 'kpi-pri', label: 'Student Strength', value: principalDash ? String(principalDash.totalStudents) : String(data?.students.length ?? 0), statusText: principalDash ? `${principalDash.attendanceRatePercent}% attendance` : 'Student/Staff view', tone: 'success' },
+          { id: 'kpi-crs', label: 'Courses', value: String(data?.courses.length ?? 0), statusText: `${data?.resources.length ?? 0} resources`, tone: 'neutral', icon: <BookOpen size={18} aria-hidden="true" /> },
+          { id: 'kpi-asg', label: 'Assignments', value: String(data?.assignments.length ?? 0), statusText: `${data?.submissions.length ?? 0} submissions`, tone: 'success', icon: <ClipboardCheck size={18} aria-hidden="true" /> },
+          { id: 'kpi-qz', label: 'Online Quizzes', value: String(data?.quizzes.length ?? 0), statusText: `${data?.liveSessions.length ?? 0} live sessions`, tone: 'neutral', icon: <Video size={18} aria-hidden="true" /> },
+          { id: 'kpi-pri', label: 'Student Strength', value: principalDash ? String(principalDash.totalStudents) : String(data?.students.length ?? 0), statusText: principalDash ? `${principalDash.attendanceRatePercent}% attendance` : 'Student/Staff view', tone: 'success', icon: <BarChart3 size={18} aria-hidden="true" /> },
         ]}
       />
 

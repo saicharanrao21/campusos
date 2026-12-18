@@ -10,7 +10,9 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -110,6 +112,11 @@ export default function OperationsPage() {
     <AppShell
       workspaceLabel="CAMPUS OPERATIONS · PHASE 13"
       contextBanner="BARCODE COPY LOCK · NURSE CLINIC PRIVACY · LAB SAFETY GATES · DIRECT CANTEEN BILLING"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Campus Operations' },
+      ]}
       navItems={[
         { id: 'library', label: 'Library', icon: <BookOpen size={18} aria-hidden="true" /> },
         { id: 'hostel', label: 'Hostel & Assets', icon: <Building size={18} aria-hidden="true" /> },
@@ -126,16 +133,22 @@ export default function OperationsPage() {
       <ToastLiveRegion message={toast} />
       {error && (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel title="Operations Safety Guard" message={error} onRetry={() => void loadOverview()} />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="CAMPUS_ADMIN, LIBRARIAN, or SCHOOL_NURSE" />
+          ) : (
+            <ErrorRecoveryPanel title="Operations Safety Guard" message={error} onRetry={() => void loadOverview()} />
+          )}
         </div>
       )}
 
+      {Boolean(getStoredTokens().accessToken) && !data && !error ? <LoadingDashboardSkeleton /> : null}
+
       <KpiStrip
         items={[
-          { id: 'kpi-lib', label: 'Library Books', value: String(data?.books.length ?? 0), statusText: `${data?.copies.filter((c) => c.status === 'issued').length ?? 0} copies issued`, tone: 'neutral' },
-          { id: 'kpi-inv', label: 'Inventory SKUs', value: String(data?.inventoryItems.length ?? 0), statusText: `${data?.fixedAssets.length ?? 0} fixed assets`, tone: 'neutral' },
-          { id: 'kpi-vis', label: 'Visitors Active', value: String(data?.visitors.filter((v) => v.status === 'checked_in').length ?? 0), statusText: `${data?.hostelRooms.length ?? 0} hostel rooms`, tone: 'success' },
-          { id: 'kpi-cln', label: 'Clinic Visibility', value: data?.clinicAccessRestricted ? 'Locked' : String(data?.clinicVisits.length ?? 0), statusText: `${data?.facilityBookings.length ?? 0} lab/hall bookings`, tone: data?.clinicAccessRestricted ? 'warning' : 'success' },
+          { id: 'kpi-lib', label: 'Library Books', value: String(data?.books.length ?? 0), statusText: `${data?.copies.filter((c) => c.status === 'issued').length ?? 0} copies issued`, tone: 'neutral', icon: <BookOpen size={18} aria-hidden="true" /> },
+          { id: 'kpi-inv', label: 'Inventory SKUs', value: String(data?.inventoryItems.length ?? 0), statusText: `${data?.fixedAssets.length ?? 0} fixed assets`, tone: 'neutral', icon: <Package size={18} aria-hidden="true" /> },
+          { id: 'kpi-vis', label: 'Visitors Active', value: String(data?.visitors.filter((v) => v.status === 'checked_in').length ?? 0), statusText: `${data?.hostelRooms.length ?? 0} hostel rooms`, tone: 'success', icon: <Building size={18} aria-hidden="true" /> },
+          { id: 'kpi-cln', label: 'Clinic Visibility', value: data?.clinicAccessRestricted ? 'Locked' : String(data?.clinicVisits.length ?? 0), statusText: `${data?.facilityBookings.length ?? 0} lab/hall bookings`, tone: data?.clinicAccessRestricted ? 'warning' : 'success', icon: <HeartPulse size={18} aria-hidden="true" /> },
         ]}
       />
 

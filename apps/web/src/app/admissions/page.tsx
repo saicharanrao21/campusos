@@ -17,7 +17,9 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -218,6 +220,11 @@ export default function AdmissionsPage() {
     <AppShell
       workspaceLabel="ADMISSIONS CRM · PHASE 4"
       contextBanner="ENQUIRY → APPLICATION → ASSESSMENT → OFFER → CANONICAL STUDENT"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Admissions CRM' },
+      ]}
       navItems={[
         { id: 'enquiries', label: 'Enquiries & Attribution', icon: <UserPlus size={18} aria-hidden="true" /> },
         { id: 'applications', label: 'Applications & Docs', icon: <FileCheck2 size={18} aria-hidden="true" /> },
@@ -243,13 +250,19 @@ export default function AdmissionsPage() {
       <ToastLiveRegion message={toast} />
       {error ? (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel
-            title="Admissions operation interrupted"
-            message={error}
-            onRetry={() => void loadOverview()}
-          />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="ADMISSIONS_COUNSELOR or SCHOOL_ADMIN" />
+          ) : (
+            <ErrorRecoveryPanel
+              title="Admissions operation interrupted"
+              message={error}
+              onRetry={() => void loadOverview()}
+            />
+          )}
         </div>
       ) : null}
+
+      {!data && !error ? <LoadingDashboardSkeleton /> : null}
 
       {data ? (
         <div style={{ marginBottom: 20 }}>
@@ -261,6 +274,7 @@ export default function AdmissionsPage() {
                 value: String(data.enquiries.length),
                 statusText: `${data.sources.length} sources`,
                 tone: 'neutral',
+                icon: <UserPlus size={18} aria-hidden="true" />,
               },
               {
                 id: 'kpi-app',
@@ -268,6 +282,7 @@ export default function AdmissionsPage() {
                 value: String(data.applications.length),
                 statusText: `${data.waitlists.filter((w) => w.status === 'waiting').length} waitlisted`,
                 tone: 'warning',
+                icon: <FileCheck2 size={18} aria-hidden="true" />,
               },
               {
                 id: 'kpi-ofr',
@@ -275,6 +290,7 @@ export default function AdmissionsPage() {
                 value: String(data.offers.length),
                 statusText: `${data.offers.filter((o) => o.status === 'accepted').length} accepted`,
                 tone: 'success',
+                icon: <CheckCircle2 size={18} aria-hidden="true" />,
               },
               {
                 id: 'kpi-conv',
@@ -282,6 +298,7 @@ export default function AdmissionsPage() {
                 value: String(data.recentStudents.length),
                 statusText: `${data.duplicates.filter((d) => d.status === 'open').length} dup flags`,
                 tone: data.duplicates.some((d) => d.status === 'open') ? 'warning' : 'success',
+                icon: <GitMerge size={18} aria-hidden="true" />,
               },
             ]}
           />

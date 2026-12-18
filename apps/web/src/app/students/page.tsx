@@ -16,7 +16,9 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -109,6 +111,7 @@ export default function StudentsPage() {
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [detail, setDetail] = useState<Student360 | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [studentQuery, setStudentQuery] = useState('');
   const [toast, setToast] = useState<string | null>(null);
 
   const [apaarVal, setApaarVal] = useState('APAAR-9088-2026');
@@ -247,6 +250,11 @@ export default function StudentsPage() {
     <AppShell
       workspaceLabel="STUDENT 360 · PHASE 5"
       contextBanner="GUARDIAN CUSTODY · DPDP CONSENTS · HEALTH RBAC · ROLLOVER · QR CERTIFICATES"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'ERP Dashboard', href: '/erp' },
+        { label: 'Student 360' },
+      ]}
       navItems={[
         { id: 'profile', label: '360 Profile & Guardians', icon: <Users size={18} aria-hidden="true" /> },
         { id: 'health', label: 'Health & Pastoral', icon: <HeartPulse size={18} aria-hidden="true" /> },
@@ -271,13 +279,19 @@ export default function StudentsPage() {
       <ToastLiveRegion message={toast} />
       {error ? (
         <div style={{ marginBottom: 16 }}>
-          <ErrorRecoveryPanel
-            title="Student lifecycle action interrupted"
-            message={error}
-            onRetry={() => void loadOverview()}
-          />
+          {error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="SCHOOL_ADMIN, TEACHER, or COUNSELOR" />
+          ) : (
+            <ErrorRecoveryPanel
+              title="Student lifecycle action interrupted"
+              message={error}
+              onRetry={() => void loadOverview()}
+            />
+          )}
         </div>
       ) : null}
+
+      {!overview && !error ? <LoadingDashboardSkeleton /> : null}
 
       {overview ? (
         <div style={{ marginBottom: 16 }}>
@@ -289,6 +303,7 @@ export default function StudentsPage() {
                 value: String(overview.students.length),
                 statusText: `${overview.alumni.length} alumni`,
                 tone: 'success',
+                icon: <Users size={18} aria-hidden="true" />,
               },
               {
                 id: 'stu-consents',
@@ -296,6 +311,7 @@ export default function StudentsPage() {
                 value: String(detail?.consents.filter((c) => c.status === 'granted').length ?? 0),
                 statusText: `${detail?.consents.filter((c) => c.status === 'withdrawn').length ?? 0} withdrawn`,
                 tone: 'neutral',
+                icon: <ShieldCheck size={18} aria-hidden="true" />,
               },
               {
                 id: 'stu-trf',
@@ -303,6 +319,7 @@ export default function StudentsPage() {
                 value: String(overview.transfers.length),
                 statusText: `${overview.promotionBatches.length} rollover batches`,
                 tone: 'neutral',
+                icon: <FileCheck2 size={18} aria-hidden="true" />,
               },
               {
                 id: 'stu-certs',
@@ -310,6 +327,7 @@ export default function StudentsPage() {
                 value: String(overview.certificates.length),
                 statusText: `${overview.certificates.filter((c) => c.status === 'revoked').length} revoked`,
                 tone: overview.certificates.some((c) => c.status === 'revoked') ? 'warning' : 'success',
+                icon: <Award size={18} aria-hidden="true" />,
               },
             ]}
           />
@@ -319,7 +337,18 @@ export default function StudentsPage() {
       {overview ? (
         <section className="cos-card" style={{ marginBottom: 16 }} aria-label="Select enrolled student">
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end' }}>
-            <div style={{ minWidth: 260 }}>
+            <div style={{ minWidth: 220, flex: '1 1 220px' }}>
+              <label htmlFor="stu-filter">Search Student Directory</label>
+              <input
+                id="stu-filter"
+                type="search"
+                value={studentQuery}
+                onChange={(e) => setStudentQuery(e.target.value)}
+                placeholder="Filter by admission # or student name..."
+                className="cos-input"
+              />
+            </div>
+            <div style={{ minWidth: 260, flex: '1 1 260px' }}>
               <label htmlFor="stu-select">Active Student</label>
               <select
                 id="stu-select"
@@ -330,11 +359,17 @@ export default function StudentsPage() {
                   void loadStudent360(id);
                 }}
               >
-                {overview.students.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.admissionNumber} — {s.firstName} {s.lastName} ({s.status})
-                  </option>
-                ))}
+                {overview.students
+                  .filter((s) => {
+                    if (!studentQuery.trim()) return true;
+                    const q = studentQuery.trim().toLowerCase();
+                    return `${s.admissionNumber} ${s.firstName} ${s.lastName} ${s.status}`.toLowerCase().includes(q);
+                  })
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.admissionNumber} — {s.firstName} {s.lastName} ({s.status})
+                    </option>
+                  ))}
               </select>
             </div>
             <Button variant="secondary" onClick={() => void loadOverview()}>
