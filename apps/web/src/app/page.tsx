@@ -116,6 +116,14 @@ export default function HomePage() {
       icon: <Building2 size={22} aria-hidden="true" />,
     },
     {
+      href: '/operations',
+      title: 'Campus Operations, Library & Clinic',
+      description:
+        'Barcode-locked library circulation, hostel room capacities, GRN inventory, visitor gate badges, Nurse-restricted clinic, direct canteen billing, and lab bookings.',
+      badge: 'Phase 13 Live',
+      icon: <Building2 size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

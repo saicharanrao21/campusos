@@ -7,6 +7,7 @@ export * from './finance.js';
 export * from './hr.js';
 export * from './identity.js';
 export * from './migration.js';
+export * from './operations.js';
 export * from './saas.js';
 export * from './school-setup.js';
 export * from './students.js';

@@ -10,6 +10,7 @@ export * from './finance.js';
 export * from './hr.js';
 export * from './migration.js';
 export * from './money.js';
+export * from './operations.js';
 export * from './roles.js';
 export * from './saas.js';
 export * from './school-setup.js';

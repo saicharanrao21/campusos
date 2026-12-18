@@ -10,6 +10,7 @@ import { FinanceModule } from './finance/finance.module.js';
 import { HrModule } from './hr/hr.module.js';
 import { IdentityModule } from './identity/identity.module.js';
 import { MigrationModule } from './migration/migration.module.js';
+import { OperationsModule } from './operations/operations.module.js';
 import { SupportAccessController } from './platform/support-access.controller.js';
 import { SupportAccessService } from './platform/support-access.service.js';
 import { SaasModule } from './saas/saas.module.js';
@@ -52,6 +53,7 @@ export const BOUNDED_CONTEXTS = [
     CommunicationModule,
     FinanceModule,
     HrModule,
+    OperationsModule,
     TransportModule,
   ],
   controllers: [
