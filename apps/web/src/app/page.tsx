@@ -108,6 +108,14 @@ export default function HomePage() {
       icon: <Building2 size={22} aria-hidden="true" />,
     },
     {
+      href: '/transport',
+      title: 'Transport, Fleet Safety & Boarding',
+      description:
+        'Permit-checked buses, GPS ETA routes, pre-trip driver checklists, Driver route isolation, guardian-verified dropoff handoff, and SOS incident alerts.',
+      badge: 'Phase 12 Live',
+      icon: <Building2 size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

@@ -1,7 +1,7 @@
 # CampusOS Implementation Progress Ledger
 
-- **Current Phase**: Phase 11 Complete → Starting **Phase 12** (`Transport, fleet, routes/stops, trip start, GPS telemetry & boarding/SOS`)
-- **Last Completed Phase**: Phase 11 (`HR, staff onboarding, staff attendance, leave, statutory payroll, claims, CPD & exit settlement`)
+- **Current Phase**: Phase 12 Complete → Starting **Phase 13** (`Campus operations: library, hostel, inventory/assets, visitor pass, clinic, canteen, facilities & alumni`)
+- **Last Completed Phase**: Phase 12 (`Transport, fleet permits, routes/stops, trip checklists, GPS telemetry, boarding & SOS`)
 - **Traceability Matrix**: [TRACEABILITY_MATRIX.csv](docs/traceability/TRACEABILITY_MATRIX.csv) (155 features `CAT-001`..`CAT-155` mapped)
 - **Roles Matrix**: [ROLES_PERMISSION_MATRIX.csv](docs/traceability/ROLES_PERMISSION_MATRIX.csv) (20 roles `ROLE-001`..`ROLE-020`)
 - **Workflow Matrix**: [WORKFLOW_MATRIX.csv](docs/traceability/WORKFLOW_MATRIX.csv) (20 workflows `WFL-001`..`WFL-020`)
@@ -23,9 +23,10 @@
 | 8 | Fees and finance: fee structures, collections, payment gateway sandbox, receipts, ledger, refunds, reconciliation | `fa3f9c2` | COMPLETED | `CAT-065`..`CAT-079`, `CAT-148`, `WFL-009`, `WFL-010`, `TST-013`, `TST-014` | [PHASE_8_REPORT.md](docs/reports/PHASE_8_REPORT.md) | `CAT-068`/`CAT-079` gated ADR-007; live `INT-001`/`INT-008` Phase 16 |
 | 9 | Exams, question bank, CBT, grading/moderation, report cards, NEP 2020 HPC | `7ebc60e` | COMPLETED | `CAT-043`, `CAT-044`, `CAT-052`..`CAT-064`, `WFL-008`, `TST-015` | [PHASE_9_REPORT.md](docs/reports/PHASE_9_REPORT.md) | `CAT-057`/`CAT-061` expand LMS/push Phases 10 & 14 |
 | 10 | Communication hub, templates, consent/DND, quiet hours, SMS/WhatsApp/Email/Push & failover | `078e8b8` | COMPLETED | `CAT-107`..`CAT-117`, `CAT-149`, `WFL-016`, `WFL-017`, `TST-016` | [PHASE_10_REPORT.md](docs/reports/PHASE_10_REPORT.md) | Sandbox adapters (`INT-002..005` live keys Phase 16) |
-| 11 | HR, staff onboarding, staff attendance, leave, statutory payroll, claims, CPD & exit settlement | HEAD | COMPLETED | `CAT-080`..`CAT-087`, `WFL-011`, `TST-017` | [PHASE_11_REPORT.md](docs/reports/PHASE_11_REPORT.md) | Biometric edge agent `INT-007` connects Phase 16 |
-| 12 | Transport, fleet permits, routes/stops, trip checklists, GPS telemetry, boarding & SOS | — | IN_PROGRESS (Next) | `CAT-088`..`CAT-095`, `CAT-125`, `CAT-150`, `WFL-012`, `TST-018` | Starting now | Live GPS/Maps `INT-006` connects Phase 16 |
-| 13–19 | Subsequent phased roadmap | — | NOT_STARTED | `CAT-096`..`CAT-155` per `TRACEABILITY_MATRIX.csv` | Pending Phase 12 | Pending |
+| 11 | HR, staff onboarding, staff attendance, leave, statutory payroll, claims, CPD & exit settlement | `094c493` | COMPLETED | `CAT-080`..`CAT-087`, `WFL-011`, `TST-017` | [PHASE_11_REPORT.md](docs/reports/PHASE_11_REPORT.md) | Biometric edge agent `INT-007` connects Phase 16 |
+| 12 | Transport, fleet permits, routes/stops, trip checklists, GPS telemetry, boarding & SOS | HEAD | COMPLETED | `CAT-088`..`CAT-095`, `CAT-150`, `WFL-012`, `TST-018` | [PHASE_12_REPORT.md](docs/reports/PHASE_12_REPORT.md) | Live GPS/Maps `INT-006` connects Phase 16; Driver Flutter UI Phase 15 |
+| 13 | Campus operations: library, hostel, inventory/assets, visitor pass, clinic, canteen, facilities & alumni | — | IN_PROGRESS (Next) | `CAT-096`..`CAT-106`, `TST-019` | Starting now | ADR-008 strictly forbids prepaid student cash wallets (`CAT-103` voucher/canteen order ledger only) |
+| 14–19 | Subsequent phased roadmap | — | NOT_STARTED | `CAT-118`..`CAT-155` per `TRACEABILITY_MATRIX.csv` | Pending Phase 13 | Pending |
 
 ## Environment & Toolchain Notes
 - **Local Node**: `v24.19.0`, npm `11.17.0`; CI pins Node `24.24.0` LTS.
@@ -35,4 +36,4 @@
 - **Git**: Local repository initialized; blueprint folder `CampusOS_Ultimate_Merged_Blueprint/` preserved unmodified as specification baseline.
 
 ## Resume Cursor
-- If interrupted, resume at **Phase 12**: implement Transport & Safety (`vehicles` w/ permit/fitness expiry guard, `transport_routes`, `route_stops`, `student_route_assignments`, `transport_trips` pre-check & start, `trip_gps_events`, `trip_boarding_events` guardian authorization + offline sync idempotency, `trip_sos_alerts`, `TST-018` Driver ABAC & guardian pickup verification, and `/transport` UI).
+- If interrupted, resume at **Phase 13**: implement Campus Operations (`library_books`/`library_copies`/`library_loans` copy lock, `hostel_blocks`/`hostel_allocations`, `inventory_assets`/`asset_movements`, `visitor_passes`, `clinic_visits` Nurse-only confidential RBAC hiding from Teacher `ROLE-012`, `canteen_items`/`canteen_orders` compliant with ADR-008 no wallet, `facility_bookings`, `alumni_events`, `TST-019`, and `/operations` UI).
