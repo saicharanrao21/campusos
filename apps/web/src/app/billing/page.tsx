@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CreditCard, Globe, LifeBuoy, Palette, ShieldCheck } from 'lucide-react';
+import { CreditCard, Globe, LifeBuoy, Palette, ShieldCheck, Ticket } from 'lucide-react';
 import { formatInrFromPaise } from '@campusos/contracts';
 import {
   AppShell,
@@ -10,7 +10,10 @@ import {
   DataTable,
   EmptyState,
   ErrorRecoveryPanel,
+  KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
   type DataColumn,
@@ -60,7 +63,7 @@ export default function TenantBillingAndSupportPage() {
   const [billingEmail, setBillingEmail] = useState('');
   const [domainInput, setDomainInput] = useState('');
   const [portalTitle, setPortalTitle] = useState('CampusOS');
-  const [primaryHex, setPrimaryHex] = useState('#1F6F5C');
+  const [primaryHex, setPrimaryHex] = useState('#2949A6');
   const [ticketSubject, setTicketSubject] = useState('');
   const [ticketDesc, setTicketDesc] = useState('');
 
@@ -134,6 +137,11 @@ export default function TenantBillingAndSupportPage() {
       <AppShell
         workspaceLabel="COMMERCIAL & SUPPORT"
         contextBanner={`PLAN: ${subData?.plan?.name ?? 'Trial'} · STATUS: ${subData?.subscription?.status?.toUpperCase() ?? 'LOADING'}`}
+        breadcrumbs={[
+          { label: 'CampusOS', href: '/' },
+          { label: 'Admin ERP', href: '/erp' },
+          { label: 'Commercial & Billing' },
+        ]}
         navItems={[
           { id: 'subscription', label: 'Plan & Org Profile', icon: <ShieldCheck size={18} aria-hidden="true" /> },
           { id: 'invoices', label: 'GST Invoices', icon: <CreditCard size={18} aria-hidden="true" /> },
@@ -150,7 +158,52 @@ export default function TenantBillingAndSupportPage() {
           </Link>
         }
       >
-        {error ? <ErrorRecoveryPanel message={error} onRetry={() => void loadAll()} /> : null}
+        <KpiStrip
+          items={[
+            {
+              id: 'plan',
+              label: 'Active Plan',
+              value: subData?.plan?.name ?? (hasToken ? 'Loading...' : 'Unauthenticated'),
+              statusText: subData?.subscription ? `Cycle: ${subData.subscription.billingCycle}` : 'PostgreSQL SaaS tier',
+              tone: subData?.subscription?.status === 'active' ? 'success' : 'neutral',
+              icon: <CreditCard size={18} aria-hidden="true" />,
+            },
+            {
+              id: 'invoices',
+              label: 'GST Invoices',
+              value: String(invoices.length),
+              statusText: 'Integer paise ledger',
+              tone: 'neutral',
+              icon: <ShieldCheck size={18} aria-hidden="true" />,
+            },
+            {
+              id: 'domains',
+              label: 'Verified Domains',
+              value: `${domains.filter((d) => Boolean(d.verifiedAt)).length}/${domains.length}`,
+              statusText: 'DNS TXT verified',
+              tone: domains.some((d) => Boolean(d.verifiedAt)) ? 'success' : 'warning',
+              icon: <Globe size={18} aria-hidden="true" />,
+            },
+            {
+              id: 'tickets',
+              label: 'Support Tickets',
+              value: String(tickets.length),
+              statusText: 'SLA-tracked queue',
+              tone: tickets.length > 0 ? 'warning' : 'success',
+              icon: <Ticket size={18} aria-hidden="true" />,
+            },
+          ]}
+        />
+
+        {error ? (
+          error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="ORGANIZATION_OWNER or FINANCE_ADMIN" />
+          ) : (
+            <ErrorRecoveryPanel message={error} onRetry={() => void loadAll()} />
+          )
+        ) : null}
+
+        {hasToken && !subData && !error ? <LoadingDashboardSkeleton /> : null}
 
         {tab === 'subscription' ? (
           <div className="cos-two-col">

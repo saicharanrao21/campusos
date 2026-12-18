@@ -7,6 +7,7 @@ import type { SupportedLocale } from '@campusos/contracts';
 import {
   Button,
   ErrorRecoveryPanel,
+  LoadingDashboardSkeleton,
   PageHeader,
   StatusBadge,
   TenantSwitcher,
@@ -37,6 +38,7 @@ export default function PublicMicrositePage() {
   const [parentPhone, setParentPhone] = useState('9848055443');
   const [notes, setNotes] = useState('Seeking admission enquiry for 2026-27');
   const [submittedEnquiryId, setSubmittedEnquiryId] = useState<string | null>(null);
+  const [loadingSite, setLoadingSite] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -46,6 +48,7 @@ export default function PublicMicrositePage() {
     e.preventDefault();
     setError(null);
     setSubmittedEnquiryId(null);
+    setLoadingSite(true);
     try {
       const res = await apiFetch<PublicSiteCatalog>(
         `/lms/public-site?orgSlug=${encodeURIComponent(orgSlug.trim())}&schoolCode=${encodeURIComponent(schoolCode.trim())}`,
@@ -55,6 +58,8 @@ export default function PublicMicrositePage() {
     } catch (err) {
       setSite(null);
       setError(err instanceof Error ? err.message : 'Unable to load school microsite');
+    } finally {
+      setLoadingSite(false);
     }
   };
 
@@ -87,29 +92,87 @@ export default function PublicMicrositePage() {
   };
 
   return (
-    <main style={{ maxWidth: 960, margin: '36px auto', padding: '0 20px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--cos-canvas)' }}>
       <ToastLiveRegion message={toast} />
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 24 }}>
-        <div>
-          <StatusBadge label="Public School Website · CAT-128" tone="success" />
-          <h1 style={{ fontSize: 32, margin: '10px 0 6px' }}>{t.publicSiteTitle}</h1>
-          <p style={{ margin: 0, color: 'var(--cos-muted)' }}>
-            Explore verified school campuses, CBSE/State programs, and submit an admissions enquiry directly to the school CRM.
-          </p>
-        </div>
-        <div style={{ minWidth: 190 }}>
-          <TenantSwitcher
-            label="Language / భాష / भाषा"
-            value={locale}
-            onChange={(val) => setLocale(val as SupportedLocale)}
-            options={[
-              { id: 'en', label: 'English (Atkinson)' },
-              { id: 'te', label: 'తెలుగు (Noto Telugu)' },
-              { id: 'hi', label: 'हिन्दी (Noto Devanagari)' },
-            ]}
-          />
+      <header
+        style={{
+          background: 'linear-gradient(135deg, #101b35 0%, #142544 100%)',
+          color: '#ffffff',
+          borderBottom: '1px solid rgba(255,255,255,0.1)',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 960,
+            margin: '0 auto',
+            padding: '14px 20px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <GraduationCap size={20} color="#93c5fd" aria-hidden="true" />
+            <span style={{ fontWeight: 700, fontSize: 16 }}>CampusOS Public School Microsite</span>
+          </div>
+          <nav aria-label="Microsite links" style={{ display: 'flex', gap: 8 }}>
+            <Link
+              href="/portal"
+              className="cos-btn cos-btn-ghost"
+              style={{ color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.2)' }}
+            >
+              Applicant Portal
+            </Link>
+            <Link href="/login" className="cos-btn cos-btn-secondary">
+              Staff Sign In
+            </Link>
+          </nav>
         </div>
       </header>
+
+      <main style={{ maxWidth: 960, margin: '28px auto', padding: '0 20px 44px' }}>
+        <section
+          className="cos-hero-banner"
+          aria-label="Public microsite overview"
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: 16,
+            flexWrap: 'wrap',
+            marginBottom: 20,
+          }}
+        >
+          <div style={{ flex: '1 1 320px' }}>
+            <StatusBadge label="Public School Website · CAT-128" tone="success" />
+            <h1 style={{ fontSize: 30, margin: '10px 0 6px', color: '#ffffff' }}>{t.publicSiteTitle}</h1>
+            <p style={{ margin: 0, color: '#e2e8f0' }}>
+              Explore verified school campuses, CBSE/State programs, and submit an admissions enquiry directly to the school CRM.
+            </p>
+          </div>
+          <div
+            style={{
+              minWidth: 210,
+              background: '#ffffff',
+              color: 'var(--cos-text)',
+              padding: 10,
+              borderRadius: 12,
+            }}
+          >
+            <TenantSwitcher
+              label="Language / భాష / भाषा"
+              value={locale}
+              onChange={(val) => setLocale(val as SupportedLocale)}
+              options={[
+                { id: 'en', label: 'English (Atkinson)' },
+                { id: 'te', label: 'తెలుగు (Noto Telugu)' },
+                { id: 'hi', label: 'हिन्दी (Noto Devanagari)' },
+              ]}
+            />
+          </div>
+        </section>
 
       {error && (
         <div style={{ marginBottom: 16 }}>
@@ -147,6 +210,8 @@ export default function PublicMicrositePage() {
           </Button>
         </form>
       </section>
+
+      {loadingSite ? <LoadingDashboardSkeleton /> : null}
 
       {site && (
         <div style={{ display: 'grid', gap: 20 }}>
@@ -239,6 +304,7 @@ export default function PublicMicrositePage() {
           </section>
         </div>
       )}
-    </main>
+      </main>
+    </div>
   );
 }

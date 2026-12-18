@@ -3,14 +3,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Building2, KeyRound, ShieldAlert, Users } from 'lucide-react';
+import { Building2, KeyRound, ShieldAlert, ShieldCheck, Users } from 'lucide-react';
 import {
   AppShell,
   Button,
   DataTable,
   EmptyState,
   ErrorRecoveryPanel,
+  FilterBar,
+  KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
   ToastLiveRegion,
   type DataColumn,
@@ -58,6 +62,7 @@ export default function SecurityAndTenancyPage() {
   const [hierarchy, setHierarchy] = useState<HierarchyResponse | null>(null);
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [auditEvents, setAuditEvents] = useState<AuditItem[]>([]);
+  const [auditQuery, setAuditQuery] = useState('');
   const [grants, setGrants] = useState<SupportGrant[]>([]);
 
   // Campus form state
@@ -248,6 +253,11 @@ export default function SecurityAndTenancyPage() {
             ? `${hierarchy.organization.name} (${hierarchy.organization.slug})`
             : 'Loading organization...'
         }
+        breadcrumbs={[
+          { label: 'CampusOS', href: '/' },
+          { label: 'Admin ERP', href: '/erp' },
+          { label: 'Tenant Security & Hierarchy' },
+        ]}
         navItems={[
           { id: 'hierarchy', label: 'Hierarchy & Campuses', icon: <Building2 size={18} aria-hidden="true" /> },
           { id: 'mfa', label: 'MFA & Sessions', icon: <KeyRound size={18} aria-hidden="true" /> },
@@ -274,7 +284,52 @@ export default function SecurityAndTenancyPage() {
           </Button>
         }
       >
-        {error ? <ErrorRecoveryPanel message={error} onRetry={() => void loadAll()} /> : null}
+        <KpiStrip
+          items={[
+            {
+              id: 'schools',
+              label: 'Schools & Campuses',
+              value: hierarchy ? `${hierarchy.schools.length} / ${hierarchy.campuses.length}` : '—',
+              statusText: hierarchy ? 'PostgreSQL RLS scoped' : 'Loading organization',
+              tone: 'success',
+              icon: <Building2 size={18} aria-hidden="true" />,
+            },
+            {
+              id: 'sessions',
+              label: 'Active Sessions',
+              value: String(sessions.filter((s) => !s.revokedAt).length),
+              statusText: `${sessions.length} total recorded`,
+              tone: 'neutral',
+              icon: <KeyRound size={18} aria-hidden="true" />,
+            },
+            {
+              id: 'grants',
+              label: 'Support Grants',
+              value: String(grants.length),
+              statusText: 'Ticket-bound consented access',
+              tone: grants.length > 0 ? 'warning' : 'success',
+              icon: <Users size={18} aria-hidden="true" />,
+            },
+            {
+              id: 'audit',
+              label: 'Audit Events',
+              value: String(auditEvents.length),
+              statusText: 'Append-only immutable log',
+              tone: 'success',
+              icon: <ShieldCheck size={18} aria-hidden="true" />,
+            },
+          ]}
+        />
+
+        {error ? (
+          error.toLowerCase().includes('403') || error.toLowerCase().includes('forbidden') ? (
+            <PermissionDeniedPanel requiredPermission="ORGANIZATION_OWNER or SECURITY_ADMIN" />
+          ) : (
+            <ErrorRecoveryPanel message={error} onRetry={() => void loadAll()} />
+          )
+        ) : null}
+
+        {hasToken && !hierarchy && !error ? <LoadingDashboardSkeleton /> : null}
 
         {tab === 'hierarchy' && hierarchy ? (
           <div style={{ display: 'grid', gap: 16 }}>
@@ -424,9 +479,26 @@ export default function SecurityAndTenancyPage() {
         ) : null}
 
         {tab === 'audit' ? (
-          <section className="cos-card" aria-label="Immutable audit trail">
+          <section className="cos-card" aria-label="Immutable audit trail" style={{ display: 'grid', gap: 14 }}>
             <PageHeader title="Immutable Audit Events" subtitle="Protected by PostgreSQL append-only triggers" />
-            <DataTable caption="Tenant audit events" columns={auditColumns} rows={auditEvents} />
+            <FilterBar
+              searchValue={auditQuery}
+              onSearchChange={setAuditQuery}
+              searchPlaceholder="Filter audit trail by action, entity, or correlation ID..."
+            />
+            <DataTable
+              caption="Tenant audit events"
+              columns={auditColumns}
+              rows={auditEvents.filter((evt) => {
+                if (!auditQuery.trim()) return true;
+                const q = auditQuery.trim().toLowerCase();
+                return (
+                  evt.action.toLowerCase().includes(q) ||
+                  evt.entityType.toLowerCase().includes(q) ||
+                  evt.correlationId.toLowerCase().includes(q)
+                );
+              })}
+            />
           </section>
         ) : null}
       </AppShell>

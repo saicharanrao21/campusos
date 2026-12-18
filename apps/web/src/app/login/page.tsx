@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ShieldCheck } from 'lucide-react';
 import {
   Button,
   ErrorRecoveryPanel,
@@ -97,19 +98,70 @@ export default function LoginPage() {
   }
 
   return (
-    <main style={{ maxWidth: 680, margin: '0 auto', padding: '36px 20px', display: 'grid', gap: 18 }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <StatusBadge label="Phase 1 · Live PostgreSQL Auth & RLS" tone="success" />
-          <h1 style={{ margin: '10px 0 4px' }}>CampusOS Authentication & Onboarding</h1>
-          <p style={{ margin: 0, color: 'var(--cos-muted)' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--cos-canvas)' }}>
+      <header
+        style={{
+          background: 'linear-gradient(135deg, #101b35 0%, #142544 100%)',
+          color: '#ffffff',
+          borderBottom: '1px solid rgba(255,255,255,0.1)',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 720,
+            margin: '0 auto',
+            padding: '14px 20px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 10,
+                background: 'linear-gradient(135deg, #2949a6, #4f46e5)',
+                display: 'grid',
+                placeItems: 'center',
+              }}
+            >
+              <ShieldCheck size={18} color="#ffffff" aria-hidden="true" />
+            </div>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 16 }}>CampusOS</div>
+              <div style={{ fontSize: 12, color: '#cbd5f5' }}>Multi-Tenant School Operating System</div>
+            </div>
+          </div>
+          <nav aria-label="Authentication navigation" style={{ display: 'flex', gap: 8 }}>
+            <Link
+              href="/site"
+              className="cos-btn cos-btn-ghost"
+              style={{ color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.2)' }}
+            >
+              Public Microsite
+            </Link>
+            <Link href="/" className="cos-btn cos-btn-secondary">
+              Home
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main style={{ maxWidth: 720, margin: '0 auto', padding: '28px 20px 44px', display: 'grid', gap: 18 }}>
+        <section className="cos-hero-banner" aria-label="Authentication header">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+            <StatusBadge label="Phase 1 · Live PostgreSQL Auth & RLS" tone="success" />
+          </div>
+          <h1 style={{ margin: '0 0 6px', fontSize: 28, color: '#ffffff' }}>
+            CampusOS Authentication & Onboarding
+          </h1>
+          <p style={{ margin: 0, color: '#e2e8f0', maxWidth: '58ch' }}>
             Sign in with password + optional TOTP MFA, or provision a new school organization.
           </p>
-        </div>
-        <Link href="/" className="cos-btn cos-btn-secondary">
-          Home
-        </Link>
-      </header>
+        </section>
 
       <div style={{ display: 'flex', gap: 10 }}>
         <Button
@@ -278,6 +330,7 @@ export default function LoginPage() {
           </Button>
         </form>
       )}
-    </main>
+      </main>
+    </div>
   );
 }

@@ -1,17 +1,45 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Building, Flag, Shield } from 'lucide-react';
 import {
   AppShell,
+  DataTable,
   EmptyState,
-  ErrorRecoveryPanel,
+  FilterBar,
+  HeroBanner,
   KpiStrip,
+  LoadingDashboardSkeleton,
   PageHeader,
+  PermissionDeniedPanel,
   StatusBadge,
+  type DataColumn,
 } from '@campusos/ui';
 import { apiFetch, getStoredTokens } from '../../lib/api-client';
+
+interface OrgRow {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+}
+
+interface PlanRow {
+  id: string;
+  code: string;
+  name: string;
+  maxSchools: number;
+  maxCampuses: number;
+}
+
+interface SupportGrantRow {
+  id: string;
+  ticketId: string;
+  reason: string;
+  status: string;
+  durationMinutes: number;
+}
 
 interface OverviewPayload {
   metrics: {
@@ -21,15 +49,18 @@ interface OverviewPayload {
     suspendedSubscriptions: number;
     openIncidents: number;
   };
-  organizations: { id: string; name: string; slug: string; status: string }[];
+  organizations: OrgRow[];
   plans: { code: string; name: string; maxSchools: number; maxCampuses: number }[];
 }
 
 export default function SuperAdminPage() {
   const [tab, setTab] = useState('tenants');
   const [data, setData] = useState<OverviewPayload | null>(null);
+  const [grants, setGrants] = useState<SupportGrantRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const [hasToken, setHasToken] = useState(false);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     const { accessToken } = getStoredTokens();
@@ -38,15 +69,64 @@ export default function SuperAdminPage() {
       return;
     }
     setHasToken(true);
-    apiFetch<OverviewPayload>('/super-admin/overview')
-      .then(setData)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Platform admin access denied'));
+    setLoading(true);
+    Promise.allSettled([
+      apiFetch<OverviewPayload>('/super-admin/overview'),
+      apiFetch<SupportGrantRow[]>('/support-access'),
+    ])
+      .then(([ovRes, grRes]) => {
+        if (ovRes.status === 'fulfilled') {
+          setData(ovRes.value);
+          setError(null);
+        } else {
+          setError(ovRes.reason instanceof Error ? ovRes.reason.message : 'Platform admin access denied');
+        }
+        if (grRes.status === 'fulfilled') {
+          setGrants(grRes.value);
+        }
+      })
+      .finally(() => setLoading(false));
   }, []);
+
+  const filteredOrgs = useMemo(() => {
+    const list = data?.organizations ?? [];
+    if (!search.trim()) return list;
+    return list.filter((o) => `${o.name} ${o.slug} ${o.status}`.toLowerCase().includes(search.toLowerCase()));
+  }, [data?.organizations, search]);
+
+  const orgCols: DataColumn<OrgRow>[] = [
+    { key: 'name', header: 'Organization', render: (r) => <strong>{r.name}</strong> },
+    { key: 'slug', header: 'Slug', render: (r) => <code>{r.slug}</code> },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (r) => <StatusBadge label={r.status} tone={r.status === 'active' ? 'success' : 'warning'} />,
+    },
+  ];
+
+  const planRows: PlanRow[] = (data?.plans ?? []).map((p) => ({ id: p.code, ...p }));
+  const planCols: DataColumn<PlanRow>[] = [
+    { key: 'code', header: 'Code', render: (r) => <code>{r.code}</code> },
+    { key: 'name', header: 'Plan Name', render: (r) => <strong>{r.name}</strong> },
+    { key: 'schools', header: 'Max Schools', render: (r) => String(r.maxSchools) },
+    { key: 'campuses', header: 'Max Campuses', render: (r) => String(r.maxCampuses) },
+  ];
+
+  const grantCols: DataColumn<SupportGrantRow>[] = [
+    { key: 'ticket', header: 'Ticket ID', render: (r) => <code>{r.ticketId}</code> },
+    { key: 'reason', header: 'Reason', render: (r) => r.reason },
+    { key: 'duration', header: 'Window', render: (r) => `${r.durationMinutes} min` },
+    { key: 'status', header: 'State', render: (r) => <StatusBadge label={r.status} tone={r.status === 'approved' ? 'success' : 'neutral'} /> },
+  ];
 
   return (
     <AppShell
       workspaceLabel="SUPER ADMIN CONTROL PLANE"
-      contextBanner="PLATFORM ADMINISTRATION · PHASE 2 LIVE API"
+      contextBanner="PLATFORM ADMINISTRATION · MULTI-TENANT GOVERNANCE"
+      breadcrumbs={[
+        { label: 'Hub', href: '/' },
+        { label: 'Super Admin' },
+      ]}
       navItems={[
         { id: 'tenants', label: 'Organizations & Tenants', icon: <Building size={18} aria-hidden="true" /> },
         { id: 'plans', label: 'Plans & Entitlements', icon: <Flag size={18} aria-hidden="true" /> },
@@ -70,10 +150,22 @@ export default function SuperAdminPage() {
             description="Sign in as ROLE-001 (Platform Admin) to inspect cross-tenant overview and commercial subscriptions."
             action={<Link href="/login" className="cos-btn cos-btn-primary">Sign In</Link>}
           />
+        ) : loading ? (
+          <LoadingDashboardSkeleton />
         ) : error ? (
-          <ErrorRecoveryPanel title="Platform Access Denied" message={error} />
+          <PermissionDeniedPanel
+            title="Platform Access Denied"
+            message={error}
+            requiredPermission="platform:tenants:manage"
+          />
         ) : data ? (
           <>
+            <HeroBanner
+              greeting="Platform Operations Cockpit"
+              subtitle="Cross-tenant metadata overview with zero unconsented access to school student PII."
+              rightTitle="Isolation"
+              rightValue="PostgreSQL FORCE RLS"
+            />
             <KpiStrip
               items={[
                 { id: 'orgs', label: 'Organizations', value: String(data.metrics.totalOrganizations), statusText: 'RLS Isolated', tone: 'success' },
@@ -83,25 +175,30 @@ export default function SuperAdminPage() {
               ]}
             />
             <section className="cos-card" aria-label="Control plane details">
-              <PageHeader title={tab === 'plans' ? 'Published SaaS Plans' : 'Tenant Organizations'} />
+              <PageHeader
+                title={
+                  tab === 'plans'
+                    ? 'Published SaaS Plans'
+                    : tab === 'security'
+                      ? 'Consented Support Access Requests'
+                      : 'Tenant Organizations'
+                }
+              />
               {tab === 'plans' ? (
-                <div style={{ display: 'grid', gap: 10 }}>
-                  {data.plans.map((p) => (
-                    <div key={p.code} style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <strong>{p.name} ({p.code})</strong>
-                      <span>Max {p.maxSchools} schools / {p.maxCampuses} campuses</span>
-                    </div>
-                  ))}
-                </div>
+                <DataTable caption="SaaS plans table" columns={planCols} rows={planRows} />
+              ) : tab === 'security' ? (
+                <DataTable
+                  caption="Consented support grants table"
+                  columns={grantCols}
+                  rows={grants}
+                  emptyTitle="No active support grants"
+                  emptyDescription="Support agent access grants require explicit customer ticket approval."
+                />
               ) : (
-                <div style={{ display: 'grid', gap: 10 }}>
-                  {data.organizations.map((o) => (
-                    <div key={o.id} style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <strong>{o.name} ({o.slug})</strong>
-                      <StatusBadge label={o.status} tone="success" />
-                    </div>
-                  ))}
-                </div>
+                <>
+                  <FilterBar searchValue={search} onSearchChange={setSearch} searchPlaceholder="Filter tenant organization name or slug..." />
+                  <DataTable caption="Tenant organizations table" columns={orgCols} rows={filteredOrgs} />
+                </>
               )}
             </section>
           </>
