@@ -40,6 +40,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('SOS Alert Armed (Tap to Clear)'), findsOneWidget);
     expect(find.bySemanticsLabel('Trigger SOS Emergency Alert'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.person_outline));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('తెలుగు'));
+    await tester.pumpAndSettle();
+    expect(find.text('ట్రిప్'), findsOneWidget);
     handle.dispose();
   });
 }
