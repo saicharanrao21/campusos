@@ -8,6 +8,7 @@ export * from './events.js';
 export * from './exams.js';
 export * from './finance.js';
 export * from './hr.js';
+export * from './integrations.js';
 export * from './lms.js';
 export * from './migration.js';
 export * from './money.js';

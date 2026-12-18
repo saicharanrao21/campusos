@@ -140,6 +140,14 @@ export default function HomePage() {
       icon: <Building2 size={22} aria-hidden="true" />,
     },
     {
+      href: '/integrations',
+      title: 'Integrations Hub, Biometrics & Exports',
+      description:
+        'KMS credential refs, ZKTeco/eSSL biometric edge protocol with clock-drift & deduplication guards, signed webhook DLQ, TallyPrime bridge, and UDISE+ exports.',
+      badge: 'Phase 16 Live',
+      icon: <ShieldCheck size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

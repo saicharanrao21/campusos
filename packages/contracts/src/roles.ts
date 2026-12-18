@@ -117,6 +117,9 @@ export const PermissionSchema = z.enum([
   'lms:courses:manage',
   'lms:learn',
   'principal:dashboard:read',
+  'integrations:manage',
+  'integrations:tally:manage',
+  'integrations:regulatory:export',
   'communication:send',
   'communication:policy:manage',
   'communication:ledger:read',
@@ -200,6 +203,9 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'lms:courses:manage',
     'lms:learn',
     'principal:dashboard:read',
+    'integrations:manage',
+    'integrations:tally:manage',
+    'integrations:regulatory:export',
   ],
   'ROLE-003': ['schools:manage', 'audit:read', 'students:read', 'students:transfer:manage', 'finance:ledger:read', 'admissions:report:read', 'principal:dashboard:read'],
   'ROLE-004': [
@@ -256,6 +262,9 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'lms:courses:manage',
     'lms:learn',
     'principal:dashboard:read',
+    'integrations:manage',
+    'integrations:tally:manage',
+    'integrations:regulatory:export',
     'platform:impersonation:approve',
   ],
   'ROLE-005': [
@@ -291,6 +300,7 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'operations:facilities:book',
     'lms:courses:manage',
     'principal:dashboard:read',
+    'integrations:manage',
   ],
   'ROLE-006': [
     'students:read',
@@ -333,6 +343,7 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'lms:courses:manage',
     'lms:learn',
     'principal:dashboard:read',
+    'integrations:regulatory:export',
   ],
   'ROLE-007': [
     'students:read',
@@ -371,6 +382,7 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'hr:payroll:run',
     'hr:self:read',
     'operations:manage',
+    'integrations:tally:manage',
   ],
   'ROLE-011': [
     'hr:staff:manage',
@@ -380,6 +392,7 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'hr:payroll:run',
     'hr:self:read',
     'users:manage',
+    'integrations:manage',
   ],
   'ROLE-012': [
     'students:read',
