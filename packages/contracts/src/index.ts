@@ -4,6 +4,7 @@ export * from './admissions.js';
 export * from './api.js';
 export * from './auth.js';
 export * from './communication.js';
+export * from './compliance.js';
 export * from './design-tokens.js';
 export * from './events.js';
 export * from './exams.js';

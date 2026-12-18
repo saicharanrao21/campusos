@@ -8,6 +8,13 @@ export function parseKeyFromBase64(b64: string): Buffer {
   return key;
 }
 
+export function deriveKeyVersion(masterKey: Buffer, version: number): Buffer {
+  if (version <= 1) {
+    return masterKey;
+  }
+  return createHmac('sha256', masterKey).update(`campusos:kms:v${version}`).digest();
+}
+
 export function encryptField(plaintext: string, key: Buffer): string {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key, iv);
@@ -16,8 +23,24 @@ export function encryptField(plaintext: string, key: Buffer): string {
   return `${iv.toString('base64')}.${tag.toString('base64')}.${encrypted.toString('base64')}`;
 }
 
+export function encryptVersionedField(plaintext: string, masterKey: Buffer, version: number): string {
+  const derived = deriveKeyVersion(masterKey, version);
+  const inner = encryptField(plaintext, derived);
+  return version <= 1 ? inner : `v${version}:${inner}`;
+}
+
 export function decryptField(ciphertext: string, key: Buffer): string {
-  const parts = ciphertext.split('.');
+  let activeKey = key;
+  let inner = ciphertext;
+
+  const versionMatch = /^v(\d+):(.+)$/.exec(ciphertext);
+  if (versionMatch) {
+    const version = Number(versionMatch[1]);
+    inner = versionMatch[2] ?? '';
+    activeKey = deriveKeyVersion(key, version);
+  }
+
+  const parts = inner.split('.');
   if (parts.length !== 3) {
     throw new Error('Malformed encrypted field payload');
   }
@@ -25,7 +48,7 @@ export function decryptField(ciphertext: string, key: Buffer): string {
   if (!ivB64 || !tagB64 || !dataB64) {
     throw new Error('Incomplete encrypted field payload');
   }
-  const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(ivB64, 'base64'));
+  const decipher = createDecipheriv('aes-256-gcm', activeKey, Buffer.from(ivB64, 'base64'));
   decipher.setAuthTag(Buffer.from(tagB64, 'base64'));
   const decrypted = Buffer.concat([
     decipher.update(Buffer.from(dataB64, 'base64')),

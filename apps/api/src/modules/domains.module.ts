@@ -6,6 +6,7 @@ import { AcademicsModule } from './academics/academics.module.js';
 import { AdmissionsModule } from './admissions/admissions.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
 import { CommunicationModule } from './communication/communication.module.js';
+import { ComplianceModule } from './compliance/compliance.module.js';
 import { ExamsModule } from './exams/exams.module.js';
 import { FinanceModule } from './finance/finance.module.js';
 import { HrModule } from './hr/hr.module.js';
@@ -57,6 +58,7 @@ export const BOUNDED_CONTEXTS = [
     IntegrationsModule,
     LmsModule,
     CommunicationModule,
+    ComplianceModule,
     FinanceModule,
     HrModule,
     OperationsModule,

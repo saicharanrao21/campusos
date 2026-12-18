@@ -175,6 +175,7 @@ describe.skipIf(!RUN_PG_TESTS)('Phase 0 PostgreSQL RLS & Reversible Migrations (
     expect(reapplied).toContain('0015_phase14_lms_portals.sql');
     expect(reapplied).toContain('0016_phase16_integrations_edge.sql');
     expect(reapplied).toContain('0017_phase17_analytics_ai.sql');
+    expect(reapplied).toContain('0018_phase18_hardening_dr.sql');
 
     adminSql = postgres(ADMIN_URL!, { max: 2 });
     appSql = postgres(APP_URL!, { max: 4 });

@@ -139,6 +139,9 @@ export const PermissionSchema = z.enum([
   'support:tickets:manage',
   'privacy:dsr:approve',
   'privacy:erasure:execute',
+  'privacy:legal_hold:manage',
+  'kms:keys:rotate',
+  'ops:dr:run',
 ]);
 
 export type Permission = z.infer<typeof PermissionSchema>;
@@ -152,6 +155,10 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'platform:audit:read',
     'platform:impersonation:approve',
     'tenant:export:run',
+    'privacy:legal_hold:manage',
+    'privacy:erasure:execute',
+    'kms:keys:rotate',
+    'ops:dr:run',
   ],
   'ROLE-002': [
     'org:manage',
@@ -216,6 +223,10 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'analytics:ai:query',
     'analytics:ai:draft',
     'analytics:anomalies:manage',
+    'privacy:legal_hold:manage',
+    'privacy:erasure:execute',
+    'kms:keys:rotate',
+    'ops:dr:run',
   ],
   'ROLE-003': ['schools:manage', 'audit:read', 'students:read', 'students:transfer:manage', 'finance:ledger:read', 'admissions:report:read', 'principal:dashboard:read', 'analytics:read', 'analytics:reports:build', 'analytics:ai:query'],
   'ROLE-004': [
@@ -281,6 +292,8 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'analytics:ai:draft',
     'analytics:anomalies:manage',
     'platform:impersonation:approve',
+    'privacy:legal_hold:manage',
+    'privacy:erasure:execute',
   ],
   'ROLE-005': [
     'campus:setup:manage',
@@ -365,6 +378,10 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'analytics:ai:query',
     'analytics:ai:draft',
     'analytics:anomalies:manage',
+    'privacy:legal_hold:manage',
+    'privacy:erasure:execute',
+    'kms:keys:rotate',
+    'ops:dr:run',
   ],
   'ROLE-007': [
     'students:read',
@@ -452,7 +469,7 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'lms:learn',
   ],
   'ROLE-018': ['student:self:read', 'student:academics:read', 'student:homework:submit', 'exams:cbt:attempt', 'communication:inbox:read', 'lms:learn'],
-  'ROLE-019': ['audit:read', 'finance:ledger:read', 'tenant:export:run', 'analytics:read', 'analytics:anomalies:manage'],
+  'ROLE-019': ['audit:read', 'finance:ledger:read', 'tenant:export:run', 'analytics:read', 'analytics:anomalies:manage', 'privacy:legal_hold:manage', 'kms:keys:rotate', 'ops:dr:run'],
   'ROLE-020': ['support:tickets:manage', 'platform:impersonation:request'],
 };
 

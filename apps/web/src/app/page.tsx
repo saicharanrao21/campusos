@@ -156,6 +156,14 @@ export default function HomePage() {
       icon: <LayoutGrid size={22} aria-hidden="true" />,
     },
     {
+      href: '/compliance',
+      title: 'Hardening, DPDP Erasure, KMS & DR Drills',
+      description:
+        'Data retention policies, active legal-hold erasure blocks, cryptographic anonymization certificates, KMS key rotation, and timed PostgreSQL backup/restore verification drills.',
+      badge: 'Phase 18 Live',
+      icon: <ShieldCheck size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:
