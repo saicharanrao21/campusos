@@ -1,7 +1,7 @@
 # CampusOS Implementation Progress Ledger
 
-- **Current Phase**: Phase 16 Complete → Starting **Phase 17** (`Analytics, Report Builder, Multi-Campus BI, Safe Permission-Aware AI Semantic Layer, Drafting Assistant & Anomaly Detection`)
-- **Last Completed Phase**: Phase 16 (`Integrations Hub, KMS credential refs, signed webhook DLQ, ZKTeco/eSSL biometric edge clock-drift & dedupe, TallyBridge & UDISE+/CBSE exports`)
+- **Current Phase**: Phase 17 Complete → Starting **Phase 18** (`Security Hardening, KMS Rotation, Legal-Hold Erasure Block, Timed Backup/Restore DR Drill & Operational Runbooks`)
+- **Last Completed Phase**: Phase 17 (`Analytics, Report Builder, Multi-Campus BI, Safe Permission-Aware AI Semantic Layer, Drafting Assistant & Anomaly Detection`)
 - **Traceability Matrix**: [TRACEABILITY_MATRIX.csv](docs/traceability/TRACEABILITY_MATRIX.csv) (155 features `CAT-001`..`CAT-155` mapped)
 - **Roles Matrix**: [ROLES_PERMISSION_MATRIX.csv](docs/traceability/ROLES_PERMISSION_MATRIX.csv) (20 roles `ROLE-001`..`ROLE-020`)
 - **Workflow Matrix**: [WORKFLOW_MATRIX.csv](docs/traceability/WORKFLOW_MATRIX.csv) (20 workflows `WFL-001`..`WFL-020`)
@@ -28,9 +28,10 @@
 | 13 | Campus operations: library, hostel, inventory/assets, visitor pass, clinic, canteen, facilities & alumni | `2e348ed` | COMPLETED | `CAT-096`..`CAT-106`, `TST-019` | [PHASE_13_REPORT.md](docs/reports/PHASE_13_REPORT.md) | Clinic SMS/Push `INT-002`/`005` & Alumni email `INT-004` Phase 16 |
 | 14 | LMS, courses, assignments, quizzes/window locks, discussions, Principal dashboard, public microsite & en/te/hi localization | `a150712` | COMPLETED | `CAT-118`..`CAT-121`, `CAT-126`, `CAT-128`, `CAT-129`, `WFL-008`, `TST-020` | [PHASE_14_REPORT.md](docs/reports/PHASE_14_REPORT.md) | Live Meet/Teams/Zoom OAuth `INT-009` Phase 16; Flutter l10n Phase 15 |
 | 15 | Flutter 4 mobile apps (`Parent`, `Student`, `Teacher`, `Driver`): live API repository contracts, multi-child switch, 40-student <30s benchmark, Semantics & En/Te/Hi | `1435d36` | COMPLETED | `CAT-122`..`CAT-125`, `CAT-129`, `WFL-006`, `WFL-012`, `TST-021` | [PHASE_15_REPORT.md](docs/reports/PHASE_15_REPORT.md) | FCM/APNs keys `INT-005` & live Maps `INT-006` deferred cleanly to live creds |
-| 16 | Integrations Hub, Biometric Edge Agent (clock-drift & dedupe), TallyBridge, Outbound Webhooks & UDISE+/CBSE Regulatory Exports | HEAD | COMPLETED | `CAT-147`..`CAT-153`, `TST-022` | [PHASE_16_REPORT.md](docs/reports/PHASE_16_REPORT.md) | `.NET 10` source uncompiled locally (no SDK); external vendor keys `INT-001`..`INT-010` await creds |
-| 17 | Analytics, Report Builder, Multi-Campus BI, Safe Permission-Aware AI Semantic Layer, Drafting & Anomalies | — | IN_PROGRESS (Next) | `CAT-130`..`CAT-139`, `TST-023` | Starting now | Zero arbitrary SQL / stripped unauthorized PII (`ADR-010`) |
-| 18–19 | Hardening (KMS rotation, legal-hold erasure block, DR backup/restore drill, a11y/security) & GA Release Gate | — | NOT_STARTED | `CAT-142`, `CAT-144`..`CAT-146`, `TST-024`, `WFL-019`, `WFL-020` | Pending Phase 17 | Pending |
+| 16 | Integrations Hub, Biometric Edge Agent (clock-drift & dedupe), TallyBridge, Outbound Webhooks & UDISE+/CBSE Regulatory Exports | `78db9a7` | COMPLETED | `CAT-147`..`CAT-153`, `TST-022` | [PHASE_16_REPORT.md](docs/reports/PHASE_16_REPORT.md) | `.NET 10` source uncompiled locally (no SDK); external vendor keys `INT-001`..`INT-010` await creds |
+| 17 | Analytics, Report Builder, Multi-Campus BI, Safe Permission-Aware AI Semantic Layer, Drafting & Anomalies | HEAD | COMPLETED | `CAT-130`..`CAT-139`, `TST-023` | [PHASE_17_REPORT.md](docs/reports/PHASE_17_REPORT.md) | Zero arbitrary SQL / stripped unauthorized PII (`ADR-010`); live LLM key optional/external |
+| 18 | Hardening: KMS key rotation, DPDP legal-hold erasure block, timed `pg_dump`/restore DR drill & operational runbooks | — | IN_PROGRESS (Next) | `CAT-142`, `CAT-144`..`CAT-146`, `CAT-154`, `TST-024`, `WFL-019`, `WFL-020` | Starting now | Independent pentest / prod infra remain external gate |
+| 19 | General Availability (GA) Readiness Audit & Final Handoff | — | NOT_STARTED | Full `CAT-001`..`CAT-155` & `TST-001`..`TST-024` audit | Pending Phase 18 | Stops cleanly for user credentials, legal & prod sign-off |
 
 ## Environment & Toolchain Notes
 - **Local Node**: `v24.19.0`, npm `11.17.0`; CI pins Node `24.24.0` LTS.
@@ -40,4 +41,4 @@
 - **Git**: Local repository initialized; blueprint folder `CampusOS_Ultimate_Merged_Blueprint/` preserved unmodified as specification baseline.
 
 ## Resume Cursor
-- If interrupted, resume at **Phase 17**: implement `analytics` module (`saved_reports`, attendance/admissions/finance/academic/multi-campus rollups, safe permission-aware AI semantic query layer rejecting raw SQL & stripping PII columns `TST-023`, human-approved AI drafts `ai_drafts`, anomaly alerts `anomaly_alerts`, `0017_phase17_analytics_ai.sql`, `/analytics` ChartWithTable BI dashboard + E2E).
+- If interrupted, resume at **Phase 18**: implement KMS key rotation, DPDP legal-hold-protected cryptographic erasure workflow, real PostgreSQL 18 `pg_dump` + isolated DB restore checksum drill (`TST-024`), operational runbooks, `/compliance` console + E2E.

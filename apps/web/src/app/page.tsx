@@ -148,6 +148,14 @@ export default function HomePage() {
       icon: <ShieldCheck size={22} aria-hidden="true" />,
     },
     {
+      href: '/analytics',
+      title: 'BI Analytics, Report Builder & Safe AI',
+      description:
+        'Multi-campus analytics, chronic absenteeism alerts, data completeness quality checks, custom saved reports, ADR-010 safe AI query guardrail, and drafting approvals.',
+      badge: 'Phase 17 Live',
+      icon: <LayoutGrid size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

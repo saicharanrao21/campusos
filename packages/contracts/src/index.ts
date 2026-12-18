@@ -1,4 +1,5 @@
 export * from './academics.js';
+export * from './analytics.js';
 export * from './admissions.js';
 export * from './api.js';
 export * from './auth.js';
