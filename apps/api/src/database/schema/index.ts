@@ -1,5 +1,6 @@
 export * from './academics.js';
 export * from './admissions.js';
+export * from './communication.js';
 export * from './core.js';
 export * from './exams.js';
 export * from './finance.js';

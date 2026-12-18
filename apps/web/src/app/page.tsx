@@ -92,6 +92,14 @@ export default function HomePage() {
       icon: <GraduationCap size={22} aria-hidden="true" />,
     },
     {
+      href: '/communications',
+      title: 'Communication Hub, DLT & Failover',
+      description:
+        'TRAI SMS DLT templates, quiet-hours DND protection with emergency bypass, idempotent retry guard, WhatsApp/Push-to-SMS fallback, and school messaging credit ledger.',
+      badge: 'Phase 10 Live',
+      icon: <Building2 size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:
