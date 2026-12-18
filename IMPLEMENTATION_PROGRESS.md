@@ -1,7 +1,7 @@
 # CampusOS Implementation Progress Ledger
 
-- **Current Phase**: Phase 14 Complete → Starting **Phase 15** (`Flutter 4 mobile apps: Parent, Student, Teacher (40-student attendance <30s benchmark), Driver, TalkBack/VoiceOver Semantics & full en/te/hi localization`)
-- **Last Completed Phase**: Phase 14 (`LMS, courses/units/resources, window-locked assignments & quizzes with Student isolation, live classes, portfolios, discussions, Principal dashboard, public microsite & localization`)
+- **Current Phase**: Phase 15 Complete → Starting **Phase 16** (`Integrations Hub, Biometric Edge Agent Ingestion, TallyPrime Bridge, Outbound Webhooks & Regulatory UDISE+/CBSE Exports`)
+- **Last Completed Phase**: Phase 15 (`Flutter 4 mobile apps: Parent multi-child switch, Student window-locked LMS, Teacher 40-student <30s attendance benchmark + offline reconciliation, Driver safety/SOS, Semantics & En/Te/Hi localization`)
 - **Traceability Matrix**: [TRACEABILITY_MATRIX.csv](docs/traceability/TRACEABILITY_MATRIX.csv) (155 features `CAT-001`..`CAT-155` mapped)
 - **Roles Matrix**: [ROLES_PERMISSION_MATRIX.csv](docs/traceability/ROLES_PERMISSION_MATRIX.csv) (20 roles `ROLE-001`..`ROLE-020`)
 - **Workflow Matrix**: [WORKFLOW_MATRIX.csv](docs/traceability/WORKFLOW_MATRIX.csv) (20 workflows `WFL-001`..`WFL-020`)
@@ -26,9 +26,10 @@
 | 11 | HR, staff onboarding, staff attendance, leave, statutory payroll, claims, CPD & exit settlement | `094c493` | COMPLETED | `CAT-080`..`CAT-087`, `WFL-011`, `TST-017` | [PHASE_11_REPORT.md](docs/reports/PHASE_11_REPORT.md) | Biometric edge agent `INT-007` connects Phase 16 |
 | 12 | Transport, fleet permits, routes/stops, trip checklists, GPS telemetry, boarding & SOS | `d3aabf5` | COMPLETED | `CAT-088`..`CAT-095`, `CAT-150`, `WFL-012`, `TST-018` | [PHASE_12_REPORT.md](docs/reports/PHASE_12_REPORT.md) | Live GPS/Maps `INT-006` connects Phase 16; Driver Flutter UI Phase 15 |
 | 13 | Campus operations: library, hostel, inventory/assets, visitor pass, clinic, canteen, facilities & alumni | `2e348ed` | COMPLETED | `CAT-096`..`CAT-106`, `TST-019` | [PHASE_13_REPORT.md](docs/reports/PHASE_13_REPORT.md) | Clinic SMS/Push `INT-002`/`005` & Alumni email `INT-004` Phase 16 |
-| 14 | LMS, courses, assignments, quizzes/window locks, discussions, Principal dashboard, public microsite & en/te/hi localization | HEAD | COMPLETED | `CAT-118`..`CAT-121`, `CAT-126`, `CAT-128`, `CAT-129`, `WFL-008`, `TST-020` | [PHASE_14_REPORT.md](docs/reports/PHASE_14_REPORT.md) | Live Meet/Teams/Zoom OAuth `INT-009` Phase 16; Flutter l10n Phase 15 |
-| 15 | Flutter 4 mobile apps (`Parent`, `Student`, `Teacher`, `Driver`): live API repository contracts, multi-child switch, 40-student <30s benchmark, Semantics & En/Te/Hi | — | IN_PROGRESS (Next) | `CAT-122`..`CAT-125`, `CAT-129`, `TST-021` | Starting now | FCM/APNs push keys `INT-005` & live Maps `INT-006` connect Phase 16 |
-| 16–19 | Subsequent phased roadmap | — | NOT_STARTED | `CAT-130`..`CAT-155` per `TRACEABILITY_MATRIX.csv` | Pending Phase 15 | Pending |
+| 14 | LMS, courses, assignments, quizzes/window locks, discussions, Principal dashboard, public microsite & en/te/hi localization | `a150712` | COMPLETED | `CAT-118`..`CAT-121`, `CAT-126`, `CAT-128`, `CAT-129`, `WFL-008`, `TST-020` | [PHASE_14_REPORT.md](docs/reports/PHASE_14_REPORT.md) | Live Meet/Teams/Zoom OAuth `INT-009` Phase 16; Flutter l10n Phase 15 |
+| 15 | Flutter 4 mobile apps (`Parent`, `Student`, `Teacher`, `Driver`): live API repository contracts, multi-child switch, 40-student <30s benchmark, Semantics & En/Te/Hi | HEAD | COMPLETED | `CAT-122`..`CAT-125`, `CAT-129`, `WFL-006`, `WFL-012`, `TST-021` | [PHASE_15_REPORT.md](docs/reports/PHASE_15_REPORT.md) | FCM/APNs keys `INT-005` & live Maps `INT-006` deferred cleanly to live creds |
+| 16 | Integrations Hub, Biometric Edge Agent (clock-drift & dedupe), TallyBridge, Outbound Webhooks & UDISE+/CBSE Regulatory Exports | — | IN_PROGRESS (Next) | `CAT-147`..`CAT-153`, `TST-022` | Starting now | Hardware/third-party vendor keys stay cleanly isolated from core |
+| 17–19 | Subsequent phased roadmap | — | NOT_STARTED | `CAT-130`..`CAT-146`, `TST-023`, `TST-024` per `TRACEABILITY_MATRIX.csv` | Pending Phase 16 | Pending |
 
 ## Environment & Toolchain Notes
 - **Local Node**: `v24.19.0`, npm `11.17.0`; CI pins Node `24.24.0` LTS.
@@ -38,4 +39,4 @@
 - **Git**: Local repository initialized; blueprint folder `CampusOS_Ultimate_Merged_Blueprint/` preserved unmodified as specification baseline.
 
 ## Resume Cursor
-- If interrupted, resume at **Phase 15**: upgrade Flutter 4-target mobile monorepo (`campusos_core`, `campusos_design`, `campusos_l10n`, `campusos_offline`, `parent_app`, `student_app`, `teacher_app`, `driver_app`) with REST repository contracts, multi-child switch, Student LMS & timetable, Teacher 40-student attendance <30s UX benchmark & offline queue reconciliation, Driver pre-check/boarding/GPS/SOS, TalkBack/VoiceOver `Semantics` labels, `en`/`te`/`hi` l10n, and pass `TST-021`.
+- If interrupted, resume at **Phase 16**: implement Integrations & Edge (`credential_refs` KMS reference registry, outbound `webhook_endpoints`/`webhook_deliveries` + DLQ replay, `biometric_devices` & `biometric_punch_logs` with clock-drift rejection & punch deduplication `TST-022`, `.NET 10` edge agent source + REST adapter, TallyBridge voucher export confirmation, UDISE+/CBSE XML/CSV census export, `TST-022`).

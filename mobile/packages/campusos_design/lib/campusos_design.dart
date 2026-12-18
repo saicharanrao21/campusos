@@ -146,6 +146,63 @@ class CampusOsStatusBadge extends StatelessWidget {
   }
 }
 
+class CampusOsKpiCard extends StatelessWidget {
+  const CampusOsKpiCard({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.semanticsLabel,
+    this.badge,
+  });
+
+  final String title;
+  final String value;
+  final String semanticsLabel;
+  final Widget? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: semanticsLabel,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: CampusOsColors.muted,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      value,
+                      style: const TextStyle(
+                        color: CampusOsColors.ink,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ?badge,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 enum OfflineQueueVisualState { queued, syncing, synced, conflict }
 
 class CampusOsOfflineIndicator extends StatelessWidget {

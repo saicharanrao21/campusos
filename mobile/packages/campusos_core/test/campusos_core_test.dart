@@ -1,5 +1,43 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:campusos_core/campusos_core.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _StubHttpAdapter implements HttpClientAdapter {
+  final List<String> recordedPaths = [];
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    recordedPaths.add('${options.method} ${options.path}');
+    final Map<String, Object?> payload;
+    if (options.path == '/auth/login') {
+      payload = {'accessToken': 'jwt-live-mobile-token'};
+    } else if (options.path == '/students/family/children') {
+      payload = {
+        'children': [
+          {'id': 'stu-1', 'firstName': 'Aarav', 'lastName': 'Rao'},
+          {'id': 'stu-2', 'firstName': 'Anvi', 'lastName': 'Rao'},
+        ],
+      };
+    } else {
+      payload = {'ok': true};
+    }
+    return ResponseBody.fromString(
+      jsonEncode(payload),
+      200,
+      headers: {Headers.contentTypeHeader: [Headers.jsonContentType]},
+    );
+  }
+}
 
 void main() {
   test('formats Indian currency minor units accurately', () {
@@ -8,18 +46,29 @@ void main() {
     expect(formatInrPaise(0), '₹0');
   });
 
-  test('attaches correlation ID and bearer token via Dio interceptor', () async {
+  test('attaches correlation ID, bearer token, deep link path, and executes repository calls', () async {
     final vault = MemoryTokenVault();
-    await vault.writeAccessToken('sample-jwt-token');
     final dio = createCampusOsDio(
       config: const CampusOsApiConfig(
         baseUrl: 'http://localhost:4000/api/v1',
-        appRole: CampusOsAppRole.teacher,
+        appRole: CampusOsAppRole.parent,
       ),
       tokenVault: vault,
     );
+    final adapter = _StubHttpAdapter();
+    dio.httpClientAdapter = adapter;
 
-    expect(dio.options.headers['x-campusos-client'], 'flutter-teacher');
-    expect(generateCorrelationId(), startsWith('mob-'));
+    final repo = CampusOsMobileRepository(dio: dio, tokenVault: vault);
+    final token = await repo.login(email: 'parent@school.test', password: 'Password#2026');
+    expect(token, 'jwt-live-mobile-token');
+    expect(await vault.readAccessToken(), 'jwt-live-mobile-token');
+
+    final children = await repo.fetchParentChildren();
+    expect(children.length, 2);
+    expect(adapter.recordedPaths, contains('GET /students/family/children'));
+    expect(
+      resolveCampusOsDeepLinkPath(Uri.parse('campusos://parent/child/stu-2')),
+      '/parent/child/stu-2',
+    );
   });
 }

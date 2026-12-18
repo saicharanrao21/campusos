@@ -71,6 +71,18 @@ abstract interface class DurableQueueStore {
   Future<void> saveAll(List<OfflineQueueItem> items);
 }
 
+class MemoryDurableQueueStore implements DurableQueueStore {
+  List<OfflineQueueItem> _items = <OfflineQueueItem>[];
+
+  @override
+  Future<List<OfflineQueueItem>> loadAll() async => List<OfflineQueueItem>.of(_items);
+
+  @override
+  Future<void> saveAll(List<OfflineQueueItem> items) async {
+    _items = List<OfflineQueueItem>.of(items);
+  }
+}
+
 class FileDurableQueueStore implements DurableQueueStore {
   FileDurableQueueStore(this.file);
 
@@ -111,12 +123,22 @@ class OfflineSyncEngine {
   final DurableQueueStore _store;
 
   Future<void> enqueue(OfflineQueueItem item) async {
+    await enqueueBatch([item]);
+  }
+
+  Future<void> enqueueBatch(List<OfflineQueueItem> batch) async {
     final items = await _store.loadAll();
-    // Client idempotency deduplication
-    final exists = items.any((i) => i.clientOperationId == item.clientOperationId);
-    if (exists) return;
-    items.add(item);
-    await _store.saveAll(items);
+    var changed = false;
+    for (final item in batch) {
+      final exists = items.any((i) => i.clientOperationId == item.clientOperationId);
+      if (!exists) {
+        items.add(item);
+        changed = true;
+      }
+    }
+    if (changed) {
+      await _store.saveAll(items);
+    }
   }
 
   Future<List<OfflineQueueItem>> pendingOrConflict() async {

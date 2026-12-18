@@ -94,6 +94,213 @@ Dio createCampusOsDio({
   return dio;
 }
 
+class MobileChildSummary {
+  const MobileChildSummary({
+    required this.id,
+    required this.admissionNumber,
+    required this.fullName,
+    required this.sectionLabel,
+    required this.duesPaise,
+    required this.attendancePercent,
+    required this.busEtaMinutes,
+    required this.routeName,
+    required this.transportConsentGranted,
+  });
+
+  final String id;
+  final String admissionNumber;
+  final String fullName;
+  final String sectionLabel;
+  final int duesPaise;
+  final int attendancePercent;
+  final int busEtaMinutes;
+  final String routeName;
+  final bool transportConsentGranted;
+
+  MobileChildSummary copyWith({
+    int? duesPaise,
+    bool? transportConsentGranted,
+  }) {
+    return MobileChildSummary(
+      id: id,
+      admissionNumber: admissionNumber,
+      fullName: fullName,
+      sectionLabel: sectionLabel,
+      duesPaise: duesPaise ?? this.duesPaise,
+      attendancePercent: attendancePercent,
+      busEtaMinutes: busEtaMinutes,
+      routeName: routeName,
+      transportConsentGranted:
+          transportConsentGranted ?? this.transportConsentGranted,
+    );
+  }
+}
+
+class MobileAssignmentSummary {
+  const MobileAssignmentSummary({
+    required this.id,
+    required this.title,
+    required this.subjectName,
+    required this.dueLabel,
+    required this.isWindowLocked,
+    required this.submitted,
+  });
+
+  final String id;
+  final String title;
+  final String subjectName;
+  final String dueLabel;
+  final bool isWindowLocked;
+  final bool submitted;
+
+  MobileAssignmentSummary copyWith({bool? submitted}) {
+    return MobileAssignmentSummary(
+      id: id,
+      title: title,
+      subjectName: subjectName,
+      dueLabel: dueLabel,
+      isWindowLocked: isWindowLocked,
+      submitted: submitted ?? this.submitted,
+    );
+  }
+}
+
+class CampusOsMobileRepository {
+  CampusOsMobileRepository({
+    required this.dio,
+    required this.tokenVault,
+  });
+
+  final Dio dio;
+  final TokenVault tokenVault;
+
+  Future<String> login({
+    required String email,
+    required String password,
+  }) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/auth/login',
+      data: <String, Object?>{'email': email, 'password': password},
+    );
+    final token = (res.data?['accessToken'] as String?) ?? '';
+    if (token.isNotEmpty) {
+      await tokenVault.writeAccessToken(token);
+    }
+    return token;
+  }
+
+  Future<List<Map<String, dynamic>>> fetchParentChildren() async {
+    final res = await dio.get<Map<String, dynamic>>('/students/family/children');
+    final raw = res.data?['children'];
+    if (raw is List) {
+      return raw.cast<Map<String, dynamic>>();
+    }
+    return <Map<String, dynamic>>[];
+  }
+
+  Future<Map<String, dynamic>> fetchParentTransport(String studentId) async {
+    final res = await dio.get<Map<String, dynamic>>('/transport/parent/$studentId');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> acknowledgeInboxMessage(String messageId) async {
+    final res = await dio.post<Map<String, dynamic>>('/communication/inbox/$messageId/ack');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<void> registerPushDevice({
+    required String platform,
+    required String deviceToken,
+  }) async {
+    await dio.post<Map<String, dynamic>>(
+      '/communication/push-devices',
+      data: <String, Object?>{
+        'platform': platform,
+        'deviceToken': deviceToken,
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> fetchLmsOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/lms/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> submitAssignment({
+    required String assignmentId,
+    required String studentId,
+    required String contentText,
+  }) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/lms/assignments/$assignmentId/submissions',
+      data: <String, Object?>{
+        'studentId': studentId,
+        'contentText': contentText,
+      },
+    );
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> syncTeacherAttendance({
+    required String sectionId,
+    required String date,
+    required List<Map<String, Object?>> records,
+  }) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/academics/attendance/sync',
+      data: <String, Object?>{
+        'sectionId': sectionId,
+        'date': date,
+        'records': records,
+      },
+    );
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> startDriverTrip({
+    required String routeId,
+    required String tripDate,
+    required bool precheckPassed,
+  }) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/transport/trips/start',
+      data: <String, Object?>{
+        'routeId': routeId,
+        'tripDate': tripDate,
+        'tripType': 'morning_pickup',
+        'precheckPassed': precheckPassed,
+      },
+    );
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> recordDriverBoarding({
+    required String tripId,
+    required String studentId,
+    required String eventType,
+    required String verificationMethod,
+    required String clientOperationId,
+  }) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/transport/trips/$tripId/boarding',
+      data: <String, Object?>{
+        'studentId': studentId,
+        'eventType': eventType,
+        'verificationMethod': verificationMethod,
+        'clientOperationId': clientOperationId,
+      },
+    );
+    return res.data ?? <String, dynamic>{};
+  }
+}
+
+String resolveCampusOsDeepLinkPath(Uri deepLink) {
+  if (deepLink.scheme != 'campusos') return '/';
+  final segments = [deepLink.host, ...deepLink.pathSegments.where((s) => s.isNotEmpty)];
+  if (segments.isEmpty) return '/';
+  return '/${segments.join('/')}';
+}
+
 String formatInrPaise(int amountPaise) {
   final isNegative = amountPaise < 0;
   final absPaise = amountPaise.abs();

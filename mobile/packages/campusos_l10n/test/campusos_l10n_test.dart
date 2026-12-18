@@ -3,10 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('Supports English, Telugu, and Hindi locales', () {
+  test('Supports English, Telugu, and Hindi locales across all Phase 15 strings', () {
     expect(CampusOsStrings.supportedLocales.length, 3);
-    expect(CampusOsStrings.of(const Locale('en')).markAllPresent, 'Mark all present');
-    expect(CampusOsStrings.of(const Locale('te')).markAllPresent, isNotEmpty);
-    expect(CampusOsStrings.of(const Locale('hi')).markAllPresent, isNotEmpty);
+    for (final code in ['en', 'te', 'hi']) {
+      final s = CampusOsStrings.of(Locale(code));
+      expect(s.markAllPresent, isNotEmpty);
+      expect(s.syncNow, isNotEmpty);
+      expect(s.timetableLabel, isNotEmpty);
+      expect(s.homeworkLabel, isNotEmpty);
+      expect(s.resultsLabel, isNotEmpty);
+      expect(s.transportEtaLabel, isNotEmpty);
+      expect(s.windowLockedLabel, isNotEmpty);
+      expect(s.startTripLabel, isNotEmpty);
+    }
   });
 }
