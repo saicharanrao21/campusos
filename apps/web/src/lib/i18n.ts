@@ -7,6 +7,10 @@ export interface WebDictionary {
   superAdminTitle: string;
   portalTitle: string;
   designSystemTitle: string;
+  lmsTitle: string;
+  operationsTitle: string;
+  publicSiteTitle: string;
+  principalDashboard: string;
   overview: string;
   attendance: string;
   students: string;
@@ -28,6 +32,10 @@ export const WEB_TRANSLATIONS: Record<SupportedLocale, WebDictionary> = {
     superAdminTitle: 'Super Admin Control Plane',
     portalTitle: 'Parent & Applicant Portal',
     designSystemTitle: 'Design System & WCAG 2.2 AA Gallery',
+    lmsTitle: 'LMS, Quizzes & Principal Dashboard',
+    operationsTitle: 'Campus Operations, Library & Clinic',
+    publicSiteTitle: 'Public School Microsite',
+    principalDashboard: 'Principal Executive Dashboard',
     overview: 'Overview',
     attendance: 'Attendance',
     students: 'Students',
@@ -47,6 +55,10 @@ export const WEB_TRANSLATIONS: Record<SupportedLocale, WebDictionary> = {
     superAdminTitle: 'సూపర్ అడ్మిన్ కంట్రోల్ ప్లేన్',
     portalTitle: 'తల్లిదండ్రుల మరియు దరఖాస్తుదారుల పోర్టల్',
     designSystemTitle: 'డిజైన్ సిస్టమ్ మరియు యాక్సెసిబిలిటీ',
+    lmsTitle: 'LMS, క్విజ్‌లు మరియు ప్రిన్సిపాల్ డ్యాష్‌బోర్డ్',
+    operationsTitle: 'క్యాంపస్ ఆపరేషన్స్, లైబ్రరీ & క్లినిక్',
+    publicSiteTitle: 'పబ్లిక్ స్కూల్ మైక్రోసైట్',
+    principalDashboard: 'ప్రిన్సిపాల్ ఎగ్జిక్యూటివ్ డ్యాష్‌బోర్డ్',
     overview: 'అవలోకనం',
     attendance: 'హాజరు',
     students: 'విద్యార్థులు',
@@ -66,6 +78,10 @@ export const WEB_TRANSLATIONS: Record<SupportedLocale, WebDictionary> = {
     superAdminTitle: 'सुपर एडमिन कंट्रोल प्लेन',
     portalTitle: 'अभिभावक एवं आवेदक पोर्टल',
     designSystemTitle: 'डिज़ाइन सिस्टम और सुगम्यता गैलरी',
+    lmsTitle: 'LMS, क्विज़ और प्रधानाचार्य डैशबोर्ड',
+    operationsTitle: 'कैंपस संचालन, लाइब्रेरी और क्लिनिक',
+    publicSiteTitle: 'पब्लिक स्कूल माइक्रोसाइट',
+    principalDashboard: 'प्रधानाचार्य कार्यकारी डैशबोर्ड',
     overview: 'सारांश',
     attendance: 'उपस्थिति',
     students: 'छात्र',

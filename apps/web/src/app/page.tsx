@@ -117,10 +117,26 @@ export default function HomePage() {
     },
     {
       href: '/operations',
-      title: 'Campus Operations, Library & Clinic',
+      title: t.operationsTitle,
       description:
         'Barcode-locked library circulation, hostel room capacities, GRN inventory, visitor gate badges, Nurse-restricted clinic, direct canteen billing, and lab bookings.',
       badge: 'Phase 13 Live',
+      icon: <Building2 size={22} aria-hidden="true" />,
+    },
+    {
+      href: '/lms',
+      title: t.lmsTitle,
+      description:
+        'LMS courses & units, window-locked quizzes & assignments with peer isolation, live/recorded classrooms, portfolios, discussions, and Principal dashboard.',
+      badge: 'Phase 14 Live',
+      icon: <GraduationCap size={22} aria-hidden="true" />,
+    },
+    {
+      href: '/site',
+      title: t.publicSiteTitle,
+      description:
+        'Public school microsite with live campus/grade discovery, custom branding, direct admissions enquiry intake, and Telugu/Hindi/English support.',
+      badge: 'Phase 14 Live',
       icon: <Building2 size={22} aria-hidden="true" />,
     },
     {
