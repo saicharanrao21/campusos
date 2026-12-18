@@ -100,6 +100,14 @@ export default function HomePage() {
       icon: <Building2 size={22} aria-hidden="true" />,
     },
     {
+      href: '/hr',
+      title: 'HR, Staff Attendance & Payroll',
+      description:
+        'Employee contracts, POCSO onboarding, attendance lock on finalized payroll, HR/Accountant salary visibility RBAC, PF/ESI/PT/TDS payslips, CPD, and exit access revocation.',
+      badge: 'Phase 11 Live',
+      icon: <Building2 size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

@@ -1,7 +1,7 @@
 # CampusOS Implementation Progress Ledger
 
-- **Current Phase**: Phase 10 Complete → Starting **Phase 11** (`HR, staff onboarding, staff attendance, leave, statutory payroll, Form 16/tax & separation`)
-- **Last Completed Phase**: Phase 10 (`Communication hub, templates, consent/DND, quiet hours, SMS/WhatsApp/Email/Push & failover`)
+- **Current Phase**: Phase 11 Complete → Starting **Phase 12** (`Transport, fleet, routes/stops, trip start, GPS telemetry & boarding/SOS`)
+- **Last Completed Phase**: Phase 11 (`HR, staff onboarding, staff attendance, leave, statutory payroll, claims, CPD & exit settlement`)
 - **Traceability Matrix**: [TRACEABILITY_MATRIX.csv](docs/traceability/TRACEABILITY_MATRIX.csv) (155 features `CAT-001`..`CAT-155` mapped)
 - **Roles Matrix**: [ROLES_PERMISSION_MATRIX.csv](docs/traceability/ROLES_PERMISSION_MATRIX.csv) (20 roles `ROLE-001`..`ROLE-020`)
 - **Workflow Matrix**: [WORKFLOW_MATRIX.csv](docs/traceability/WORKFLOW_MATRIX.csv) (20 workflows `WFL-001`..`WFL-020`)
@@ -22,9 +22,10 @@
 | 7 | Attendance and timetable foundations; offline teacher workflow; SMS/push alert hooks | `f8f257e` | COMPLETED | `CAT-045`..`CAT-051`, `CAT-155` (Sync), `WFL-006` (PARTIAL), `WFL-007`, `TST-012` | Reversible migration `0008` + `22/22` TS unit/PostgreSQL ABAC/Timetable/Sync tests + `20/20` Playwright WCAG 2.2 AA E2E + all 8 Flutter `melos` tests passed | Absent/timetable alerts emit `outbox_events` cleanly; live `INT-002`/`005` dispatch awaits Phase 10 |
 | 8 | Fees and finance: fee structures, collections, payment gateway sandbox, receipts, ledger, refunds, reconciliation | `fa3f9c2` | COMPLETED | `CAT-065`..`CAT-079`, `CAT-148`, `WFL-009`, `WFL-010`, `TST-013`, `TST-014` | [PHASE_8_REPORT.md](docs/reports/PHASE_8_REPORT.md) | `CAT-068`/`CAT-079` gated ADR-007; live `INT-001`/`INT-008` Phase 16 |
 | 9 | Exams, question bank, CBT, grading/moderation, report cards, NEP 2020 HPC | `7ebc60e` | COMPLETED | `CAT-043`, `CAT-044`, `CAT-052`..`CAT-064`, `WFL-008`, `TST-015` | [PHASE_9_REPORT.md](docs/reports/PHASE_9_REPORT.md) | `CAT-057`/`CAT-061` expand LMS/push Phases 10 & 14 |
-| 10 | Communication hub, templates, consent/DND, quiet hours, SMS/WhatsApp/Email/Push & failover | HEAD | COMPLETED | `CAT-107`..`CAT-117`, `CAT-149`, `WFL-016`, `WFL-017`, `TST-016` | [PHASE_10_REPORT.md](docs/reports/PHASE_10_REPORT.md) | Sandbox adapters (`INT-002..005` live keys Phase 16) |
-| 11 | HR, staff onboarding, staff attendance, leave, statutory payroll, claims, CPD & exit settlement | — | IN_PROGRESS (Next) | `CAT-080`..`CAT-087`, `WFL-011`, `TST-017` | Starting now | Biometric edge agent `INT-007` connects Phase 16 |
-| 12–19 | Subsequent phased roadmap | — | NOT_STARTED | `CAT-088`..`CAT-155` per `TRACEABILITY_MATRIX.csv` | Pending Phase 11 | Pending |
+| 10 | Communication hub, templates, consent/DND, quiet hours, SMS/WhatsApp/Email/Push & failover | `078e8b8` | COMPLETED | `CAT-107`..`CAT-117`, `CAT-149`, `WFL-016`, `WFL-017`, `TST-016` | [PHASE_10_REPORT.md](docs/reports/PHASE_10_REPORT.md) | Sandbox adapters (`INT-002..005` live keys Phase 16) |
+| 11 | HR, staff onboarding, staff attendance, leave, statutory payroll, claims, CPD & exit settlement | HEAD | COMPLETED | `CAT-080`..`CAT-087`, `WFL-011`, `TST-017` | [PHASE_11_REPORT.md](docs/reports/PHASE_11_REPORT.md) | Biometric edge agent `INT-007` connects Phase 16 |
+| 12 | Transport, fleet permits, routes/stops, trip checklists, GPS telemetry, boarding & SOS | — | IN_PROGRESS (Next) | `CAT-088`..`CAT-095`, `CAT-125`, `CAT-150`, `WFL-012`, `TST-018` | Starting now | Live GPS/Maps `INT-006` connects Phase 16 |
+| 13–19 | Subsequent phased roadmap | — | NOT_STARTED | `CAT-096`..`CAT-155` per `TRACEABILITY_MATRIX.csv` | Pending Phase 12 | Pending |
 
 ## Environment & Toolchain Notes
 - **Local Node**: `v24.19.0`, npm `11.17.0`; CI pins Node `24.24.0` LTS.
@@ -34,4 +35,4 @@
 - **Git**: Local repository initialized; blueprint folder `CampusOS_Ultimate_Merged_Blueprint/` preserved unmodified as specification baseline.
 
 ## Resume Cursor
-- If interrupted, resume at **Phase 11**: implement HR & Payroll (`hr_departments`, `employees`, onboarding checklists, `staff_shifts`/`staff_attendance`, `hr_leave_types`/`leave_requests`, `salary_structures`/`payroll_runs`/`payslips` w/ PF/ESI/PT/TDS & `journal_entries` integration, claims, CPD/performance, exit settlement w/ access revocation, `TST-017` payroll lock & salary visibility RBAC, and `/hr` UI).
+- If interrupted, resume at **Phase 12**: implement Transport & Safety (`vehicles` w/ permit/fitness expiry guard, `transport_routes`, `route_stops`, `student_route_assignments`, `transport_trips` pre-check & start, `trip_gps_events`, `trip_boarding_events` guardian authorization + offline sync idempotency, `trip_sos_alerts`, `TST-018` Driver ABAC & guardian pickup verification, and `/transport` UI).

@@ -4,6 +4,7 @@ export * from './communication.js';
 export * from './core.js';
 export * from './exams.js';
 export * from './finance.js';
+export * from './hr.js';
 export * from './identity.js';
 export * from './migration.js';
 export * from './saas.js';

@@ -666,7 +666,7 @@ export class CommunicationService {
 
     // Suppression & opt-out enforcement
     if (input.channel === 'email' && pref.emailSuppressed) {
-      const [suppressed] = await tx
+      const insertedSup = await tx
         .insert(messages)
         .values({
           organizationId: actor.scope.organizationId!,
@@ -685,8 +685,17 @@ export class CommunicationService {
           status: 'suppressed',
           lastError: 'Recipient email address is on bounce/unsubscribe suppression list',
         })
+        .onConflictDoNothing({ target: [messages.schoolId, messages.idempotencyKey] })
         .returning();
-      return { duplicatePrevented: false, deferredForQuietHours: false, usedFallback: false, message: suppressed! };
+      if (!insertedSup.length) {
+        const [winner] = await tx
+          .select()
+          .from(messages)
+          .where(and(eq(messages.schoolId, input.schoolId), eq(messages.idempotencyKey, input.idempotencyKey)))
+          .limit(1);
+        return { duplicatePrevented: true, deferredForQuietHours: false, usedFallback: false, message: winner! };
+      }
+      return { duplicatePrevented: false, deferredForQuietHours: false, usedFallback: false, message: insertedSup[0]! };
     }
 
     let targetChannel = input.channel;
@@ -696,7 +705,7 @@ export class CommunicationService {
         targetChannel = 'sms';
         optOutFallback = true;
       } else {
-        const [suppressed] = await tx
+        const insertedOptOut = await tx
           .insert(messages)
           .values({
             organizationId: actor.scope.organizationId!,
@@ -715,8 +724,17 @@ export class CommunicationService {
             status: 'suppressed',
             lastError: 'Recipient has not opted in to WhatsApp messaging',
           })
+          .onConflictDoNothing({ target: [messages.schoolId, messages.idempotencyKey] })
           .returning();
-        return { duplicatePrevented: false, deferredForQuietHours: false, usedFallback: false, message: suppressed! };
+        if (!insertedOptOut.length) {
+          const [winner] = await tx
+            .select()
+            .from(messages)
+            .where(and(eq(messages.schoolId, input.schoolId), eq(messages.idempotencyKey, input.idempotencyKey)))
+            .limit(1);
+          return { duplicatePrevented: true, deferredForQuietHours: false, usedFallback: false, message: winner! };
+        }
+        return { duplicatePrevented: false, deferredForQuietHours: false, usedFallback: false, message: insertedOptOut[0]! };
       }
     }
 
@@ -741,7 +759,7 @@ export class CommunicationService {
     const overDailyCap = !input.isEmergency && todayRows.length >= policy.dailyCapPerRecipient;
 
     if (shouldDeferQuiet || overDailyCap) {
-      const [deferred] = await tx
+      const insertedDef = await tx
         .insert(messages)
         .values({
           organizationId: actor.scope.organizationId!,
@@ -763,11 +781,20 @@ export class CommunicationService {
             ? `Daily cap ${policy.dailyCapPerRecipient} reached for recipient`
             : `Deferred during quiet hours (${policy.quietStartHour}:00-${policy.quietEndHour}:00 IST)`,
         })
+        .onConflictDoNothing({ target: [messages.schoolId, messages.idempotencyKey] })
         .returning();
-      return { duplicatePrevented: false, deferredForQuietHours: true, usedFallback: false, message: deferred! };
+      if (!insertedDef.length) {
+        const [winner] = await tx
+          .select()
+          .from(messages)
+          .where(and(eq(messages.schoolId, input.schoolId), eq(messages.idempotencyKey, input.idempotencyKey)))
+          .limit(1);
+        return { duplicatePrevented: true, deferredForQuietHours: false, usedFallback: false, message: winner! };
+      }
+      return { duplicatePrevented: false, deferredForQuietHours: true, usedFallback: false, message: insertedDef[0]! };
     }
 
-    const [inserted] = await tx
+    const inserted = await tx
       .insert(messages)
       .values({
         organizationId: actor.scope.organizationId!,
@@ -786,12 +813,22 @@ export class CommunicationService {
         deepLinkPath: input.deepLinkPath ?? null,
         status: 'queued',
       })
+      .onConflictDoNothing({ target: [messages.schoolId, messages.idempotencyKey] })
       .returning();
+
+    if (!inserted.length) {
+      const [winner] = await tx
+        .select()
+        .from(messages)
+        .where(and(eq(messages.schoolId, input.schoolId), eq(messages.idempotencyKey, input.idempotencyKey)))
+        .limit(1);
+      return { duplicatePrevented: true, deferredForQuietHours: false, usedFallback: false, message: winner! };
+    }
 
     const delivery = await this.executeProviderDeliveryInTx(
       tx,
       actor,
-      inserted!,
+      inserted[0]!,
       targetChannel,
       policy,
       pref.smsOptIn,
