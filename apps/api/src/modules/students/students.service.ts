@@ -2054,7 +2054,8 @@ export class StudentsService {
               .set({ nextSequence: rule.next_sequence + 1, updatedAt: new Date() })
               .where(eq(numberingRules.id, rule.id));
           } else {
-            const prefix = `TC-${new Date().getUTCFullYear()}-`;
+            const schoolTag = student.schoolId.replace(/-/g, '').slice(0, 8).toUpperCase();
+            const prefix = `TC-${schoolTag}-${new Date().getUTCFullYear()}-`;
             certNumber = `${prefix}0001`;
             await tx.insert(numberingRules).values({
               organizationId: student.organizationId,
