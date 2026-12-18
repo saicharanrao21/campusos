@@ -1,237 +1,232 @@
-import 'package:campusos_core/campusos_core.dart';
 import 'package:campusos_design/campusos_design.dart';
 import 'package:campusos_l10n/campusos_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+
+import 'src/student_models.dart';
+import 'src/student_screens.dart';
 
 void main() {
   runApp(const ProviderScope(child: StudentApp()));
 }
 
-class StudentApp extends StatefulWidget {
-  const StudentApp({super.key, this.repository});
-
-  final CampusOsMobileRepository? repository;
+class StudentApp extends ConsumerStatefulWidget {
+  const StudentApp({super.key});
 
   @override
-  State<StudentApp> createState() => _StudentAppState();
+  ConsumerState<StudentApp> createState() => _StudentAppState();
 }
 
-class _StudentAppState extends State<StudentApp> {
-  Locale _locale = const Locale('en');
-
-  late final GoRouter _router = GoRouter(
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => StudentHomeScreen(
-          locale: _locale,
-          onChangeLocale: (next) => setState(() => _locale = next),
-          repository: widget.repository,
-        ),
-      ),
-    ],
-  );
+class _StudentAppState extends ConsumerState<StudentApp> {
+  int _tabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'CampusOS Student',
+    final state = ref.watch(studentControllerProvider);
+    final ctrl = ref.read(studentControllerProvider.notifier);
+    final locale = Locale(state.localeCode);
+    final strings = CampusOsStrings.of(locale);
+
+    return MaterialApp(
+      title: 'CampusOS · Student',
       theme: CampusOsTheme.light(),
-      locale: _locale,
+      locale: locale,
       supportedLocales: CampusOsStrings.supportedLocales,
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      routerConfig: _router,
-    );
-  }
-}
-
-class StudentHomeScreen extends StatefulWidget {
-  const StudentHomeScreen({
-    super.key,
-    required this.locale,
-    required this.onChangeLocale,
-    this.repository,
-  });
-
-  final Locale locale;
-  final ValueChanged<Locale> onChangeLocale;
-  final CampusOsMobileRepository? repository;
-
-  @override
-  State<StudentHomeScreen> createState() => _StudentHomeScreenState();
-}
-
-class _StudentHomeScreenState extends State<StudentHomeScreen> {
-  int _tabIndex = 0;
-
-  final List<MobileAssignmentSummary> _assignments = [
-    const MobileAssignmentSummary(
-      id: 'asg-1',
-      title: 'Pending Assignment: Science Lab Journal',
-      subjectName: 'Integrated Science',
-      dueLabel: 'Due Friday',
-      isWindowLocked: false,
-      submitted: false,
-    ),
-    const MobileAssignmentSummary(
-      id: 'asg-2',
-      title: 'Closed Quiz: Kinematics Unit Test',
-      subjectName: 'Physics',
-      dueLabel: 'Closed Yesterday',
-      isWindowLocked: true,
-      submitted: false,
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = CampusOsStrings.of(widget.locale);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('${strings.appName} · Student'),
-        actions: [
-          DropdownButton<String>(
-            value: widget.locale.languageCode,
-            underline: const SizedBox.shrink(),
-            onChanged: (val) {
-              if (val != null) widget.onChangeLocale(Locale(val));
-            },
-            items: const [
-              DropdownMenuItem(value: 'en', child: Text('EN')),
-              DropdownMenuItem(value: 'te', child: Text('తె')),
-              DropdownMenuItem(value: 'hi', child: Text('हि')),
+      home: Builder(
+        builder: (innerCtx) => Scaffold(
+          appBar: AppBar(
+            title: const Text('CampusOS · Student'),
+            actions: [
+              IconButton(
+                tooltip: 'Language',
+                onPressed: () {
+                  final next = state.localeCode == 'en'
+                      ? 'te'
+                      : state.localeCode == 'te'
+                          ? 'hi'
+                          : 'en';
+                  ctrl.setLocale(next);
+                },
+                icon: const Icon(Icons.translate_outlined),
+              ),
             ],
           ),
-          const SizedBox(width: 12),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (_tabIndex == 0) ...[
-            const Card(
-              child: ListTile(
-                title: Text("Today's Timetable · Class 6B"),
-                subtitle: Text('Period 1: Mathematics · Room 204'),
-                trailing: CampusOsStatusBadge(label: 'Active', tone: CampusOsBadgeTone.success),
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Card(
-              child: ListTile(
-                title: Text('Period 2: Physics Lab'),
-                subtitle: Text('10:00 AM · Safety Checklist Cleared'),
-                trailing: CampusOsStatusBadge(label: 'Next', tone: CampusOsBadgeTone.neutral),
-              ),
-            ),
-          ] else if (_tabIndex == 1) ...[
-            for (var i = 0; i < _assignments.length; i++)
-              Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          body: Column(
+            children: [
+              if (state.offlineMode)
+                const CampusOsOfflineBanner(
+                  message: 'Offline mode · Viewing downloaded timetable and learning materials.',
+                ),
+              if (state.errorMessage != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: CampusOsErrorPanel(
+                    message: state.errorMessage!,
+                    onRetry: ctrl.refreshFromApi,
+                  ),
+                ),
+              Expanded(
+                child: state.loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : IndexedStack(
+                        index: _tabIndex,
                         children: [
-                          Expanded(
-                            child: Text(
-                              _assignments[i].title,
-                              style: const TextStyle(fontWeight: FontWeight.w700),
-                            ),
+                          StudentHomeTab(
+                            state: state,
+                            strings: strings,
+                            onJumpTab: (i) => setState(() => _tabIndex = i),
                           ),
-                          CampusOsStatusBadge(
-                            label: _assignments[i].isWindowLocked
-                                ? strings.windowLockedLabel
-                                : (_assignments[i].submitted ? 'Submitted' : 'Due Soon'),
-                            tone: _assignments[i].isWindowLocked
-                                ? CampusOsBadgeTone.danger
-                                : (_assignments[i].submitted
-                                    ? CampusOsBadgeTone.success
-                                    : CampusOsBadgeTone.warning),
+                          StudentClassesTab(state: state),
+                          StudentTasksTab(
+                            state: state,
+                            strings: strings,
+                            onSubmitAssignment: (id) async {
+                              await ctrl.submitAssignment(id);
+                              if (innerCtx.mounted) {
+                                ScaffoldMessenger.of(innerCtx).showSnackBar(
+                                  const SnackBar(content: Text('Assignment submitted cleanly')),
+                                );
+                              }
+                            },
+                            onLaunchQuiz: (quiz) => _openQuizDialog(innerCtx, ctrl, quiz),
+                          ),
+                          StudentResultsTab(state: state),
+                          StudentProfileTab(
+                            state: state,
+                            strings: strings,
+                            onLocaleChange: ctrl.setLocale,
+                            onOfflineToggle: ctrl.toggleOfflineMode,
+                            onOpenSignIn: () => _openSignInDialog(innerCtx, ctrl),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
-                      Text('${_assignments[i].subjectName} · ${_assignments[i].dueLabel}'),
-                      const SizedBox(height: 10),
-                      Semantics(
-                        button: true,
-                        label: '${strings.submitWorkLabel} ${_assignments[i].title}',
-                        child: FilledButton(
-                          onPressed: (_assignments[i].isWindowLocked || _assignments[i].submitted)
-                              ? null
-                              : () async {
-                                  if (widget.repository != null) {
-                                    await widget.repository!.submitAssignment(
-                                      assignmentId: _assignments[i].id,
-                                      studentId: 'stu-self',
-                                      contentText: 'Completed mobile submission',
-                                    );
-                                  }
-                                  if (mounted) {
-                                    setState(() {
-                                      _assignments[i] =
-                                          _assignments[i].copyWith(submitted: true);
-                                    });
-                                  }
-                                },
-                          child: Text(
-                            _assignments[i].isWindowLocked
-                                ? strings.windowLockedLabel
-                                : (_assignments[i].submitted
-                                    ? 'Submitted'
-                                    : strings.submitWorkLabel),
-                          ),
-                        ),
+              ),
+            ],
+          ),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _tabIndex,
+            onDestinationSelected: (i) => setState(() => _tabIndex = i),
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home),
+                label: strings.homeLabel,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.class_outlined),
+                selectedIcon: const Icon(Icons.class_),
+                label: strings.classesLabel,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.assignment_outlined),
+                selectedIcon: const Icon(Icons.assignment),
+                label: strings.tasksLabel,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.school_outlined),
+                selectedIcon: const Icon(Icons.school),
+                label: strings.resultsLabel,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.person_outline),
+                selectedIcon: const Icon(Icons.person),
+                label: strings.profileLabel,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openQuizDialog(
+    BuildContext context,
+    StudentController ctrl,
+    StudentQuizItem quiz,
+  ) async {
+    int selectedAnswer = 0;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          title: Text(quiz.title),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Pre-flight check: ${quiz.questionCount} questions · ${quiz.durationMinutes} min timer'),
+              const SizedBox(height: 12),
+              const Text('Q1. Solve: 2x + 6 = 14', style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: ['x = 4', 'x = 5', 'x = 3']
+                    .asMap()
+                    .entries
+                    .map(
+                      (e) => ChoiceChip(
+                        label: Text(e.value),
+                        selected: selectedAnswer == e.key,
+                        onSelected: (_) => setDlgState(() => selectedAnswer = e.key),
                       ),
-                    ],
+                    )
+                    .toList(growable: false),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () {
+                ctrl.recordQuizAttempt(quiz.id, selectedAnswer == 0 ? 100 : 80);
+                Navigator.of(ctx).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Quiz attempt saved (${selectedAnswer == 0 ? 100 : 80}%)'),
                   ),
-                ),
-              ),
-          ] else ...[
-            const CampusOsKpiCard(
-              title: 'Term 1 Overall & NEP 2020 HPC',
-              value: '91.5% · Distinction',
-              semanticsLabel: 'Term 1 overall 91.5 percent Distinction',
-              badge: CampusOsStatusBadge(label: 'Published', tone: CampusOsBadgeTone.success),
-            ),
-            const SizedBox(height: 12),
-            const Card(
-              child: ListTile(
-                title: Text('Library Copy Issued'),
-                subtitle: Text('NCERT Physics Exemplar · Barcode LIB-001'),
-                trailing: CampusOsStatusBadge(label: 'Due 20 Sep', tone: CampusOsBadgeTone.neutral),
-              ),
+                );
+              },
+              child: const Text('Finish Attempt'),
             ),
           ],
-        ],
+        ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        onDestinationSelected: (idx) => setState(() => _tabIndex = idx),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.schedule_outlined),
-            label: strings.timetableLabel,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.assignment_outlined),
-            label: strings.homeworkLabel,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.school_outlined),
-            label: strings.resultsLabel,
+    );
+  }
+
+  Future<void> _openSignInDialog(BuildContext context, StudentController ctrl) async {
+    final emailCtrl = TextEditingController();
+    final passCtrl = TextEditingController();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Student Portal Sign-In'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: emailCtrl, decoration: const InputDecoration(labelText: 'Email')),
+            const SizedBox(height: 10),
+            TextField(
+              controller: passCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Password'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              await ctrl.signInAndSync(emailCtrl.text, passCtrl.text);
+            },
+            child: const Text('Connect'),
           ),
         ],
       ),
