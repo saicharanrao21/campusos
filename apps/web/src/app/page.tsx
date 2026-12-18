@@ -84,6 +84,14 @@ export default function HomePage() {
       icon: <Building2 size={22} aria-hidden="true" />,
     },
     {
+      href: '/exams',
+      title: 'Curriculum, Exams, CBT & NEP HPC',
+      description:
+        'Curriculum outcomes, lesson plans, homework, syllabus tracking, question banks & CBT, Teacher-scoped marks entry, moderation approval gates, admit/report cards, and NEP 2020 HPC.',
+      badge: 'Phase 9 Live',
+      icon: <GraduationCap size={22} aria-hidden="true" />,
+    },
+    {
       href: '/erp',
       title: t.erpTitle,
       description:

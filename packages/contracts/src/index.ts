@@ -4,6 +4,7 @@ export * from './api.js';
 export * from './auth.js';
 export * from './design-tokens.js';
 export * from './events.js';
+export * from './exams.js';
 export * from './finance.js';
 export * from './migration.js';
 export * from './money.js';

@@ -1,0 +1,27 @@
+DROP FUNCTION IF EXISTS verify_exam_credential(text);
+DROP TABLE IF EXISTS marks_reevaluation_requests CASCADE;
+DROP TABLE IF EXISTS report_cards CASCADE;
+DROP TABLE IF EXISTS admit_cards CASCADE;
+DROP TABLE IF EXISTS marks_entries CASCADE;
+DROP TABLE IF EXISTS exam_rubrics CASCADE;
+DROP TABLE IF EXISTS cbt_attempts CASCADE;
+DROP TABLE IF EXISTS questions CASCADE;
+DROP TABLE IF EXISTS question_banks CASCADE;
+DROP TABLE IF EXISTS exam_schedules CASCADE;
+DROP TABLE IF EXISTS exams CASCADE;
+DROP TABLE IF EXISTS exam_terms CASCADE;
+DROP TABLE IF EXISTS academic_interventions CASCADE;
+DROP TABLE IF EXISTS syllabus_progress CASCADE;
+DROP TABLE IF EXISTS homework_submissions CASCADE;
+DROP TABLE IF EXISTS homework_assignments CASCADE;
+DROP TABLE IF EXISTS lesson_plans CASCADE;
+DROP TABLE IF EXISTS curriculum_outcomes CASCADE;
+
+UPDATE roles SET permissions = '["org:manage","schools:create","schools:manage","school:setup:manage","campus:setup:manage","users:manage","roles:assign","roles:delegate","audit:read","finance:structures:manage","finance:collection:record","finance:refund:approve","finance:ledger:read","finance:ledger:post","privacy:dsr:approve","platform:impersonation:approve","migration:manage","tenant:export:run","students:read","students:write","students:consent:manage","students:transfer:manage","students:rollover:manage","students:certificates:issue","students:gatepass:manage","admissions:manage","admissions:assess","admissions:waitlist","admissions:offer","admissions:convert","admissions:report:read","academics:attendance:mark","academics:attendance:correct_approve","academics:timetable:manage","academics:leave:approve"]'::jsonb WHERE id = 'ROLE-002';
+UPDATE roles SET permissions = '["school:setup:manage","campus:setup:manage","users:manage","roles:assign","audit:read","students:read","students:write","students:consent:manage","students:transfer:manage","students:rollover:manage","students:certificates:issue","students:gatepass:manage","migration:manage","tenant:export:run","admissions:manage","admissions:assess","admissions:waitlist","admissions:offer","admissions:convert","admissions:report:read","academics:attendance:mark","academics:attendance:correct_approve","academics:timetable:manage","academics:leave:approve","finance:structures:manage","finance:collection:record","finance:refund:approve","finance:ledger:read","finance:ledger:post","communication:send","platform:impersonation:approve"]'::jsonb WHERE id = 'ROLE-004';
+UPDATE roles SET permissions = '["campus:setup:manage","students:read","students:write","students:transfer:manage","students:gatepass:manage","migration:manage","admissions:manage","admissions:assess","admissions:waitlist","admissions:offer","admissions:convert","admissions:report:read","academics:attendance:mark","academics:attendance:correct_approve","academics:timetable:manage","academics:leave:approve","communication:send"]'::jsonb WHERE id = 'ROLE-005';
+UPDATE roles SET permissions = '["students:read","students:health:read","students:safeguarding:read","students:safeguarding:write","students:transfer:manage","students:rollover:manage","students:certificates:issue","admissions:assess","admissions:waitlist","admissions:offer","admissions:report:read","academics:attendance:mark","academics:attendance:correct_approve","academics:timetable:manage","academics:leave:approve","exams:publish","finance:ledger:read","finance:refund:approve"]'::jsonb WHERE id = 'ROLE-006';
+UPDATE roles SET permissions = '["students:read","students:rollover:manage","academics:timetable:manage","admissions:assess"]'::jsonb WHERE id = 'ROLE-007';
+UPDATE roles SET permissions = '["students:read","academics:attendance:mark","academics:leave:approve","communication:send"]'::jsonb WHERE id = 'ROLE-012';
+UPDATE roles SET permissions = '["family:children:read","family:fees:pay","family:leave:request","students:consent:manage","students:gatepass:manage"]'::jsonb WHERE id = 'ROLE-017';
+UPDATE roles SET permissions = '["student:self:read"]'::jsonb WHERE id = 'ROLE-018';
