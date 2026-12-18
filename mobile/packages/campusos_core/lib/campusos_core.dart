@@ -292,6 +292,49 @@ class CampusOsMobileRepository {
     );
     return res.data ?? <String, dynamic>{};
   }
+
+  Future<Map<String, dynamic>> fetchFinanceOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/finance/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchCommunicationInbox() async {
+    final res = await dio.get<Map<String, dynamic>>('/communication/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchExamsOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/exams/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchAcademicsOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/academics/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchTransportOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/transport/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> triggerTransportSos({
+    required String schoolId,
+    required String tripId,
+    required String description,
+  }) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/transport/incidents',
+      data: <String, Object?>{
+        'schoolId': schoolId,
+        'tripId': tripId,
+        'severity': 'critical',
+        'category': 'sos_emergency',
+        'description': description,
+      },
+    );
+    return res.data ?? <String, dynamic>{};
+  }
 }
 
 String resolveCampusOsDeepLinkPath(Uri deepLink) {

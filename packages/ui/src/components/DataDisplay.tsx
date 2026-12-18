@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  Lock,
   RefreshCw,
   ShieldAlert,
   WifiOff,
@@ -20,23 +21,23 @@ export function StatusBadge({
 }) {
   const styles: Record<BadgeTone, { bg: string; fg: string; icon: React.ReactNode }> = {
     success: {
-      bg: 'var(--cos-green-tint)',
-      fg: 'var(--cos-green-dark)',
+      bg: 'var(--cos-success-bg)',
+      fg: 'var(--cos-success-text)',
       icon: <CheckCircle2 size={14} aria-hidden="true" />,
     },
     warning: {
-      bg: 'var(--cos-gold-bg)',
-      fg: 'var(--cos-gold-text)',
+      bg: 'var(--cos-warning-bg)',
+      fg: 'var(--cos-warning-text)',
       icon: <Clock size={14} aria-hidden="true" />,
     },
     danger: {
-      bg: 'var(--cos-red-bg)',
-      fg: 'var(--cos-red)',
+      bg: 'var(--cos-danger-bg)',
+      fg: 'var(--cos-danger-text)',
       icon: <XCircle size={14} aria-hidden="true" />,
     },
     neutral: {
-      bg: '#eef2f1',
-      fg: 'var(--cos-ink)',
+      bg: '#eef2f9',
+      fg: 'var(--cos-text-primary)',
       icon: <ShieldAlert size={14} aria-hidden="true" />,
     },
   };
@@ -50,8 +51,8 @@ export function StatusBadge({
         gap: 6,
         borderRadius: 999,
         padding: '4px 10px',
-        fontSize: 13,
-        fontWeight: 600,
+        fontSize: 12,
+        fontWeight: 700,
         background: s.bg,
         color: s.fg,
         whiteSpace: 'nowrap',
@@ -84,11 +85,53 @@ export function PageHeader({
       }}
     >
       <div>
-        <h2 style={{ margin: 0, fontSize: 20 }}>{title}</h2>
-        {subtitle ? <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--cos-muted)' }}>{subtitle}</p> : null}
+        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>{title}</h2>
+        {subtitle ? (
+          <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--cos-text-secondary)' }}>{subtitle}</p>
+        ) : null}
       </div>
       {actions ? <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{actions}</div> : null}
     </div>
+  );
+}
+
+export function HeroBanner({
+  greeting,
+  subtitle,
+  rightTitle,
+  rightValue,
+  actions,
+}: {
+  greeting: string;
+  subtitle: string;
+  rightTitle?: string;
+  rightValue?: string;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <section className="cos-hero-banner" aria-label="Workspace welcome summary">
+      <div>
+        <h2 style={{ margin: '0 0 6px', fontSize: 24, fontWeight: 700, color: '#ffffff' }}>{greeting}</h2>
+        <p style={{ margin: 0, color: '#e6e8ff', fontSize: 15 }}>{subtitle}</p>
+        {actions ? <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>{actions}</div> : null}
+      </div>
+      {rightTitle || rightValue ? (
+        <div
+          style={{
+            background: '#ffffff',
+            color: 'var(--cos-text-primary)',
+            borderRadius: 12,
+            padding: '12px 16px',
+            minWidth: 180,
+          }}
+        >
+          {rightTitle ? (
+            <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)', fontWeight: 600 }}>{rightTitle}</div>
+          ) : null}
+          {rightValue ? <div style={{ fontWeight: 700, fontSize: 15, marginTop: 2 }}>{rightValue}</div> : null}
+        </div>
+      ) : null}
+    </section>
   );
 }
 
@@ -98,18 +141,39 @@ export interface KpiItem {
   value: string;
   statusText: string;
   tone?: BadgeTone;
+  icon?: React.ReactNode;
 }
 
 export function KpiStrip({ items }: { items: readonly KpiItem[] }) {
   return (
     <section aria-label="Key metrics" className="cos-kpi-grid">
       {items.map((item) => (
-        <article key={item.id} className="cos-card">
-          <div style={{ fontSize: 14, color: 'var(--cos-muted)', fontWeight: 500 }}>{item.label}</div>
-          <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 10px', fontVariantNumeric: 'tabular-nums' }}>
+        <article key={item.id} className="cos-card" style={{ display: 'grid', gap: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 13, color: 'var(--cos-text-secondary)', fontWeight: 600 }}>{item.label}</span>
+            {item.icon ? (
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 10,
+                  background: 'var(--cos-brand-100)',
+                  color: 'var(--cos-brand-700)',
+                  display: 'grid',
+                  placeItems: 'center',
+                }}
+              >
+                {item.icon}
+              </span>
+            ) : null}
+          </div>
+          <div className="cos-tabular" style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.15 }}>
             {item.value}
           </div>
-          <StatusBadge label={item.statusText} tone={item.tone ?? 'success'} />
+          <div>
+            <StatusBadge label={item.statusText} tone={item.tone ?? 'success'} />
+          </div>
         </article>
       ))}
     </section>
@@ -137,7 +201,7 @@ export function FilterBar({
 }) {
   return (
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
-      <div style={{ flex: '1 1 240px', maxWidth: 360 }}>
+      <div style={{ flex: '1 1 240px', maxWidth: 380 }}>
         <input
           type="search"
           aria-label={searchPlaceholder}
@@ -193,24 +257,28 @@ export function DataTable<T extends { id: string }>({
   }
 
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div style={{ overflowX: 'auto', border: '1px solid var(--cos-border)', borderRadius: 12, background: '#ffffff' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <caption className="sr-only" style={{ position: 'absolute', left: -9999 }}>
-          {caption}
-        </caption>
+        <caption style={{ position: 'absolute', left: -9999 }}>{caption}</caption>
         <thead>
-          <tr>
-            {onToggleSelect ? <th style={{ width: 48, textAlign: 'left', padding: '12px 8px' }}>Select</th> : null}
+          <tr style={{ background: '#f8fafc' }}>
+            {onToggleSelect ? (
+              <th style={{ width: 48, textAlign: 'left', padding: '12px 10px', borderBottom: '1px solid var(--cos-border)' }}>
+                Select
+              </th>
+            ) : null}
             {columns.map((col) => (
               <th
                 key={col.key}
                 scope="col"
                 style={{
                   textAlign: 'left',
-                  padding: '12px 10px',
-                  borderBottom: '2px solid var(--cos-line)',
-                  fontSize: 13,
-                  color: 'var(--cos-muted)',
+                  padding: '12px 12px',
+                  borderBottom: '1px solid var(--cos-border)',
+                  fontSize: 12,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.03em',
+                  color: 'var(--cos-text-secondary)',
                   fontWeight: 700,
                 }}
               >
@@ -221,20 +289,20 @@ export function DataTable<T extends { id: string }>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} style={{ borderBottom: '1px solid var(--cos-line)' }}>
+            <tr key={row.id} style={{ borderBottom: '1px solid var(--cos-border)' }}>
               {onToggleSelect ? (
-                <td style={{ padding: '12px 8px' }}>
+                <td style={{ padding: '12px 10px' }}>
                   <input
                     type="checkbox"
                     aria-label={`Select row ${row.id}`}
                     checked={selectedIds?.has(row.id) ?? false}
                     onChange={() => onToggleSelect(row.id)}
-                    style={{ width: 22, height: 22, cursor: 'pointer' }}
+                    style={{ width: 20, height: 20, cursor: 'pointer' }}
                   />
                 </td>
               ) : null}
               {columns.map((col) => (
-                <td key={col.key} style={{ padding: '12px 10px', verticalAlign: 'middle' }}>
+                <td key={col.key} className="cos-tabular" style={{ padding: '12px 12px', verticalAlign: 'middle' }}>
                   {col.render(row)}
                 </td>
               ))}
@@ -267,8 +335,8 @@ export function BulkActionBar({
         gap: 12,
         padding: '12px 16px',
         marginBottom: 12,
-        borderRadius: 14,
-        background: 'var(--cos-ink)',
+        borderRadius: 12,
+        background: 'var(--cos-brand-950)',
         color: '#ffffff',
         flexWrap: 'wrap',
       }}
@@ -299,7 +367,7 @@ export function Timeline({ entries }: { entries: readonly TimelineEntry[] }) {
         <li
           key={entry.id}
           style={{
-            borderLeft: '3px solid var(--cos-green)',
+            borderLeft: '3px solid var(--cos-brand-600)',
             paddingLeft: 14,
             display: 'grid',
             gap: 4,
@@ -307,9 +375,11 @@ export function Timeline({ entries }: { entries: readonly TimelineEntry[] }) {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
             <strong>{entry.title}</strong>
-            <span style={{ fontSize: 12, color: 'var(--cos-muted)' }}>{entry.timestamp}</span>
+            <span className="cos-tabular" style={{ fontSize: 12, color: 'var(--cos-text-secondary)' }}>
+              {entry.timestamp}
+            </span>
           </div>
-          <div style={{ fontSize: 14, color: 'var(--cos-muted)' }}>{entry.detail}</div>
+          <div style={{ fontSize: 14, color: 'var(--cos-text-secondary)' }}>{entry.detail}</div>
         </li>
       ))}
     </ol>
@@ -327,35 +397,20 @@ export function OfflineSyncIndicator({
   queuedCount?: number;
   onRetry?: () => void;
 }) {
-  const map: Record<SyncState, { label: string; tone: BadgeTone; icon: React.ReactNode }> = {
-    queued: {
-      label: `Queued offline (${queuedCount})`,
-      tone: 'warning',
-      icon: <WifiOff size={15} aria-hidden="true" />,
-    },
-    syncing: {
-      label: `Syncing (${queuedCount} pending)`,
-      tone: 'neutral',
-      icon: <RefreshCw size={15} aria-hidden="true" />,
-    },
-    synced: {
-      label: 'Synced with server',
-      tone: 'success',
-      icon: <CheckCircle2 size={15} aria-hidden="true" />,
-    },
-    conflict: {
-      label: `Conflict needs review (${queuedCount})`,
-      tone: 'danger',
-      icon: <AlertTriangle size={15} aria-hidden="true" />,
-    },
+  const map: Record<SyncState, { label: string; tone: BadgeTone }> = {
+    queued: { label: `Queued offline (${queuedCount})`, tone: 'warning' },
+    syncing: { label: `Syncing (${queuedCount} pending)`, tone: 'neutral' },
+    synced: { label: 'Synced with server', tone: 'success' },
+    conflict: { label: `Conflict needs review (${queuedCount})`, tone: 'danger' },
   };
   const cfg = map[state];
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }} aria-live="polite">
-      <StatusBadge label={`${cfg.label}`} tone={cfg.tone} />
+      <StatusBadge label={cfg.label} tone={cfg.tone} />
       {onRetry && (state === 'queued' || state === 'conflict') ? (
         <button type="button" onClick={onRetry} className="cos-btn cos-btn-secondary">
-          Retry sync
+          <RefreshCw size={15} aria-hidden="true" />
+          <span>Retry sync</span>
         </button>
       ) : null}
     </div>
@@ -370,9 +425,24 @@ export function Skeleton({ height = 24, width = '100%' }: { height?: number; wid
         height,
         width,
         borderRadius: 10,
-        background: '#e5ece9',
+        background: '#e6ecf6',
       }}
     />
+  );
+}
+
+export function LoadingDashboardSkeleton() {
+  return (
+    <div role="status" aria-label="Loading workspace data" style={{ display: 'grid', gap: 16 }}>
+      <Skeleton height={108} />
+      <div className="cos-kpi-grid">
+        <Skeleton height={96} />
+        <Skeleton height={96} />
+        <Skeleton height={96} />
+        <Skeleton height={96} />
+      </div>
+      <Skeleton height={220} />
+    </div>
   );
 }
 
@@ -390,14 +460,48 @@ export function EmptyState({
       style={{
         textAlign: 'center',
         padding: '32px 20px',
-        border: '1px dashed var(--cos-line)',
-        borderRadius: 16,
-        background: 'var(--cos-chalk)',
+        border: '1px dashed #c5d1e5',
+        borderRadius: 14,
+        background: '#fafcff',
       }}
     >
       <h3 style={{ margin: '0 0 6px', fontSize: 18 }}>{title}</h3>
-      <p style={{ margin: '0 0 16px', color: 'var(--cos-muted)' }}>{description}</p>
+      <p style={{ margin: '0 0 16px', color: 'var(--cos-text-secondary)' }}>{description}</p>
       {action}
+    </div>
+  );
+}
+
+export function PermissionDeniedPanel({
+  title = 'Access Restricted by Role Policy',
+  message = 'Your current account role does not include permission to inspect or mutate this resource.',
+  requiredPermission,
+}: {
+  title?: string;
+  message?: string;
+  requiredPermission?: string;
+}) {
+  return (
+    <div
+      role="alert"
+      className="cos-card"
+      style={{
+        borderColor: '#f3d098',
+        background: '#fffaf0',
+        display: 'grid',
+        gap: 8,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, color: 'var(--cos-warning-text)' }}>
+        <Lock size={19} aria-hidden="true" />
+        <span>{title}</span>
+      </div>
+      <p style={{ margin: 0, color: 'var(--cos-text-primary)' }}>{message}</p>
+      {requiredPermission ? (
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--cos-text-secondary)' }}>
+          Required scope/permission: <code>{requiredPermission}</code>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -418,19 +522,19 @@ export function ErrorRecoveryPanel({
       role="alert"
       style={{
         padding: 18,
-        borderRadius: 16,
+        borderRadius: 14,
         border: '1px solid #f0b5b0',
-        background: 'var(--cos-red-bg)',
-        color: 'var(--cos-ink)',
+        background: 'var(--cos-danger-bg)',
+        color: 'var(--cos-text-primary)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, color: 'var(--cos-red)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, color: 'var(--cos-danger-text)' }}>
         <AlertTriangle size={20} aria-hidden="true" />
         <span>{title}</span>
       </div>
       <p style={{ margin: '8px 0' }}>{message}</p>
       {correlationId ? (
-        <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--cos-muted)' }}>
+        <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--cos-text-secondary)' }}>
           Reference ID: <code>{correlationId}</code>
         </p>
       ) : null}
@@ -439,6 +543,29 @@ export function ErrorRecoveryPanel({
           Retry request
         </button>
       ) : null}
+    </div>
+  );
+}
+
+export function OfflineBanner({ message = 'Offline mode: queued actions will sync automatically when online.' }: { message?: string }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '10px 14px',
+        borderRadius: 10,
+        background: 'var(--cos-warning-bg)',
+        color: 'var(--cos-warning-text)',
+        fontWeight: 600,
+        marginBottom: 14,
+      }}
+    >
+      <WifiOff size={18} aria-hidden="true" />
+      <span>{message}</span>
     </div>
   );
 }
@@ -452,43 +579,52 @@ export interface ChartDatum {
 export function ChartWithTable({
   title,
   data,
+  unitLabel,
+  accentColor = 'var(--cos-brand-600)',
 }: {
   title: string;
   data: readonly ChartDatum[];
+  unitLabel?: string;
+  accentColor?: string;
 }) {
   const max = Math.max(1, ...data.map((d) => d.value));
   return (
     <div className="cos-card">
-      <h3 style={{ margin: '0 0 14px', fontSize: 18 }}>{title}</h3>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{title}</h3>
+        {unitLabel ? <span style={{ fontSize: 12, color: 'var(--cos-text-secondary)' }}>{unitLabel}</span> : null}
+      </div>
       <div style={{ display: 'grid', gap: 10 }} aria-hidden="true">
         {data.map((d) => (
-          <div key={d.label} style={{ display: 'grid', gridTemplateColumns: '140px 1fr 72px', gap: 10, alignItems: 'center' }}>
-            <span style={{ fontSize: 14 }}>{d.label}</span>
-            <div style={{ background: '#e7efec', borderRadius: 999, height: 12, overflow: 'hidden' }}>
+          <div key={d.label} style={{ display: 'grid', gridTemplateColumns: '130px 1fr 80px', gap: 10, alignItems: 'center' }}>
+            <span style={{ fontSize: 13 }}>{d.label}</span>
+            <div style={{ background: '#ecf1f9', borderRadius: 999, height: 11, overflow: 'hidden' }}>
               <div
                 style={{
-                  width: `${Math.round((d.value / max) * 100)}%`,
+                  width: d.value > 0 ? `${Math.max(4, Math.round((d.value / max) * 100))}%` : '0%',
                   height: '100%',
-                  background: 'var(--cos-green)',
+                  background: accentColor,
                   borderRadius: 999,
                 }}
               />
             </div>
-            <strong style={{ fontSize: 13, textAlign: 'right' }}>{d.formattedValue}</strong>
+            <strong className="cos-tabular" style={{ fontSize: 13, textAlign: 'right' }}>
+              {d.formattedValue}
+            </strong>
           </div>
         ))}
       </div>
       <details style={{ marginTop: 14 }}>
-        <summary className="cos-focusable" style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+        <summary className="cos-focusable" style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600, color: 'var(--cos-brand-700)' }}>
           View accessible data table
         </summary>
         <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 8 }}>
           <thead>
             <tr>
-              <th scope="col" style={{ textAlign: 'left', padding: 6, borderBottom: '1px solid var(--cos-line)' }}>
+              <th scope="col" style={{ textAlign: 'left', padding: 6, borderBottom: '1px solid var(--cos-border)' }}>
                 Category
               </th>
-              <th scope="col" style={{ textAlign: 'right', padding: 6, borderBottom: '1px solid var(--cos-line)' }}>
+              <th scope="col" style={{ textAlign: 'right', padding: 6, borderBottom: '1px solid var(--cos-border)' }}>
                 Value
               </th>
             </tr>
@@ -496,8 +632,8 @@ export function ChartWithTable({
           <tbody>
             {data.map((d) => (
               <tr key={d.label}>
-                <td style={{ padding: 6, borderBottom: '1px solid var(--cos-line)' }}>{d.label}</td>
-                <td style={{ padding: 6, textAlign: 'right', borderBottom: '1px solid var(--cos-line)' }}>
+                <td style={{ padding: 6, borderBottom: '1px solid var(--cos-border)' }}>{d.label}</td>
+                <td className="cos-tabular" style={{ padding: 6, textAlign: 'right', borderBottom: '1px solid var(--cos-border)' }}>
                   {d.formattedValue}
                 </td>
               </tr>

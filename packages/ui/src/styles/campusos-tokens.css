@@ -1,21 +1,47 @@
 :root {
-  --cos-ink: #14213d;
-  --cos-green: #1f6f5c;
-  --cos-green-dark: #165244;
-  --cos-green-tint: #e6f0ec;
-  --cos-chalk: #f7faf9;
-  --cos-card: #ffffff;
-  --cos-line: #dbe5e1;
-  --cos-muted: #4b5563;
-  --cos-gold: #f2a900;
-  --cos-gold-bg: #fff3d1;
-  --cos-gold-text: #664300;
-  --cos-red: #b3261e;
-  --cos-red-bg: #fce8e6;
-  --cos-radius-card: 18px;
+  /* Official CampusOS Semantic Design Tokens (UI-1) */
+  --cos-brand-950: #101b35;
+  --cos-brand-900: #17264a;
+  --cos-brand-700: #2949a6;
+  --cos-brand-600: #365fe5;
+  --cos-brand-100: #eaf0ff;
+  --cos-canvas: #f5f7fb;
+  --cos-surface: #ffffff;
+  --cos-border: #e3e8f1;
+  --cos-text-primary: #172033;
+  --cos-text-secondary: #546072;
+  --cos-success: #159b62;
+  --cos-success-bg: #e7f7ef;
+  --cos-success-text: #0d6e45;
+  --cos-warning: #d99118;
+  --cos-warning-bg: #fff3d1;
+  --cos-warning-text: #6b4500;
+  --cos-danger: #c42e2e;
+  --cos-danger-bg: #fce8e6;
+  --cos-danger-text: #991b1b;
+  --cos-info: #2584c7;
+  --cos-violet: #8055d9;
+
+  /* Legacy alias bindings for backward component compatibility */
+  --cos-ink: var(--cos-text-primary);
+  --cos-green: var(--cos-brand-700);
+  --cos-green-dark: var(--cos-brand-900);
+  --cos-green-tint: var(--cos-brand-100);
+  --cos-chalk: var(--cos-canvas);
+  --cos-bg-soft: #f0f4fa;
+  --cos-card: var(--cos-surface);
+  --cos-line: var(--cos-border);
+  --cos-muted: var(--cos-text-secondary);
+  --cos-gold: var(--cos-warning);
+  --cos-gold-bg: var(--cos-warning-bg);
+  --cos-gold-text: var(--cos-warning-text);
+  --cos-red: var(--cos-danger);
+  --cos-red-bg: var(--cos-danger-bg);
+
+  --cos-radius-card: 14px;
   --cos-radius-pill: 999px;
-  --cos-radius-control: 12px;
-  --cos-motion-ms: 200ms;
+  --cos-radius-control: 10px;
+  --cos-motion-ms: 180ms;
   --cos-font-sans: "Atkinson Hyperlegible", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
 }
 
@@ -28,30 +54,34 @@
 html,
 body {
   margin: 0;
-  background-color: var(--cos-chalk);
-  color: var(--cos-ink);
+  background-color: var(--cos-canvas);
+  color: var(--cos-text-primary);
   font-family: var(--cos-font-sans);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+.cos-tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .cos-skip-link {
   position: absolute;
   left: -9999px;
   top: 8px;
-  z-index: 100;
-  background: var(--cos-ink);
+  z-index: 120;
+  background: var(--cos-brand-950);
   color: #ffffff;
   padding: 12px 18px;
-  border-radius: 12px;
+  border-radius: 10px;
   font-weight: 700;
   text-decoration: none;
 }
 
 .cos-skip-link:focus {
   left: 12px;
-  outline: 3px solid var(--cos-gold);
+  outline: 3px solid #f2a900;
   outline-offset: 2px;
 }
 
@@ -61,7 +91,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid var(--cos-gold);
+  outline: 3px solid #f2a900;
   outline-offset: 2px;
 }
 
@@ -79,7 +109,7 @@ textarea:focus-visible {
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  transition: transform var(--cos-motion-ms) ease, background-color var(--cos-motion-ms) ease, border-color var(--cos-motion-ms) ease;
+  transition: transform var(--cos-motion-ms) ease, background-color var(--cos-motion-ms) ease, border-color var(--cos-motion-ms) ease, box-shadow var(--cos-motion-ms) ease;
 }
 
 .cos-btn:active:not(:disabled) {
@@ -92,80 +122,142 @@ textarea:focus-visible {
 }
 
 .cos-btn-primary {
-  background: var(--cos-green);
+  background: var(--cos-brand-700);
   color: #ffffff;
 }
 
 .cos-btn-primary:hover:not(:disabled) {
-  background: var(--cos-green-dark);
+  background: var(--cos-brand-600);
 }
 
 .cos-btn-secondary {
-  background: #e3ece9;
-  color: var(--cos-ink);
+  background: #edf2fb;
+  color: var(--cos-text-primary);
+  border-color: #d2ddf3;
 }
 
 .cos-btn-secondary:hover:not(:disabled) {
-  background: #d2e2dc;
+  background: #dce6f9;
 }
 
 .cos-btn-gold {
-  background: var(--cos-gold);
-  color: var(--cos-ink);
+  background: #f2a900;
+  color: #172033;
   font-weight: 700;
 }
 
 .cos-btn-danger {
-  background: var(--cos-red);
+  background: var(--cos-danger);
   color: #ffffff;
+}
+
+.cos-btn-danger:hover:not(:disabled) {
+  background: #a32020;
 }
 
 .cos-btn-ghost {
   background: transparent;
-  color: var(--cos-ink);
+  color: var(--cos-text-primary);
 }
 
 .cos-btn-ghost:hover:not(:disabled) {
-  background: var(--cos-green-tint);
+  background: var(--cos-brand-100);
 }
 
 .cos-shell {
   display: grid;
-  grid-template-columns: 268px 1fr;
+  grid-template-columns: 244px 1fr;
   min-height: 100vh;
 }
 
 .cos-sidebar {
-  background: #ffffff;
-  border-right: 1px solid var(--cos-line);
-  padding: 20px 16px;
+  background: linear-gradient(180deg, var(--cos-brand-950) 0%, #142544 100%);
+  color: #ffffff;
+  border-right: 1px solid #1d2e53;
+  padding: 20px 14px;
   position: sticky;
   top: 0;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   overflow-y: auto;
 }
 
+.cos-sidebar-nav-btn {
+  width: 100%;
+  justify-content: space-between;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #dce5f7;
+  background: transparent;
+}
+
+.cos-sidebar-nav-btn:hover:not(:disabled) {
+  background: rgba(54, 95, 229, 0.24);
+  color: #ffffff;
+}
+
+.cos-sidebar-nav-btn[aria-current="page"] {
+  background: var(--cos-brand-600);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.cos-workspace-frame {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.cos-topbar {
+  height: 68px;
+  background: var(--cos-surface);
+  border-bottom: 1px solid var(--cos-border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
 .cos-main {
-  padding: 24px clamp(16px, 3vw, 40px);
-  max-width: 1480px;
+  padding: 24px clamp(16px, 2.5vw, 32px);
+  max-width: 1580px;
   width: 100%;
   margin: 0 auto;
+  flex: 1;
 }
 
 .cos-card {
-  background: var(--cos-card);
-  border: 1px solid var(--cos-line);
+  background: var(--cos-surface);
+  border: 1px solid var(--cos-border);
   border-radius: var(--cos-radius-card);
   padding: 20px;
-  box-shadow: 0 4px 18px rgba(20, 33, 61, 0.04);
+  box-shadow: 0 2px 10px rgba(16, 27, 53, 0.035);
+}
+
+.cos-hero-banner {
+  background: linear-gradient(105deg, #2d1e7c 0%, #5b3ec8 52%, #254097 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 24px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .cos-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 14px;
 }
 
@@ -175,19 +267,41 @@ textarea:focus-visible {
   gap: 16px;
 }
 
+.cos-three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cos-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
 .cos-input {
   min-height: 48px;
   padding: 10px 14px;
-  border: 1px solid #9eb3aa;
+  border: 1px solid #96a4bd;
   border-radius: var(--cos-radius-control);
   background: #ffffff;
-  color: var(--cos-ink);
+  color: var(--cos-text-primary);
   font: inherit;
   width: 100%;
 }
 
 .cos-mobilebar {
   display: none;
+}
+
+.cos-mobile-menu-trigger {
+  display: none;
+}
+
+@media (max-width: 1120px) {
+  .cos-three-col {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 960px) {
@@ -197,10 +311,28 @@ textarea:focus-visible {
   .cos-sidebar {
     display: none;
   }
-  .cos-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .cos-sidebar-open {
+    display: flex;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 268px;
+    z-index: 95;
+    box-shadow: 12px 0 36px rgba(16, 27, 53, 0.32);
   }
-  .cos-two-col {
+  .cos-mobile-menu-trigger {
+    display: inline-flex;
+  }
+  .cos-topbar {
+    padding: 0 14px;
+    height: auto;
+    min-height: 60px;
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+  .cos-two-col,
+  .cos-three-col {
     grid-template-columns: 1fr;
   }
   .cos-mobilebar {
@@ -210,13 +342,19 @@ textarea:focus-visible {
     left: 0;
     right: 0;
     background: #ffffff;
-    border-top: 1px solid var(--cos-line);
+    border-top: 1px solid var(--cos-border);
     justify-content: space-around;
     padding: 6px 8px;
     z-index: 40;
   }
   .cos-main {
     padding-bottom: 92px;
+  }
+}
+
+@media (max-width: 600px) {
+  .cos-kpi-grid {
+    grid-template-columns: 1fr;
   }
 }
 
