@@ -1,0 +1,2831 @@
+{
+  "summary": {
+    "controllers": 22,
+    "endpoints": 303,
+    "tables": 193,
+    "webRoutes": 25,
+    "mobileApps": 4,
+    "upMigrations": 18,
+    "downMigrations": 18
+  },
+  "webRoutes": [
+    {
+      "route": "/admissions",
+      "file": "apps/web/src/app/admissions/page.tsx",
+      "title": "Admissions CRM & Enrolment",
+      "tabs": [
+        {
+          "id": "enquiries",
+          "label": "Enquiries & Attribution"
+        },
+        {
+          "id": "applications",
+          "label": "Applications & Docs"
+        },
+        {
+          "id": "capacity",
+          "label": "Assessments & Waitlist"
+        },
+        {
+          "id": "offers",
+          "label": "Offers, Payments & Convert"
+        },
+        {
+          "id": "duplicates",
+          "label": "Duplicate Queue"
+        }
+      ]
+    },
+    {
+      "route": "/analytics",
+      "file": "apps/web/src/app/analytics/page.tsx",
+      "title": "School Analytics, Custom Reports & Safe AI Assistant",
+      "tabs": [
+        {
+          "id": "dashboards",
+          "label": "BI & Data Quality"
+        },
+        {
+          "id": "reports",
+          "label": "Report Builder"
+        },
+        {
+          "id": "ai_query",
+          "label": "Safe AI Query"
+        },
+        {
+          "id": "anomalies",
+          "label": "Drafts & Anomalies"
+        }
+      ]
+    },
+    {
+      "route": "/attendance",
+      "file": "apps/web/src/app/attendance/page.tsx",
+      "title": "Attendance, Timetable & Offline Sync",
+      "tabs": [
+        {
+          "id": "attendance",
+          "label": "Attendance & Offline Queue"
+        },
+        {
+          "id": "timetable",
+          "label": "Allocations & Timetable"
+        },
+        {
+          "id": "corrections",
+          "label": "Corrections & Conflicts"
+        },
+        {
+          "id": "leaves",
+          "label": "Student Leaves"
+        },
+        {
+          "id": "att-stu",
+          "label": "Students in Scope"
+        },
+        {
+          "id": "att-tt",
+          "label": "Timetable Slots"
+        },
+        {
+          "id": "att-q",
+          "label": "Offline Queue Depth"
+        },
+        {
+          "id": "att-conf",
+          "label": "Sync Conflicts"
+        }
+      ]
+    },
+    {
+      "route": "/billing",
+      "file": "apps/web/src/app/billing/page.tsx",
+      "title": "Organization Billing & Support",
+      "tabs": [
+        {
+          "id": "subscription",
+          "label": "Plan & Org Profile"
+        },
+        {
+          "id": "invoices",
+          "label": "GST Invoices"
+        },
+        {
+          "id": "domains",
+          "label": "Domains & White-Label"
+        },
+        {
+          "id": "support",
+          "label": "Support Tickets"
+        }
+      ]
+    },
+    {
+      "route": "/communications",
+      "file": "apps/web/src/app/communications/page.tsx",
+      "title": "Communication Hub, DLT & Failover Delivery",
+      "tabs": [
+        {
+          "id": "templates",
+          "label": "Templates, Providers & Credits"
+        },
+        {
+          "id": "dispatch",
+          "label": "Dispatch & Campaigns"
+        },
+        {
+          "id": "policies",
+          "label": "Quiet Hours & Opt-In"
+        },
+        {
+          "id": "logs",
+          "label": "Delivery Logs & Failover"
+        }
+      ]
+    },
+    {
+      "route": "/compliance",
+      "file": "apps/web/src/app/compliance/page.tsx",
+      "title": "Security Hardening, DPDP Lifecycle, KMS & Disaster Recovery",
+      "tabs": [
+        {
+          "id": "privacy",
+          "label": "Retention & Legal Holds"
+        },
+        {
+          "id": "kms",
+          "label": "KMS Key Rotation"
+        },
+        {
+          "id": "dr",
+          "label": "Backup & DR Drills"
+        }
+      ]
+    },
+    {
+      "route": "/design-system",
+      "file": "apps/web/src/app/design-system/page.tsx",
+      "title": "CampusOS Design System & Accessibility Verification",
+      "tabs": []
+    },
+    {
+      "route": "/erp",
+      "file": "apps/web/src/app/erp/page.tsx",
+      "title": "/erp",
+      "tabs": [
+        {
+          "id": "krm",
+          "label": "Karimnagar Main"
+        },
+        {
+          "id": "hyd",
+          "label": "Hyderabad East"
+        },
+        {
+          "id": "2026-27",
+          "label": "2026–27 (Active)"
+        },
+        {
+          "id": "2025-26",
+          "label": "2025–26 (Archived)"
+        },
+        {
+          "id": "en",
+          "label": "English"
+        },
+        {
+          "id": "te",
+          "label": "తెలుగు"
+        },
+        {
+          "id": "hi",
+          "label": "हिन्दी"
+        },
+        {
+          "id": "stu",
+          "label": "Students (Sample)"
+        },
+        {
+          "id": "att",
+          "label": "Attendance today"
+        },
+        {
+          "id": "fee",
+          "label": "Fee collection"
+        },
+        {
+          "id": "adm",
+          "label": "Admissions pipeline"
+        },
+        {
+          "id": "dues",
+          "label": "Has overdue fees"
+        }
+      ]
+    },
+    {
+      "route": "/exams",
+      "file": "apps/web/src/app/exams/page.tsx",
+      "title": "Curriculum, Exams, CBT & NEP 2020 HPC",
+      "tabs": [
+        {
+          "id": "curriculum",
+          "label": "Curriculum & Homework"
+        },
+        {
+          "id": "exams",
+          "label": "Exams, Banks & CBT"
+        },
+        {
+          "id": "moderation",
+          "label": "Marks & Moderation Gate"
+        },
+        {
+          "id": "results",
+          "label": "Report Cards & HPC"
+        }
+      ]
+    },
+    {
+      "route": "/finance",
+      "file": "apps/web/src/app/finance/page.tsx",
+      "title": "Fees, Receipts & Double-Entry Ledger",
+      "tabs": [
+        {
+          "id": "structures",
+          "label": "Fee Heads & Demands"
+        },
+        {
+          "id": "collections",
+          "label": "Collections & Cash"
+        },
+        {
+          "id": "refunds",
+          "label": "Refunds & Approvals"
+        },
+        {
+          "id": "ledger",
+          "label": "Journals, Bank & Tally"
+        },
+        {
+          "id": "fin-col",
+          "label": "Net Collected"
+        },
+        {
+          "id": "fin-due",
+          "label": "Receivables Balance"
+        },
+        {
+          "id": "fin-jrn",
+          "label": "Posted Journals"
+        },
+        {
+          "id": "fin-split",
+          "label": "Split Settlement Gate"
+        }
+      ]
+    },
+    {
+      "route": "/hr",
+      "file": "apps/web/src/app/hr/page.tsx",
+      "title": "HR, Staff Attendance & Statutory Payroll",
+      "tabs": [
+        {
+          "id": "directory",
+          "label": "Staff & Onboarding"
+        },
+        {
+          "id": "attendance",
+          "label": "Attendance & Leaves"
+        },
+        {
+          "id": "payroll",
+          "label": "Salaries & Payroll Run"
+        },
+        {
+          "id": "cpd",
+          "label": "CPD & Exit Settlement"
+        }
+      ]
+    },
+    {
+      "route": "/integrations",
+      "file": "apps/web/src/app/integrations/page.tsx",
+      "title": "Integrations Hub, Edge Agent & Regulatory Exports",
+      "tabs": [
+        {
+          "id": "biometrics",
+          "label": "Biometric Edge"
+        },
+        {
+          "id": "webhooks",
+          "label": "API Keys & Webhooks"
+        },
+        {
+          "id": "kms",
+          "label": "KMS Credential Refs"
+        },
+        {
+          "id": "regulatory",
+          "label": "Tally & UDISE+ Export"
+        }
+      ]
+    },
+    {
+      "route": "/lms",
+      "file": "apps/web/src/app/lms/page.tsx",
+      "title": "LMS, Quizzes, Live Classes &amp; Principal Dashboard",
+      "tabs": [
+        {
+          "id": "courses",
+          "label": "Courses & Resources"
+        },
+        {
+          "id": "assignments",
+          "label": "Assignments"
+        },
+        {
+          "id": "quizzes",
+          "label": "Quizzes & Live Classes"
+        },
+        {
+          "id": "discussions",
+          "label": "Portfolios & Forum"
+        },
+        {
+          "id": "en",
+          "label": "English (Atkinson)"
+        },
+        {
+          "id": "te",
+          "label": "తెలుగు (Noto Telugu)"
+        },
+        {
+          "id": "hi",
+          "label": "हिन्दी (Noto Devanagari)"
+        }
+      ]
+    },
+    {
+      "route": "/login",
+      "file": "apps/web/src/app/login/page.tsx",
+      "title": "CampusOS Authentication & Onboarding",
+      "tabs": []
+    },
+    {
+      "route": "/migration",
+      "file": "apps/web/src/app/migration/page.tsx",
+      "title": "Migration Studio & Tenant Exit Export",
+      "tabs": [
+        {
+          "id": "import",
+          "label": "CSV / XLSX Import"
+        },
+        {
+          "id": "merge",
+          "label": "Duplicate Merge & Data Quality"
+        },
+        {
+          "id": "export",
+          "label": "Tenant Exit Export"
+        },
+        {
+          "id": "mig-jobs",
+          "label": "Import Jobs"
+        },
+        {
+          "id": "mig-dq-apaar",
+          "label": "Missing APAAR IDs"
+        },
+        {
+          "id": "mig-merges",
+          "label": "Student Merges"
+        },
+        {
+          "id": "mig-exp",
+          "label": "Exit Exports"
+        }
+      ]
+    },
+    {
+      "route": "/operations",
+      "file": "apps/web/src/app/operations/page.tsx",
+      "title": "Campus Operations, Library, Clinic & Facilities",
+      "tabs": [
+        {
+          "id": "library",
+          "label": "Library"
+        },
+        {
+          "id": "hostel",
+          "label": "Hostel & Assets"
+        },
+        {
+          "id": "inventory",
+          "label": "Inventory & Visitors"
+        },
+        {
+          "id": "clinic",
+          "label": "Medical & Clinic"
+        },
+        {
+          "id": "canteen",
+          "label": "Canteen (Direct)"
+        },
+        {
+          "id": "facilities",
+          "label": "Labs & Alumni"
+        }
+      ]
+    },
+    {
+      "route": "/",
+      "file": "apps/web/src/app/page.tsx",
+      "title": "{t.appName}",
+      "tabs": [
+        {
+          "id": "en",
+          "label": "English (Atkinson)"
+        },
+        {
+          "id": "te",
+          "label": "తెలుగు (Noto Telugu)"
+        },
+        {
+          "id": "hi",
+          "label": "हिन्दी (Noto Devanagari)"
+        }
+      ]
+    },
+    {
+      "route": "/portal",
+      "file": "apps/web/src/app/portal/page.tsx",
+      "title": "/portal",
+      "tabs": [
+        {
+          "id": "apply",
+          "label": "Apply Online"
+        },
+        {
+          "id": "track",
+          "label": "Track Application"
+        },
+        {
+          "id": "family",
+          "label": "My Children"
+        },
+        {
+          "id": "fees",
+          "label": "Fee Ledger"
+        },
+        {
+          "id": "consents",
+          "label": "DPDP Consents"
+        },
+        {
+          "id": "aarav",
+          "label": "Aarav Rao (Class 6B)"
+        },
+        {
+          "id": "anvi",
+          "label": "Anvi Rao (Class 3A)"
+        }
+      ]
+    },
+    {
+      "route": "/security",
+      "file": "apps/web/src/app/security/page.tsx",
+      "title": "Tenant Security & Hierarchy",
+      "tabs": [
+        {
+          "id": "hierarchy",
+          "label": "Hierarchy & Campuses"
+        },
+        {
+          "id": "mfa",
+          "label": "MFA & Sessions"
+        },
+        {
+          "id": "support",
+          "label": "Support Access Grants"
+        },
+        {
+          "id": "audit",
+          "label": "Immutable Audit Trail"
+        }
+      ]
+    },
+    {
+      "route": "/setup",
+      "file": "apps/web/src/app/setup/page.tsx",
+      "title": "School Setup & Academic Structure",
+      "tabs": [
+        {
+          "id": "calendar",
+          "label": "Academic Years & Profile"
+        },
+        {
+          "id": "classes",
+          "label": "Grades & Sections"
+        },
+        {
+          "id": "facilities",
+          "label": "Buildings & Rooms"
+        },
+        {
+          "id": "subjects",
+          "label": "Subjects & Curriculum"
+        },
+        {
+          "id": "policies",
+          "label": "Numbering & Policies"
+        }
+      ]
+    },
+    {
+      "route": "/site",
+      "file": "apps/web/src/app/site/page.tsx",
+      "title": "{t.publicSiteTitle}",
+      "tabs": [
+        {
+          "id": "en",
+          "label": "English (Atkinson)"
+        },
+        {
+          "id": "te",
+          "label": "తెలుగు (Noto Telugu)"
+        },
+        {
+          "id": "hi",
+          "label": "हिन्दी (Noto Devanagari)"
+        }
+      ]
+    },
+    {
+      "route": "/status",
+      "file": "apps/web/src/app/status/page.tsx",
+      "title": "CampusOS Service Status",
+      "tabs": []
+    },
+    {
+      "route": "/students",
+      "file": "apps/web/src/app/students/page.tsx",
+      "title": "Student 360 & Lifecycle Management",
+      "tabs": [
+        {
+          "id": "profile",
+          "label": "360 Profile & Guardians"
+        },
+        {
+          "id": "health",
+          "label": "Health & Pastoral"
+        },
+        {
+          "id": "privacy",
+          "label": "DPDP Consents & Gate Pass"
+        },
+        {
+          "id": "lifecycle",
+          "label": "Transfers, Rollover & TC"
+        },
+        {
+          "id": "stu-total",
+          "label": "Enrolled Students"
+        },
+        {
+          "id": "stu-consents",
+          "label": "Active Consents"
+        },
+        {
+          "id": "stu-trf",
+          "label": "Campus Transfers"
+        },
+        {
+          "id": "stu-certs",
+          "label": "Certificates Issued"
+        }
+      ]
+    },
+    {
+      "route": "/super-admin",
+      "file": "apps/web/src/app/super-admin/page.tsx",
+      "title": "CampusOS Platform Console",
+      "tabs": [
+        {
+          "id": "tenants",
+          "label": "Organizations & Tenants"
+        },
+        {
+          "id": "plans",
+          "label": "Plans & Entitlements"
+        },
+        {
+          "id": "security",
+          "label": "Consented Support Access"
+        },
+        {
+          "id": "orgs",
+          "label": "Organizations"
+        },
+        {
+          "id": "act",
+          "label": "Active Plans"
+        },
+        {
+          "id": "sus",
+          "label": "Suspended"
+        },
+        {
+          "id": "inc",
+          "label": "Open Incidents"
+        }
+      ]
+    },
+    {
+      "route": "/transport",
+      "file": "apps/web/src/app/transport/page.tsx",
+      "title": "Transport, Fleet Safety & Boarding Control",
+      "tabs": [
+        {
+          "id": "fleet",
+          "label": "Fleet & Routes"
+        },
+        {
+          "id": "trips",
+          "label": "Trips, GPS & Boarding"
+        },
+        {
+          "id": "incidents",
+          "label": "SOS & Incidents"
+        },
+        {
+          "id": "maintenance",
+          "label": "Fuel & Maintenance"
+        }
+      ]
+    }
+  ],
+  "apiEndpoints": [
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/academics/overview",
+      "access": "academics:attendance:mark,academics:timetable:manage,academics:attendance:correct_approve,",
+      "handler": "overview"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/academics/allocations",
+      "access": "academics:timetable:manage",
+      "handler": "upsertAllocation"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/academics/timetable/periods",
+      "access": "academics:timetable:manage",
+      "handler": "upsertPeriod"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/academics/timetable/entries",
+      "access": "academics:timetable:manage",
+      "handler": "createEntry"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/academics/timetable/auto-generate",
+      "access": "academics:timetable:manage",
+      "handler": "autoGenerate"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/academics/substitutions",
+      "access": "academics:timetable:manage",
+      "handler": "createSubstitution"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/academics/attendance/submit",
+      "access": "academics:attendance:mark",
+      "handler": "submitAttendance"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/academics/attendance/sync",
+      "access": "academics:attendance:mark",
+      "handler": "syncOffline"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/academics/sync-conflicts/:id/resolve",
+      "access": "academics:attendance:correct_approve",
+      "handler": "resolveConflict"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/academics/attendance/records/:recordId/corrections",
+      "access": "academics:attendance:mark,academics:attendance:correct_approve",
+      "handler": "requestCorrection"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/academics/attendance/corrections/:id/review",
+      "access": "academics:attendance:correct_approve",
+      "handler": "reviewCorrection"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/academics/leaves",
+      "access": "family:leave:request,academics:attendance:mark,academics:leave:approve",
+      "handler": "createLeave"
+    },
+    {
+      "controller": "academics/academics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/academics/leaves/:id/review",
+      "access": "academics:leave:approve",
+      "handler": "reviewLeave"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/admissions/overview",
+      "access": "admissions:manage,admissions:assess,admissions:offer,admissions:report:read",
+      "handler": "overview"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/admissions/attribution-report",
+      "access": "admissions:manage,admissions:report:read",
+      "handler": "attributionReport"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/sources",
+      "access": "admissions:manage",
+      "handler": "createSource"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/enquiries",
+      "access": "admissions:manage",
+      "handler": "createEnquiry"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/enquiries/:id/assign",
+      "access": "admissions:manage",
+      "handler": "assignEnquiry"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/enquiries/:id/followups",
+      "access": "admissions:manage",
+      "handler": "logFollowup"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/applications",
+      "access": "admissions:manage",
+      "handler": "createApplication"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/applications/:id/submit",
+      "access": "admissions:manage",
+      "handler": "submitApplication"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/applications/:id/documents",
+      "access": "admissions:manage",
+      "handler": "uploadDocument"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/documents/:id/verify",
+      "access": "admissions:manage",
+      "handler": "verifyDocument"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/applications/:id/assessments",
+      "access": "admissions:assess",
+      "handler": "scheduleAssessment"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/assessments/:id/score",
+      "access": "admissions:assess",
+      "handler": "scoreAssessment"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/waitlists",
+      "access": "admissions:waitlist",
+      "handler": "addToWaitlist"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/waitlists/:id/promote",
+      "access": "admissions:waitlist",
+      "handler": "promoteFromWaitlist"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/applications/:id/offers",
+      "access": "admissions:offer",
+      "handler": "issueOffer"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/offers/:id/respond",
+      "access": "admissions:offer",
+      "handler": "respondOffer"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/applications/:id/payment-intents",
+      "access": "admissions:manage,admissions:offer,family:fees:pay",
+      "handler": "createPaymentIntent"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/payments/:id/capture-sandbox",
+      "access": "admissions:manage,admissions:offer,family:fees:pay",
+      "handler": "captureSandboxPayment"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/duplicates/:id/resolve",
+      "access": "admissions:manage,admissions:convert",
+      "handler": "resolveDuplicate"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/applications/:id/convert",
+      "access": "admissions:convert",
+      "handler": "convertApplication"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/admissions/portal/catalog",
+      "access": "PUBLIC",
+      "handler": "publicCatalog"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/portal/apply",
+      "access": "PUBLIC",
+      "handler": "publicApply"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/portal/applications/:id/documents",
+      "access": "PUBLIC",
+      "handler": "publicUploadDocument"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/portal/track",
+      "access": "PUBLIC",
+      "handler": "publicTrack"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/portal/offers/:id/respond",
+      "access": "PUBLIC",
+      "handler": "publicRespondOffer"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/portal/applications/:id/payment-intents",
+      "access": "PUBLIC",
+      "handler": "publicCreatePaymentIntent"
+    },
+    {
+      "controller": "admissions/admissions.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/admissions/portal/payments/:id/capture-sandbox",
+      "access": "PUBLIC",
+      "handler": "publicCaptureSandboxPayment"
+    },
+    {
+      "controller": "analytics/analytics.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/analytics/overview",
+      "access": "analytics:read,analytics:ai:query,analytics:ai:draft",
+      "handler": "overview"
+    },
+    {
+      "controller": "analytics/analytics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/analytics/saved-reports",
+      "access": "analytics:reports:build",
+      "handler": "createSavedReport"
+    },
+    {
+      "controller": "analytics/analytics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/analytics/saved-reports/:id/run",
+      "access": "analytics:reports:build",
+      "handler": "runSavedReport"
+    },
+    {
+      "controller": "analytics/analytics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/analytics/ai-semantic-query",
+      "access": "analytics:ai:query",
+      "handler": "aiSemanticQuery"
+    },
+    {
+      "controller": "analytics/analytics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/analytics/ai-drafts",
+      "access": "analytics:ai:draft",
+      "handler": "createAiDraft"
+    },
+    {
+      "controller": "analytics/analytics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/analytics/ai-drafts/:id/approve",
+      "access": "analytics:ai:draft",
+      "handler": "approveAiDraft"
+    },
+    {
+      "controller": "analytics/analytics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/analytics/anomalies/scan",
+      "access": "analytics:anomalies:manage",
+      "handler": "scanAnomalies"
+    },
+    {
+      "controller": "analytics/analytics.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/analytics/anomalies/:id/triage",
+      "access": "analytics:anomalies:manage",
+      "handler": "triageAnomaly"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/communication/overview",
+      "access": "communication:send,communication:policy:manage,communication:ledger:read,communication:thread:send,",
+      "handler": "overview"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/communication/providers",
+      "access": "communication:policy:manage",
+      "handler": "upsertProvider"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/communication/templates",
+      "access": "communication:policy:manage,communication:send",
+      "handler": "createTemplate"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/communication/policies",
+      "access": "communication:policy:manage",
+      "handler": "upsertPolicy"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/communication/preferences",
+      "access": "communication:policy:manage,communication:send,communication:inbox:read",
+      "handler": "updatePref"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/communication/wallet/topup",
+      "access": "communication:policy:manage,finance:ledger:post",
+      "handler": "topupWallet"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/communication/dispatch",
+      "access": "communication:send",
+      "handler": "dispatch"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/communication/campaigns",
+      "access": "communication:policy:manage,communication:send",
+      "handler": "campaign"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/communication/messages/:id/retry",
+      "access": "communication:policy:manage,communication:send",
+      "handler": "retry"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/communication/webhooks/dlr",
+      "access": "PUBLIC",
+      "handler": "dlrWebhook"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/communication/push-devices",
+      "access": "communication:inbox:read,family:children:read,student:self:read",
+      "handler": "registerDevice"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/communication/inbox",
+      "access": "communication:inbox:read,family:children:read,student:self:read",
+      "handler": "inbox"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/communication/inbox/:id/read",
+      "access": "communication:inbox:read,family:children:read,student:self:read",
+      "handler": "markRead"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/communication/inbox/:id/ack",
+      "access": "communication:inbox:read,family:children:read,student:self:read",
+      "handler": "acknowledge"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/communication/threads",
+      "access": "communication:thread:send,communication:send",
+      "handler": "createThread"
+    },
+    {
+      "controller": "communication/communication.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/communication/threads/:id/messages",
+      "access": "communication:thread:send,communication:send",
+      "handler": "postThreadMessage"
+    },
+    {
+      "controller": "compliance/audit.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/audit/events",
+      "access": "audit:read",
+      "handler": "listAuditEvents"
+    },
+    {
+      "controller": "compliance/compliance.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/compliance/overview",
+      "access": "privacy:legal_hold:manage,privacy:erasure:execute,kms:keys:rotate,ops:dr:run,audit:read,",
+      "handler": "overview"
+    },
+    {
+      "controller": "compliance/compliance.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/compliance/retention-policies",
+      "access": "privacy:legal_hold:manage",
+      "handler": "upsertRetentionPolicy"
+    },
+    {
+      "controller": "compliance/compliance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/compliance/legal-holds",
+      "access": "privacy:legal_hold:manage",
+      "handler": "placeLegalHold"
+    },
+    {
+      "controller": "compliance/compliance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/compliance/legal-holds/:id/release",
+      "access": "privacy:legal_hold:manage",
+      "handler": "releaseLegalHold"
+    },
+    {
+      "controller": "compliance/compliance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/compliance/erasure-jobs",
+      "access": "privacy:erasure:execute",
+      "handler": "executeErasure"
+    },
+    {
+      "controller": "compliance/compliance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/compliance/kms/rotate",
+      "access": "kms:keys:rotate",
+      "handler": "rotateKmsKey"
+    },
+    {
+      "controller": "compliance/compliance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/compliance/dr-drills",
+      "access": "ops:dr:run",
+      "handler": "runDrDrill"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/exams/overview",
+      "access": "academics:curriculum:manage,academics:lesson:manage,exams:schedule:manage,exams:marks:entry,exams:publish,",
+      "handler": "overview"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/exams/portal",
+      "access": "family:academics:read,student:academics:read,family:children:read",
+      "handler": "portalView"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/exams/verify/:token",
+      "access": "PUBLIC",
+      "handler": "verifyCredential"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/curriculum/outcomes",
+      "access": "academics:curriculum:manage",
+      "handler": "createOutcome"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/lesson-plans",
+      "access": "academics:lesson:manage",
+      "handler": "createLessonPlan"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/lesson-plans/:id/review",
+      "access": "academics:curriculum:manage",
+      "handler": "reviewLessonPlan"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/homework",
+      "access": "academics:lesson:manage",
+      "handler": "createHomework"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/homework/:id/submit",
+      "access": "student:homework:submit,family:academics:read,academics:lesson:manage",
+      "handler": "submitHomework"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/homework/submissions/:id/grade",
+      "access": "academics:lesson:manage",
+      "handler": "gradeHomework"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/syllabus-progress",
+      "access": "academics:lesson:manage",
+      "handler": "logSyllabus"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/interventions",
+      "access": "academics:lesson:manage",
+      "handler": "createIntervention"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/interventions/:id",
+      "access": "academics:lesson:manage",
+      "handler": "updateIntervention"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/terms",
+      "access": "exams:schedule:manage",
+      "handler": "createTerm"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams",
+      "access": "exams:schedule:manage",
+      "handler": "createExam"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/schedules",
+      "access": "exams:schedule:manage",
+      "handler": "createSchedule"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/question-banks",
+      "access": "exams:schedule:manage,academics:lesson:manage",
+      "handler": "createBank"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/question-banks/:id/questions",
+      "access": "exams:schedule:manage,academics:lesson:manage",
+      "handler": "addQuestion"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/question-banks/:id/generate-blueprint",
+      "access": "exams:schedule:manage,academics:lesson:manage",
+      "handler": "generateBlueprint"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/rubrics",
+      "access": "exams:schedule:manage,academics:lesson:manage",
+      "handler": "createRubric"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/cbt/start",
+      "access": "exams:cbt:attempt,exams:schedule:manage",
+      "handler": "startCbt"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/cbt/:attemptId/autosave",
+      "access": "exams:cbt:attempt,exams:schedule:manage",
+      "handler": "autosaveCbt"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/cbt/:attemptId/submit",
+      "access": "exams:cbt:attempt,exams:schedule:manage",
+      "handler": "submitCbt"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/exams/marks",
+      "access": "exams:marks:entry,exams:publish,exams:schedule:manage",
+      "handler": "getMarks"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/marks",
+      "access": "exams:marks:entry",
+      "handler": "upsertMarks"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/:id/moderation",
+      "access": "exams:schedule:manage,exams:publish",
+      "handler": "applyModeration"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/:id/moderation/approve",
+      "access": "exams:publish",
+      "handler": "approveModeration"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/:id/publish",
+      "access": "exams:publish",
+      "handler": "publishExam"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/admit-cards/issue",
+      "access": "exams:schedule:manage",
+      "handler": "issueAdmitCards"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/reevaluations",
+      "access": "family:academics:read,student:academics:read,exams:schedule:manage",
+      "handler": "requestReevaluation"
+    },
+    {
+      "controller": "exams/exams.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/exams/reevaluations/:id/decide",
+      "access": "exams:publish",
+      "handler": "decideReevaluation"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/finance/overview",
+      "access": "finance:ledger:read,finance:collection:record,finance:structures:manage,family:fees:pay,",
+      "handler": "overview"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/fee-heads",
+      "access": "finance:structures:manage",
+      "handler": "createFeeHead"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/fee-structures",
+      "access": "finance:structures:manage",
+      "handler": "createFeeStructure"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/demands",
+      "access": "finance:structures:manage",
+      "handler": "generateDemands"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/invoices/:id/concessions",
+      "access": "finance:structures:manage",
+      "handler": "applyConcession"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/collections",
+      "access": "finance:collection:record",
+      "handler": "recordCollection"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/payment-intents",
+      "access": "family:fees:pay,finance:collection:record",
+      "handler": "initiatePaymentIntent"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/webhooks/sandbox-razorpay",
+      "access": "PUBLIC",
+      "handler": "signedWebhook"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/receipts/:id/cancel",
+      "access": "finance:collection:record",
+      "handler": "cancelReceipt"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/refunds",
+      "access": "finance:collection:record",
+      "handler": "requestRefund"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/refunds/:id/review",
+      "access": "finance:refund:approve",
+      "handler": "reviewRefund"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/cash-sessions/open",
+      "access": "finance:collection:record",
+      "handler": "openCashSession"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/cash-sessions/:id/close",
+      "access": "finance:collection:record",
+      "handler": "closeCashSession"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/bank-reconciliation",
+      "access": "finance:ledger:post",
+      "handler": "importBankStatement"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/vendors",
+      "access": "finance:ledger:post",
+      "handler": "createVendor"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/expenses",
+      "access": "finance:ledger:post",
+      "handler": "createExpense"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/finance/journals",
+      "access": "finance:ledger:post",
+      "handler": "postJournal"
+    },
+    {
+      "controller": "finance/finance.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/finance/tally-export",
+      "access": "finance:ledger:read",
+      "handler": "exportTally"
+    },
+    {
+      "controller": "health/health.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/health",
+      "access": "PUBLIC",
+      "handler": "health"
+    },
+    {
+      "controller": "health/health.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/ready",
+      "access": "PUBLIC",
+      "handler": "ready"
+    },
+    {
+      "controller": "health/health.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/metrics",
+      "access": "PUBLIC",
+      "handler": "metrics"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/hr/overview",
+      "access": "hr:staff:manage,hr:attendance:manage,hr:salary:read,hr:payroll:run,hr:self:read,",
+      "handler": "overview"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/departments",
+      "access": "hr:staff:manage",
+      "handler": "createDepartment"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/employees",
+      "access": "hr:staff:manage",
+      "handler": "createEmployee"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/employees/:id/onboarding",
+      "access": "hr:staff:manage",
+      "handler": "completeOnboarding"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/attendance",
+      "access": "hr:attendance:manage",
+      "handler": "recordAttendance"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/leave-types",
+      "access": "hr:staff:manage",
+      "handler": "createLeaveType"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/leaves",
+      "access": "hr:self:read,hr:leave:approve,hr:staff:manage",
+      "handler": "requestLeave"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/leaves/:id/review",
+      "access": "hr:leave:approve",
+      "handler": "reviewLeave"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/hr/salaries",
+      "access": "hr:salary:read,hr:payroll:run",
+      "handler": "listSalaries"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/salaries",
+      "access": "hr:salary:read,hr:payroll:run",
+      "handler": "upsertSalary"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/hr/payroll/runs",
+      "access": "hr:salary:read,hr:payroll:run",
+      "handler": "listPayrollRuns"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/payroll/run",
+      "access": "hr:payroll:run",
+      "handler": "runPayroll"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/hr/my-payslips",
+      "access": "hr:self:read",
+      "handler": "myPayslips"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/claims",
+      "access": "hr:self:read,hr:staff:manage",
+      "handler": "createClaim"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/claims/:id/review",
+      "access": "hr:salary:read,hr:payroll:run,hr:staff:manage",
+      "handler": "reviewClaim"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/cpd",
+      "access": "hr:staff:manage",
+      "handler": "recordCpd"
+    },
+    {
+      "controller": "hr/hr.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/hr/exits",
+      "access": "hr:staff:manage",
+      "handler": "processExit"
+    },
+    {
+      "controller": "identity/auth.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/auth/register-org",
+      "access": "PUBLIC",
+      "handler": "registerOrg"
+    },
+    {
+      "controller": "identity/auth.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/auth/login",
+      "access": "PUBLIC",
+      "handler": "login"
+    },
+    {
+      "controller": "identity/auth.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/auth/refresh",
+      "access": "PUBLIC",
+      "handler": "refresh"
+    },
+    {
+      "controller": "identity/auth.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/auth/mfa/setup",
+      "access": "AUTHENTICATED",
+      "handler": "setupMfa"
+    },
+    {
+      "controller": "identity/auth.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/auth/mfa/verify",
+      "access": "AUTHENTICATED",
+      "handler": "verifyMfa"
+    },
+    {
+      "controller": "identity/auth.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/auth/switch-scope",
+      "access": "AUTHENTICATED",
+      "handler": "switchScope"
+    },
+    {
+      "controller": "identity/auth.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/auth/sessions",
+      "access": "AUTHENTICATED",
+      "handler": "listSessions"
+    },
+    {
+      "controller": "identity/auth.controller.ts",
+      "method": "DELETE",
+      "fullPath": "/api/v1/auth/sessions/:sessionId",
+      "access": "AUTHENTICATED",
+      "handler": "revokeSession"
+    },
+    {
+      "controller": "identity/auth.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/auth/logout",
+      "access": "AUTHENTICATED",
+      "handler": "logout"
+    },
+    {
+      "controller": "identity/auth.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/auth/me",
+      "access": "AUTHENTICATED",
+      "handler": "me"
+    },
+    {
+      "controller": "integrations/integrations.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/integrations/overview",
+      "access": "integrations:manage,integrations:tally:manage,integrations:regulatory:export",
+      "handler": "overview"
+    },
+    {
+      "controller": "integrations/integrations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/integrations/credential-refs",
+      "access": "integrations:manage",
+      "handler": "registerCredential"
+    },
+    {
+      "controller": "integrations/integrations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/integrations/api-clients",
+      "access": "integrations:manage",
+      "handler": "createApiClient"
+    },
+    {
+      "controller": "integrations/integrations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/integrations/webhooks",
+      "access": "integrations:manage",
+      "handler": "createWebhook"
+    },
+    {
+      "controller": "integrations/integrations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/integrations/webhooks/:id/test-dispatch",
+      "access": "integrations:manage",
+      "handler": "testWebhook"
+    },
+    {
+      "controller": "integrations/integrations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/integrations/webhooks/deliveries/:id/replay",
+      "access": "integrations:manage",
+      "handler": "replayDelivery"
+    },
+    {
+      "controller": "integrations/integrations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/integrations/biometric/devices",
+      "access": "integrations:manage",
+      "handler": "pairDevice"
+    },
+    {
+      "controller": "integrations/integrations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/integrations/edge-agent/punches",
+      "access": "PUBLIC",
+      "handler": "ingestBiometricPunches"
+    },
+    {
+      "controller": "integrations/integrations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/integrations/tally/bridge-sync",
+      "access": "integrations:tally:manage",
+      "handler": "syncTally"
+    },
+    {
+      "controller": "integrations/integrations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/integrations/regulatory/export",
+      "access": "integrations:regulatory:export",
+      "handler": "exportRegulatory"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/lms/overview",
+      "access": "lms:courses:manage,lms:learn,principal:dashboard:read",
+      "handler": "overview"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/lms/principal-dashboard",
+      "access": "principal:dashboard:read",
+      "handler": "principalDashboard"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/courses",
+      "access": "lms:courses:manage",
+      "handler": "createCourse"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/units",
+      "access": "lms:courses:manage",
+      "handler": "addUnit"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/resources",
+      "access": "lms:courses:manage",
+      "handler": "addResource"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/assignments",
+      "access": "lms:courses:manage",
+      "handler": "createAssignment"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/assignments/:id/window-lock",
+      "access": "lms:courses:manage",
+      "handler": "lockAssignment"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/assignments/:id/submissions",
+      "access": "lms:learn,lms:courses:manage,student:homework:submit",
+      "handler": "submitAssignment"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/lms/assignments/:id/submissions",
+      "access": "lms:courses:manage,lms:learn",
+      "handler": "listAssignmentSubmissions"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/lms/submissions/:id",
+      "access": "lms:courses:manage,lms:learn",
+      "handler": "getSubmissionById"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/submissions/:id/grade",
+      "access": "lms:courses:manage",
+      "handler": "gradeSubmission"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/live-sessions",
+      "access": "lms:courses:manage",
+      "handler": "createLiveSession"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/quizzes",
+      "access": "lms:courses:manage",
+      "handler": "createQuiz"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/quizzes/:id/window-lock",
+      "access": "lms:courses:manage",
+      "handler": "lockQuiz"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/quizzes/:id/submissions",
+      "access": "lms:learn,lms:courses:manage,exams:cbt:attempt",
+      "handler": "submitQuiz"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/lms/quiz-submissions/:id",
+      "access": "lms:courses:manage,lms:learn",
+      "handler": "getQuizSubmission"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/portfolios",
+      "access": "lms:learn,lms:courses:manage",
+      "handler": "addPortfolio"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/discussions",
+      "access": "lms:learn,lms:courses:manage",
+      "handler": "createDiscussion"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/discussions/:id/moderate",
+      "access": "lms:courses:manage",
+      "handler": "moderateDiscussion"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "PATCH",
+      "fullPath": "/api/v1/lms/locale-preference",
+      "access": "AUTHENTICATED",
+      "handler": "updateLocale"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/lms/public-site",
+      "access": "PUBLIC",
+      "handler": "getPublicSite"
+    },
+    {
+      "controller": "lms/lms.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/lms/public-site/enquiry",
+      "access": "PUBLIC",
+      "handler": "submitPublicEnquiry"
+    },
+    {
+      "controller": "migration/migration.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/migration/overview",
+      "access": "migration:manage,tenant:export:run",
+      "handler": "overview"
+    },
+    {
+      "controller": "migration/migration.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/migration/data-quality",
+      "access": "migration:manage,students:read",
+      "handler": "dataQuality"
+    },
+    {
+      "controller": "migration/migration.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/migration/jobs/parse",
+      "access": "migration:manage",
+      "handler": "parseJob"
+    },
+    {
+      "controller": "migration/migration.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/migration/jobs/:id",
+      "access": "migration:manage",
+      "handler": "jobDetails"
+    },
+    {
+      "controller": "migration/migration.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/migration/jobs/:id/dry-run",
+      "access": "migration:manage",
+      "handler": "dryRun"
+    },
+    {
+      "controller": "migration/migration.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/migration/jobs/:id/commit",
+      "access": "migration:manage",
+      "handler": "commit"
+    },
+    {
+      "controller": "migration/migration.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/migration/jobs/:id/rollback",
+      "access": "migration:manage",
+      "handler": "rollback"
+    },
+    {
+      "controller": "migration/migration.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/migration/merges/preview",
+      "access": "migration:manage",
+      "handler": "previewMerge"
+    },
+    {
+      "controller": "migration/migration.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/migration/merges/commit",
+      "access": "migration:manage",
+      "handler": "commitMerge"
+    },
+    {
+      "controller": "migration/migration.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/migration/merges/:id/rollback",
+      "access": "migration:manage",
+      "handler": "rollbackMerge"
+    },
+    {
+      "controller": "migration/migration.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/migration/exports",
+      "access": "tenant:export:run",
+      "handler": "createExport"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/operations/overview",
+      "access": "operations:library:manage,operations:manage,operations:clinic:manage,operations:facilities:book,",
+      "handler": "overview"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/library/books",
+      "access": "operations:library:manage",
+      "handler": "createBook"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/library/loans",
+      "access": "operations:library:manage",
+      "handler": "issueLoan"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/library/loans/:id/return",
+      "access": "operations:library:manage",
+      "handler": "returnLoan"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/hostel/rooms",
+      "access": "operations:manage",
+      "handler": "createHostelRoom"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/hostel/allocations",
+      "access": "operations:manage",
+      "handler": "allocateBed"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/inventory/items",
+      "access": "operations:manage",
+      "handler": "createItem"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/inventory/movements",
+      "access": "operations:manage",
+      "handler": "moveStock"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/assets",
+      "access": "operations:manage",
+      "handler": "registerAsset"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/front-office",
+      "access": "operations:manage",
+      "handler": "logFrontOffice"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/visitors/checkin",
+      "access": "operations:manage",
+      "handler": "checkinVisitor"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/visitors/:id/checkout",
+      "access": "operations:manage",
+      "handler": "checkoutVisitor"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/clinic/visits",
+      "access": "operations:clinic:manage,students:health:write",
+      "handler": "recordClinic"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/operations/clinic/visits",
+      "access": "operations:clinic:manage,students:health:read",
+      "handler": "listClinic"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/canteen/items",
+      "access": "operations:manage",
+      "handler": "createCanteenItem"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/canteen/orders",
+      "access": "operations:manage,students:read,family:children:read",
+      "handler": "placeOrder"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/facilities/bookings",
+      "access": "operations:facilities:book,operations:manage",
+      "handler": "bookFacility"
+    },
+    {
+      "controller": "operations/operations.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/operations/alumni/events",
+      "access": "operations:manage",
+      "handler": "createAlumniEvent"
+    },
+    {
+      "controller": "platform/support-access.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/support-access/requests",
+      "access": "platform:impersonation:request",
+      "handler": "requestAccess"
+    },
+    {
+      "controller": "platform/support-access.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/support-access",
+      "access": "AUTHENTICATED",
+      "handler": "listGrants"
+    },
+    {
+      "controller": "platform/support-access.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/support-access/:id/approve",
+      "access": "platform:impersonation:approve",
+      "handler": "approveGrant"
+    },
+    {
+      "controller": "platform/support-access.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/support-access/:id/revoke",
+      "access": "platform:impersonation:approve",
+      "handler": "revokeGrant"
+    },
+    {
+      "controller": "platform/support-access.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/support-access/:id/assume",
+      "access": "platform:impersonation:request",
+      "handler": "assumeGrant"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/status",
+      "access": "PUBLIC",
+      "handler": "publicStatus"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/saas/plans",
+      "access": "PUBLIC",
+      "handler": "listPlans"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/super-admin/overview",
+      "access": "platform:tenants:manage",
+      "handler": "overview"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/super-admin/plans",
+      "access": "platform:plans:manage",
+      "handler": "createPlan"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/super-admin/subscriptions/assign",
+      "access": "platform:plans:manage",
+      "handler": "assignSubscription"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/super-admin/subscriptions/:organizationId/transition",
+      "access": "platform:tenants:manage",
+      "handler": "transitionSubscription"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/super-admin/invoices",
+      "access": "platform:plans:manage",
+      "handler": "issueInvoice"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/super-admin/credit-notes",
+      "access": "platform:plans:manage",
+      "handler": "issueCreditNote"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/super-admin/feature-flags",
+      "access": "platform:flags:manage",
+      "handler": "upsertFlag"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/super-admin/incidents",
+      "access": "platform:incidents:manage",
+      "handler": "createIncident"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "PATCH",
+      "fullPath": "/api/v1/super-admin/incidents/:id",
+      "access": "platform:incidents:manage",
+      "handler": "updateIncident"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/saas/subscription",
+      "access": "AUTHENTICATED",
+      "handler": "mySubscription"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/saas/invoices",
+      "access": "AUTHENTICATED",
+      "handler": "myInvoices"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/saas/usage",
+      "access": "AUTHENTICATED",
+      "handler": "myUsage"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/saas/usage",
+      "access": "org:manage",
+      "handler": "recordUsage"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "PATCH",
+      "fullPath": "/api/v1/saas/organization",
+      "access": "org:manage",
+      "handler": "updateOrgProfile"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/saas/domains",
+      "access": "AUTHENTICATED",
+      "handler": "listDomains"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/saas/domains",
+      "access": "org:manage",
+      "handler": "registerDomain"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/saas/domains/:id/verify",
+      "access": "org:manage",
+      "handler": "verifyDomain"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/saas/branding",
+      "access": "AUTHENTICATED",
+      "handler": "getBranding"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/saas/branding",
+      "access": "org:manage",
+      "handler": "updateBranding"
+    },
+    {
+      "controller": "saas/saas.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/saas/feature-flags",
+      "access": "AUTHENTICATED",
+      "handler": "listFlags"
+    },
+    {
+      "controller": "saas/support-tickets.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/support/tickets",
+      "access": "AUTHENTICATED",
+      "handler": "createTicket"
+    },
+    {
+      "controller": "saas/support-tickets.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/support/tickets",
+      "access": "AUTHENTICATED",
+      "handler": "listTickets"
+    },
+    {
+      "controller": "saas/support-tickets.controller.ts",
+      "method": "PATCH",
+      "fullPath": "/api/v1/support/tickets/:id",
+      "access": "AUTHENTICATED",
+      "handler": "updateTicket"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/setup/overview",
+      "access": "AUTHENTICATED",
+      "handler": "overview"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/setup/school-profile",
+      "access": "school:setup:manage",
+      "handler": "upsertProfile"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/buildings",
+      "access": "campus:setup:manage",
+      "handler": "createBuilding"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/rooms",
+      "access": "campus:setup:manage",
+      "handler": "createRoom"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/academic-years",
+      "access": "school:setup:manage",
+      "handler": "createAcademicYear"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/terms",
+      "access": "school:setup:manage",
+      "handler": "createTerm"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/holidays",
+      "access": "campus:setup:manage",
+      "handler": "createHoliday"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/grades",
+      "access": "school:setup:manage",
+      "handler": "createGrade"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/sections",
+      "access": "campus:setup:manage",
+      "handler": "createSection"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/houses",
+      "access": "school:setup:manage",
+      "handler": "createHouse"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/curriculum-frameworks",
+      "access": "school:setup:manage",
+      "handler": "createCurriculum"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/subjects",
+      "access": "school:setup:manage",
+      "handler": "createSubject"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/custom-forms",
+      "access": "school:setup:manage",
+      "handler": "createCustomForm"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/setup/numbering-rules",
+      "access": "school:setup:manage",
+      "handler": "upsertNumbering"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/setup/delegations",
+      "access": "roles:delegate",
+      "handler": "createDelegation"
+    },
+    {
+      "controller": "school-setup/school-setup.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/setup/campus-policies",
+      "access": "campus:setup:manage",
+      "handler": "upsertCampusPolicy"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/students/certificates/verify",
+      "access": "PUBLIC",
+      "handler": "verifyCertificatePublic"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/students/overview",
+      "access": "students:read,family:children:read,student:self:read",
+      "handler": "overview"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/students/:id/360",
+      "access": "students:read,family:children:read,student:self:read",
+      "handler": "getStudent360"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "PATCH",
+      "fullPath": "/api/v1/students/:id/profile",
+      "access": "students:write",
+      "handler": "updateProfile"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/students/:id/identifiers",
+      "access": "students:write",
+      "handler": "upsertIdentifier"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/:id/addresses",
+      "access": "students:write,family:children:read",
+      "handler": "addAddress"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/:id/guardians",
+      "access": "students:write",
+      "handler": "linkGuardian"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/:id/authorized-pickups",
+      "access": "students:write,family:children:read",
+      "handler": "addAuthorizedPickup"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/:id/documents",
+      "access": "students:write,admissions:manage,family:children:read",
+      "handler": "uploadDoc"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/documents/:docId/verify",
+      "access": "students:write,admissions:manage",
+      "handler": "verifyDoc"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/students/:id/health",
+      "access": "students:health:read,family:children:read",
+      "handler": "getHealth"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "PUT",
+      "fullPath": "/api/v1/students/:id/health",
+      "access": "students:health:write,family:children:read",
+      "handler": "upsertHealth"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/privacy/notices",
+      "access": "school:setup:manage",
+      "handler": "publishNotice"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/:id/consents/grant",
+      "access": "students:consent:manage,family:children:read",
+      "handler": "grantConsent"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/:id/consents/withdraw",
+      "access": "students:consent:manage,family:children:read",
+      "handler": "withdrawConsent"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/students/:id/consent-gated-profile",
+      "access": "students:read,family:children:read",
+      "handler": "checkConsentGated"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/privacy/dsr",
+      "access": "students:consent:manage,family:children:read,students:read",
+      "handler": "createDsr"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/privacy/dsr/:dsrId/resolve",
+      "access": "privacy:dsr:approve",
+      "handler": "resolveDsr"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/:id/discipline",
+      "access": "students:write,academics:attendance:mark,students:safeguarding:write",
+      "handler": "logDiscipline"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/:id/interventions",
+      "access": "students:write,academics:attendance:mark,students:safeguarding:write",
+      "handler": "logIntervention"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/:id/gate-passes",
+      "access": "students:gatepass:manage",
+      "handler": "issueGatePass"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/gate-passes/verify",
+      "access": "students:gatepass:manage",
+      "handler": "verifyGatePass"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/:id/transfers",
+      "access": "students:transfer:manage",
+      "handler": "requestTransfer"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/transfers/:transferId/approve-receiving",
+      "access": "students:transfer:manage",
+      "handler": "approveTransferReceiving"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/transfers/:transferId/complete",
+      "access": "students:transfer:manage",
+      "handler": "completeTransfer"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/rollover/dry-run",
+      "access": "students:rollover:manage",
+      "handler": "dryRunRollover"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/rollover/:batchId/commit",
+      "access": "students:rollover:manage",
+      "handler": "commitRollover"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/rollover/:batchId/undo",
+      "access": "students:rollover:manage",
+      "handler": "undoRollover"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/:id/certificates",
+      "access": "students:certificates:issue",
+      "handler": "issueCertificate"
+    },
+    {
+      "controller": "students/students.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/students/certificates/:certId/revoke",
+      "access": "students:certificates:issue",
+      "handler": "revokeCertificate"
+    },
+    {
+      "controller": "tenancy/tenancy.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/tenancy/hierarchy",
+      "access": "AUTHENTICATED",
+      "handler": "hierarchy"
+    },
+    {
+      "controller": "tenancy/tenancy.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/tenancy/schools",
+      "access": "schools:create",
+      "handler": "createSchool"
+    },
+    {
+      "controller": "tenancy/tenancy.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/tenancy/campuses",
+      "access": "campus:setup:manage",
+      "handler": "createCampus"
+    },
+    {
+      "controller": "tenancy/tenancy.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/tenancy/invitations",
+      "access": "users:manage",
+      "handler": "createInvitation"
+    },
+    {
+      "controller": "tenancy/tenancy.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/tenancy/invitations/accept",
+      "access": "PUBLIC",
+      "handler": "acceptInvitation"
+    },
+    {
+      "controller": "transport/transport.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/transport/overview",
+      "access": "transport:fleet:manage,transport:trips:monitor,transport:trip:run",
+      "handler": "overview"
+    },
+    {
+      "controller": "transport/transport.controller.ts",
+      "method": "GET",
+      "fullPath": "/api/v1/transport/portal",
+      "access": "family:transport:read,family:children:read",
+      "handler": "portalView"
+    },
+    {
+      "controller": "transport/transport.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/transport/vehicles",
+      "access": "transport:fleet:manage",
+      "handler": "createVehicle"
+    },
+    {
+      "controller": "transport/transport.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/transport/routes",
+      "access": "transport:fleet:manage",
+      "handler": "createRoute"
+    },
+    {
+      "controller": "transport/transport.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/transport/assignments",
+      "access": "transport:fleet:manage",
+      "handler": "assignStudent"
+    },
+    {
+      "controller": "transport/transport.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/transport/trips/start",
+      "access": "transport:trip:run,transport:trips:monitor",
+      "handler": "startTrip"
+    },
+    {
+      "controller": "transport/transport.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/transport/trips/:id/gps",
+      "access": "transport:trip:run,transport:trips:monitor",
+      "handler": "recordGps"
+    },
+    {
+      "controller": "transport/transport.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/transport/trips/:id/boarding",
+      "access": "transport:trip:run,transport:trips:monitor",
+      "handler": "recordBoarding"
+    },
+    {
+      "controller": "transport/transport.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/transport/trips/:id/complete",
+      "access": "transport:trip:run,transport:trips:monitor",
+      "handler": "completeTrip"
+    },
+    {
+      "controller": "transport/transport.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/transport/incidents",
+      "access": "transport:trip:run,transport:trips:monitor",
+      "handler": "triggerIncident"
+    },
+    {
+      "controller": "transport/transport.controller.ts",
+      "method": "POST",
+      "fullPath": "/api/v1/transport/maintenance",
+      "access": "transport:fleet:manage",
+      "handler": "logMaintenance"
+    }
+  ],
+  "mobileApps": [
+    {
+      "appName": "driver_app",
+      "file": "mobile/apps/driver_app/lib/main.dart",
+      "destinations": [
+        "'Safety & Trip'",
+        "strings.boardStudentsLabel"
+      ]
+    },
+    {
+      "appName": "parent_app",
+      "file": "mobile/apps/parent_app/lib/main.dart",
+      "destinations": [
+        "'Overview'",
+        "strings.transportEtaLabel",
+        "'Consents'"
+      ]
+    },
+    {
+      "appName": "student_app",
+      "file": "mobile/apps/student_app/lib/main.dart",
+      "destinations": [
+        "strings.timetableLabel",
+        "strings.homeworkLabel",
+        "strings.resultsLabel"
+      ]
+    },
+    {
+      "appName": "teacher_app",
+      "file": "mobile/apps/teacher_app/lib/main.dart",
+      "destinations": [
+        "'Attendance (40",
+        "strings.timetableLabel",
+        "'Marks'"
+      ]
+    }
+  ],
+  "databaseTablesCount": 193,
+  "screenshotsCount": 104
+}

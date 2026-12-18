@@ -1,0 +1,20 @@
+{
+  "package": "CampusOS UI Implementation Pack",
+  "based_on": "Uploaded output.zip route inventory and architecture documentation",
+  "architecture_preserved": [
+    "Next.js 16 App Router",
+    "NestJS 12 + Fastify 5",
+    "PostgreSQL 18.6 + Drizzle",
+    "4 Flutter apps",
+    "20-role RBAC",
+    ".NET 10 Edge Agent"
+  ],
+  "web_route_count_in_source_inventory": 25,
+  "mobile_app_targets": [
+    "Parent",
+    "Student",
+    "Teacher",
+    "Driver"
+  ],
+  "warning": "This is a UI implementation handoff and prototype, not the actual CampusOS source code or a claim that UI implementation is complete."
+}
