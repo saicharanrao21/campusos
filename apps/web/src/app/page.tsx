@@ -85,8 +85,6 @@ const FLUTTER_APPS = [
   { name: 'Student App', pkg: 'campusos_student_app', roles: 'Student', detail: 'Timetable, window-locked tasks, CBT quizzes, LMS, NEP 2020 HPC' },
   { name: 'Teacher App', pkg: 'campusos_teacher_app', roles: 'Faculty', detail: '<30s 40-student offline roll-call (TST-021), conflict review, marks gate' },
   { name: 'Driver App', pkg: 'campusos_driver_app', roles: 'Fleet Driver', detail: 'Pre-trip safety lock, live route map, PIN boarding, SOS dispatch' },
-  { name: 'Admin App', pkg: 'campusos_admin_app', roles: '9 Office Roles', detail: 'Principal, HR, Accounts, Desk, Library, Nurse, Fleet, Warden, Canteen' },
-  { name: 'Company App', pkg: 'campusos_company_app', roles: '5 SaaS Roles', detail: 'Super Admin, Branch, Sales, Support, Finance · tenant & APK console' },
 ];
 
 const BEYOND_MARKET_ITEMS = [

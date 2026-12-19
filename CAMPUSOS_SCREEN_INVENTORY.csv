@@ -31,6 +31,4 @@ Mobile (Android),mobile/apps/parent_app,Live API optional + debug demo,Partial,P
 Mobile (Android),mobile/apps/student_app,Live API optional + debug demo,Partial,PARTIAL,SchoolOne M3 UI; opened & verified on Pixel_9
 Mobile (Android),mobile/apps/teacher_app,Live API optional + debug demo,Partial,PARTIAL,TST-021 <30s 40-student offline sync + conflict UI
 Mobile (Android),mobile/apps/driver_app,Live API optional + debug demo,Partial,PARTIAL,Minimal-PII safety lock + live route map + SOS
-Mobile (Android),mobile/apps/admin_app,Temporary migration target,Partial,PARTIAL,Retained temporarily per authorization Section 2
-Mobile (Android),mobile/apps/company_app,Archived,N/A,GATED / PROVIDER DEPENDENT,Archived into Web /super-admin (source preserved)
 Edge Agent (.NET 10),apps/edge-agent,Device Token + HMAC,API ready,PARTIAL,AES-256-GCM SQLite queue & Windows Service authored; uncompiled locally

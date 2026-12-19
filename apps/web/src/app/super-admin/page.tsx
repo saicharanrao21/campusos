@@ -303,8 +303,6 @@ export default function SuperAdminPage() {
                 ['Student App (Primary)', 'campusos_student_app', 'CBT quizzes, LMS, HPC, bus map · Release APK ready'],
                 ['Teacher App (Primary)', 'campusos_teacher_app', 'TST-021 <30s offline roll-call & marks · Release APK ready'],
                 ['Driver App (Primary)', 'campusos_driver_app', 'Safety lock, live map, PIN board, SOS · Release APK ready'],
-                ['Admin App (Temp)', 'campusos_admin_app', 'Retained while migrating to Web /workspaces'],
-                ['Company App (Archived)', 'campusos_company_app', 'Archived — preserved in source, consolidated in /super-admin'],
               ].map(([name, pkg, desc]) => (
                 <article key={pkg} style={{ border: '1px solid var(--cos-border)', borderRadius: 14, padding: 14, background: 'var(--cos-canvas)' }}>
                   <strong>{name}</strong>
