@@ -1,0 +1,79 @@
+FeatureId,FeatureName,Surface,Status,PrimaryLocation,BackendModules,EvidenceAndNotes
+MOD-01,Executive Dashboard,Web ERP,PARTIAL,/analytics + /workspaces + / (home),analytics,Playwright passes; / is static launcher
+MOD-02,Organization & Trust Management,Web ERP,VERIFIED IMPLEMENTED,"/setup, /security, /extensions","tenancy, extensions",school_groups + hierarchy APIs + RLS
+MOD-03,School & Campus Management,Web ERP,VERIFIED IMPLEMENTED,"/setup, /security","tenancy, school-setup",20/20 API suites pass
+MOD-04,Academic Year Setup,Web ERP,VERIFIED IMPLEMENTED,/setup,school-setup,Live API + DB persistence
+MOD-05,Admissions CRM,Web ERP,VERIFIED IMPLEMENTED,"/admissions, /portal",admissions,"27 routes, 2464 LOC, outbox events"
+MOD-06,Student Management,Web ERP,VERIFIED IMPLEMENTED,/students,students,"30 routes, 2230 LOC, lifecycle events"
+MOD-07,Guardian Management,Web ERP + Parent App,VERIFIED IMPLEMENTED,"/students, /portal, parent_app",students,Verified guardian linking + RLS
+MOD-08,Staff Management,Web ERP,VERIFIED IMPLEMENTED,/hr,hr,"17 routes, live persistence"
+MOD-09,Academics & Curriculum,Web ERP,VERIFIED IMPLEMENTED,/academics,academics,"13 routes, curriculum outcomes"
+MOD-10,Classes & Sections,Web ERP,VERIFIED IMPLEMENTED,/setup,school-setup,Live CRUD + API tests
+MOD-11,Subject Management,Web ERP,VERIFIED IMPLEMENTED,/setup,school-setup,Live CRUD + API tests
+MOD-12,Timetable & Substitutions,Web ERP + Teacher App,VERIFIED IMPLEMENTED,/academics,academics,Substitution outbox event emitted
+MOD-13,Student Attendance,Web ERP + Teacher App,VERIFIED IMPLEMENTED,"/academics, teacher_app",academics,Batch sync + encrypted offline queue
+MOD-14,Staff Attendance,Web ERP,VERIFIED IMPLEMENTED,/hr,hr,Live API + DB persistence
+MOD-15,Biometric & QR Attendance,Web ERP + Edge Agent,GATED / PROVIDER DEPENDENT,"/integrations, apps/edge-agent",integrations,API & C# code ready; no .NET 10 SDK or physical hardware
+MOD-16,Attendance Corrections & Approvals,Web ERP,VERIFIED IMPLEMENTED,/academics,academics,Source provenance preserved
+MOD-17,Examinations,Web ERP + Student App,VERIFIED IMPLEMENTED,"/exams, student_app",exams,"30 routes, 1706 LOC"
+MOD-18,Question Banks,Web ERP,VERIFIED IMPLEMENTED,/exams,exams,Schema + API routes
+MOD-19,Online Exams / CBT,Web ERP + Student App,PARTIAL,/exams (Web verified; mobile sub-screen static),exams,API live; Flutter CBT UI not wired
+MOD-20,Digital Evaluation,Web ERP,PARTIAL,/exams,exams,Rubrics/marks API; script annotation viewer absent
+MOD-21,Assessment & Rubrics,Web ERP,VERIFIED IMPLEMENTED,/exams,exams,exam_rubrics table + routes
+MOD-22,Results & Report Cards,Web ERP + Parent/Student,VERIFIED IMPLEMENTED,/exams,exams,exams.results.published.v1 emitted
+MOD-23,Homework & Assignments,Web ERP + Student/Teacher,PARTIAL,"/lms, student_app (teacher create unwired)",lms,Student submit live; teacher create UI pending
+MOD-24,LMS & Online Courses,Web ERP + Student App,VERIFIED IMPLEMENTED,"/lms, student_app",lms,"22 routes, 944 LOC"
+MOD-25,Live Classes,Web ERP,GATED / PROVIDER DEPENDENT,/lms,lms,Meeting links stored; Meet/Teams/Zoom OAuth config_required
+MOD-26,Fees Management,Web ERP + Parent App,VERIFIED IMPLEMENTED,/finance,finance,"Structures, concessions, installments"
+MOD-27,Payment Collection,Web ERP + Portal,GATED / PROVIDER DEPENDENT,"/finance, /portal","finance, admissions",Sandbox verified; live PG keys absent
+MOD-28,Invoices & Receipts,Web ERP,VERIFIED IMPLEMENTED,/finance,finance,fee_invoices + double-entry ledger
+MOD-29,Refunds & Reconciliation,Web ERP,VERIFIED IMPLEMENTED,/finance,finance,fee_refunds + bank_statement_lines + finance.refund.executed.v1
+MOD-30,Accounting & Expenses,Web ERP,VERIFIED IMPLEMENTED,/finance,finance,Immutable journal_entries & journal_lines triggers
+MOD-31,HR & Recruitment,Web ERP,VERIFIED IMPLEMENTED,"/hr, /extensions","hr, extensions",job_postings & job_applicants added in migration 0020
+MOD-32,Employee Attendance,Web ERP,VERIFIED IMPLEMENTED,/hr,hr,Live API + DB
+MOD-33,Leave Management,Web ERP,PARTIAL,"/hr, /academics (mobile leave unwired)","hr, academics",Web live; mobile leave apply unwired
+MOD-34,Payroll,Web ERP,VERIFIED IMPLEMENTED,/hr,hr,Salary structures & payroll runs
+MOD-35,Transport Management,Web ERP + Driver App,VERIFIED IMPLEMENTED,"/transport, driver_app",transport,11 routes + trip start/boarding/SOS
+MOD-36,Vehicle Management,Web ERP,VERIFIED IMPLEMENTED,/transport,transport,Vehicles + maintenance
+MOD-37,Routes & Stops,Web ERP + Driver App,VERIFIED IMPLEMENTED,/transport,transport,"Routes, stops, assignments"
+MOD-38,GPS Tracking,Web ERP + Driver/Parent,GATED / PROVIDER DEPENDENT,/transport,transport,"API exists; driver timer unwired, PostGIS & Maps key absent"
+MOD-39,Library,Web ERP,VERIFIED IMPLEMENTED,/operations,operations,"Books, loans, return API + UI"
+MOD-40,Hostel,Web ERP,VERIFIED IMPLEMENTED,/operations,operations,Rooms & allocations
+MOD-41,Canteen (Meal Ledger),Web ERP,VERIFIED IMPLEMENTED,/operations,operations,Items & orders (wallet renamed to Meal Ledger)
+MOD-42,Health & Medical,Web ERP,VERIFIED IMPLEMENTED,"/students, /operations","students, operations",Strict health permissions enforced
+MOD-43,Behaviour & Student Support,Web ERP,VERIFIED IMPLEMENTED,/students,students,discipline_records + safeguarding perms
+MOD-44,Front Office,Web ERP,VERIFIED IMPLEMENTED,/operations,operations,front_office_logs (FK-orphan table)
+MOD-45,Visitor Management,Web ERP,VERIFIED IMPLEMENTED,/operations,operations,visitor_passes check-in/out (FK-orphan table)
+MOD-46,Gate Pass & Pickup Authorization,Web ERP,VERIFIED IMPLEMENTED,/students,students,gate_passes + authorized_pickups
+MOD-47,Certificates & Documents,Web ERP,VERIFIED IMPLEMENTED,/students,students,QR verify public SQL function
+MOD-48,Inventory & Assets,Web ERP,VERIFIED IMPLEMENTED,/operations,operations,"inventory_items, movements, fixed_assets"
+MOD-49,Procurement & Purchase Orders,Web ERP,VERIFIED IMPLEMENTED,/extensions,extensions,purchase_requisitions + purchase_orders (mig 0020)
+MOD-50,Stock & GRN,Web ERP,VERIFIED IMPLEMENTED,"/extensions, /operations","extensions, operations",goods_received_notes (mig 0020)
+MOD-51,Communication Management,Web ERP + Mobile,VERIFIED IMPLEMENTED,/communication,communication,"16 routes, inbox ack, threads, policies"
+MOD-52,SMS & WhatsApp Campaigns,Web ERP,GATED / PROVIDER DEPENDENT,"/communication, /extensions","communication, extensions",MSG91/Meta WA HTTP code ready; no DLT/BSP keys
+MOD-53,Email & Push Notifications,Web ERP + Mobile,GATED / PROVIDER DEPENDENT,"/communication, /extensions","communication, extensions",Device reg API ready; SMTP/SES/FCM/APNs keys absent
+MOD-54,PTM Appointment Management,Web ERP,PARTIAL,/extensions (core wrapper unused by apps),extensions,ptm_appointments table + API + Web; Flutter UI unwired
+MOD-55,Surveys & Feedback,Web ERP,PARTIAL,/extensions (core wrapper unused by apps),extensions,surveys + survey_responses API + Web; Flutter UI unwired
+MOD-56,Alumni Management,Web ERP,VERIFIED IMPLEMENTED,/operations,operations,alumni_profiles + alumni_events
+MOD-57,Website & CMS,Web ERP,VERIFIED IMPLEMENTED,/site,lms,Public site + enquiry submission
+MOD-58,Reports & Analytics,Web ERP,VERIFIED IMPLEMENTED,/analytics,analytics,"8 routes, SVG chart, saved reports"
+MOD-59,Compliance & Audit,Web ERP,VERIFIED IMPLEMENTED,"/compliance, /audit, /security",compliance,"Immutable audit_events triggers, DSR, legal hold"
+MOD-60,Data Import & Export,Web ERP,VERIFIED IMPLEMENTED,/migration,migration,"11 routes, parse/dry-run/commit/rollback"
+MOD-61,Integration Management,Web ERP,VERIFIED IMPLEMENTED,"/integrations, /extensions","integrations, extensions","10+35 routes, honest readiness catalog"
+MOD-62,School Settings & Config,Web ERP,VERIFIED IMPLEMENTED,/setup,school-setup,"Profile, numbering rules, buildings"
+MOD-63,Super Admin & SaaS Operations,Web ERP (/super-admin),VERIFIED IMPLEMENTED,/super-admin,"saas, extensions","Plans, subs, invoices, flags, incidents, SSE, tickets (0 ROLE-001 dev user)"
+SYS-01,Role-Based Web Workspaces (21),Web ERP,PARTIAL,/workspaces,analytics (only),Single page; mostly static tile config + analytics overview
+SYS-02,Custom Roles CRUD & Triggers,Web ERP + API,VERIFIED IMPLEMENTED,/extensions,extensions,protect_system_roles trigger + mig 0020 (5 prompt roles missing)
+SYS-03,Parent Flutter App,Mobile (Android),PARTIAL,mobile/apps/parent_app,"identity, students, communication, extensions, saas",7 repo calls live; drawer sub-screens keep fallback state; APKs stale at 1ef52ba
+SYS-04,Student Flutter App,Mobile (Android),PARTIAL,mobile/apps/student_app,"identity, lms, exams, communication, extensions",7 repo calls live; drawer sub-screens static; APKs stale at 1ef52ba
+SYS-05,Teacher Flutter App,Mobile (Android),PARTIAL,mobile/apps/teacher_app,"identity, academics, communication, saas",6 repo calls live; marks/lesson/leave unwired; APKs stale at 1ef52ba
+SYS-06,Driver Flutter App,Mobile (Android),PARTIAL,mobile/apps/driver_app,"identity, transport",6 repo calls live; GPS upload & map tiles pending; APKs stale at 1ef52ba
+SYS-07,iOS Mobile Builds,Mobile (iOS),GATED / PROVIDER DEPENDENT,N/A (Windows host),N/A,No macOS/Xcode runner or Apple Developer signing
+SYS-08,Windows Edge Agent (.NET 10),Desktop Service,GATED / PROVIDER DEPENDENT,apps/edge-agent,integrations,Source + tests exist; uncompiled locally (.NET 10 SDK absent)
+SYS-09,en / te / hi Localization,Web + Mobile,PARTIAL,campusos_l10n + Web,N/A,Core strings localized; some English literals remain
+SYS-10,Transactional Outbox & Event Bus,API Infrastructure,PARTIAL,outbox-relay.service.ts,infrastructure,25 enqueueOutboxEvent producers; generic SSE broadcast only — 0 domain-to-domain consumers
+SYS-11,Redis / Valkey Rate Limiter & Cache,API Infrastructure,PARTIAL,redis.service.ts,infrastructure,Code complete with in-memory fallback; Redis not running locally
+SYS-12,S3 / MinIO Object Storage,API Infrastructure,GATED / PROVIDER DEPENDENT,storage.adapter.ts,infrastructure,Path-traversal fixed; STORAGE_S3_* vars absent + env drift vs .env.example
+SYS-13,Security Hardening & RLS,API + DB + Mobile,VERIFIED IMPLEMENTED,"permissions.guard.ts, rls.ts, mig 0019/0020",ALL,"201/207 tables FORCE RLS, 0 unannotated routes, fail-closed guard"
+SYS-14,Admin & Company Mobile Apps,Consolidated,VERIFIED IMPLEMENTED,Removed in c8b9d0e,ALL,Consolidated into Web ERP & /super-admin
+SYS-15,Automated Test Suites,CI / Local,VERIFIED IMPLEMENTED,"API 20+1, Playwright 19, Flutter 8-pkg",ALL,API 35/35 + Batch3 2/2; E2E 43/43; Flutter 11/11; Edge uncompiled

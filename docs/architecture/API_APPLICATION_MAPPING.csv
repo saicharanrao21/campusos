@@ -1,0 +1,339 @@
+Method,Path,Module,Controller,Handler,Line,AuthPolicy,Permissions,WebRouteConsumers,FlutterCoreWrapper,MobileAppConsumers,OtherConsumers,WiringStatus
+PUT,/api/v1/academics/allocations,academics,academics.controller.ts,upsertAllocation,51,ALL_PERM,academics:timetable:manage,/attendance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/academics/attendance/corrections/:id/review,academics,academics.controller.ts,reviewCorrection,147,ALL_PERM,academics:attendance:correct_approve,/attendance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/academics/attendance/records/:recordId/corrections,academics,academics.controller.ts,requestCorrection,132,ANY_PERM,academics:attendance:mark | academics:attendance:correct_approve,/attendance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/academics/attendance/submit,academics,academics.controller.ts,submitAttendance,101,ALL_PERM,academics:attendance:mark,/attendance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/academics/attendance/sync,academics,academics.controller.ts,syncOffline,111,ALL_PERM,academics:attendance:mark,/attendance,campusos_core,teacher_app,NONE,CONSUMED
+POST,/api/v1/academics/leaves/:id/review,academics,academics.controller.ts,reviewLeave,172,ALL_PERM,academics:leave:approve,/attendance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/academics/leaves,academics,academics.controller.ts,createLeave,162,ANY_PERM,family:leave:request | academics:attendance:mark | academics:leave:approve,/attendance,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/academics/overview,academics,academics.controller.ts,overview,45,ANY_PERM,academics:attendance:mark | academics:timetable:manage | academics:attendance:correct_approve,/attendance,campusos_core,teacher_app,NONE,CONSUMED
+POST,/api/v1/academics/substitutions,academics,academics.controller.ts,createSubstitution,91,ALL_PERM,academics:timetable:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/academics/sync-conflicts/:id/resolve,academics,academics.controller.ts,resolveConflict,121,ALL_PERM,academics:attendance:correct_approve,/attendance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/academics/timetable/auto-generate,academics,academics.controller.ts,autoGenerate,81,ALL_PERM,academics:timetable:manage,/attendance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/academics/timetable/entries,academics,academics.controller.ts,createEntry,71,ALL_PERM,academics:timetable:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+PUT,/api/v1/academics/timetable/periods,academics,academics.controller.ts,upsertPeriod,61,ALL_PERM,academics:timetable:manage,/attendance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/applications/:id/assessments,admissions,admissions.controller.ts,scheduleAssessment,144,ALL_PERM,admissions:assess,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/applications/:id/convert,admissions,admissions.controller.ts,convertApplication,241,ALL_PERM,admissions:convert,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/applications/:id/documents,admissions,admissions.controller.ts,uploadDocument,122,ALL_PERM,admissions:manage,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/applications/:id/offers,admissions,admissions.controller.ts,issueOffer,186,ALL_PERM,admissions:offer,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/applications/:id/payment-intents,admissions,admissions.controller.ts,createPaymentIntent,208,ANY_PERM,admissions:manage | admissions:offer | family:fees:pay,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/applications/:id/submit,admissions,admissions.controller.ts,submitApplication,112,ALL_PERM,admissions:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/admissions/applications,admissions,admissions.controller.ts,createApplication,102,ALL_PERM,admissions:manage,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/assessments/:id/score,admissions,admissions.controller.ts,scoreAssessment,155,ALL_PERM,admissions:assess,/admissions,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/admissions/attribution-report,admissions,admissions.controller.ts,attributionReport,54,ANY_PERM,admissions:manage | admissions:report:read,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/admissions/documents/:id/verify,admissions,admissions.controller.ts,verifyDocument,133,ALL_PERM,admissions:manage,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/duplicates/:id/resolve,admissions,admissions.controller.ts,resolveDuplicate,230,ANY_PERM,admissions:manage | admissions:convert,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/enquiries/:id/assign,admissions,admissions.controller.ts,assignEnquiry,80,ALL_PERM,admissions:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/admissions/enquiries/:id/followups,admissions,admissions.controller.ts,logFollowup,91,ALL_PERM,admissions:manage,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/enquiries,admissions,admissions.controller.ts,createEnquiry,70,ALL_PERM,admissions:manage,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/offers/:id/respond,admissions,admissions.controller.ts,respondOffer,197,ALL_PERM,admissions:offer,/admissions,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/admissions/overview,admissions,admissions.controller.ts,overview,48,ANY_PERM,admissions:manage | admissions:assess | admissions:offer | admissions:report:read,/admissions | /erp,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/payments/:id/capture-sandbox,admissions,admissions.controller.ts,captureSandboxPayment,219,ANY_PERM,admissions:manage | admissions:offer | family:fees:pay,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/portal/applications/:id/documents,admissions,admissions.controller.ts,publicUploadDocument,275,PUBLIC,*,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/admissions/portal/applications/:id/payment-intents,admissions,admissions.controller.ts,publicCreatePaymentIntent,323,PUBLIC,*,/portal,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/portal/apply,admissions,admissions.controller.ts,publicApply,266,PUBLIC,*,/portal,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/admissions/portal/catalog,admissions,admissions.controller.ts,publicCatalog,254,PUBLIC,*,/portal,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/portal/offers/:id/respond,admissions,admissions.controller.ts,publicRespondOffer,308,PUBLIC,*,/portal,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/portal/payments/:id/capture-sandbox,admissions,admissions.controller.ts,publicCaptureSandboxPayment,342,PUBLIC,*,/portal,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/portal/track,admissions,admissions.controller.ts,publicTrack,298,PUBLIC,*,/portal,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/sources,admissions,admissions.controller.ts,createSource,60,ALL_PERM,admissions:manage,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/waitlists/:id/promote,admissions,admissions.controller.ts,promoteFromWaitlist,176,ALL_PERM,admissions:waitlist,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/admissions/waitlists,admissions,admissions.controller.ts,addToWaitlist,166,ALL_PERM,admissions:waitlist,/admissions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/analytics/ai-drafts/:id/approve,analytics,analytics.controller.ts,approveAiDraft,59,ALL_PERM,analytics:ai:draft,/analytics,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/analytics/ai-drafts,analytics,analytics.controller.ts,createAiDraft,53,ALL_PERM,analytics:ai:draft,/analytics,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/analytics/ai-semantic-query,analytics,analytics.controller.ts,aiSemanticQuery,47,ALL_PERM,analytics:ai:query,/analytics,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/analytics/anomalies/:id/triage,analytics,analytics.controller.ts,triageAnomaly,74,ALL_PERM,analytics:anomalies:manage,/analytics,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/analytics/anomalies/scan,analytics,analytics.controller.ts,scanAnomalies,65,ALL_PERM,analytics:anomalies:manage,/analytics,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/analytics/overview,analytics,analytics.controller.ts,overview,29,ANY_PERM,analytics:read | analytics:ai:query | analytics:ai:draft,/analytics | /erp | /help | /workspaces,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/analytics/saved-reports/:id/run,analytics,analytics.controller.ts,runSavedReport,41,ALL_PERM,analytics:reports:build,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/analytics/saved-reports,analytics,analytics.controller.ts,createSavedReport,35,ALL_PERM,analytics:reports:build,/analytics,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/communication/campaigns,communication,communication.controller.ts,campaign,108,ANY_PERM,communication:policy:manage | communication:send,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/communication/dispatch,communication,communication.controller.ts,dispatch,98,ALL_PERM,communication:send,/communications,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/communication/inbox/:id/ack,communication,communication.controller.ts,acknowledge,173,ANY_PERM,communication:inbox:read | family:children:read | student:self:read,NONE,campusos_core,parent_app,NONE,CONSUMED
+POST,/api/v1/communication/inbox/:id/read,communication,communication.controller.ts,markRead,167,ANY_PERM,communication:inbox:read | family:children:read | student:self:read,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/communication/inbox,communication,communication.controller.ts,inbox,161,ANY_PERM,communication:inbox:read | family:children:read | student:self:read,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/communication/messages/:id/retry,communication,communication.controller.ts,retry,118,ANY_PERM,communication:policy:manage | communication:send,/communications,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/communication/overview,communication,communication.controller.ts,overview,58,ANY_PERM,communication:send | communication:policy:manage | communication:ledger:read | communication:thread:send,/communications,campusos_core,parent_app | student_app | teacher_app,NONE,CONSUMED
+PUT,/api/v1/communication/policies,communication,communication.controller.ts,upsertPolicy,76,ALL_PERM,communication:policy:manage,/communications,NONE,NONE,NONE,CONSUMED
+PUT,/api/v1/communication/preferences,communication,communication.controller.ts,updatePref,82,ANY_PERM,communication:policy:manage | communication:send | communication:inbox:read,/communications,NONE,NONE,NONE,CONSUMED
+PUT,/api/v1/communication/providers,communication,communication.controller.ts,upsertProvider,64,ALL_PERM,communication:policy:manage,/communications,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/communication/push-devices,communication,communication.controller.ts,registerDevice,155,ANY_PERM,communication:inbox:read | family:children:read | student:self:read,NONE,campusos_core,NONE,NONE,CORE_WRAPPER_UNUSED_BY_APPS
+POST,/api/v1/communication/templates,communication,communication.controller.ts,createTemplate,70,ANY_PERM,communication:policy:manage | communication:send,/communications,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/communication/threads/:id/messages,communication,communication.controller.ts,postThreadMessage,185,ANY_PERM,communication:thread:send | communication:send,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/communication/threads,communication,communication.controller.ts,createThread,179,ANY_PERM,communication:thread:send | communication:send,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/communication/wallet/topup,communication,communication.controller.ts,topupWallet,88,ANY_PERM,communication:policy:manage | finance:ledger:post,/communications,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/communication/webhooks/dlr,communication,communication.controller.ts,dlrWebhook,136,PUBLIC,*,NONE,NONE,NONE,external-webhook,CONSUMED
+GET,/api/v1/audit/events,compliance,audit.controller.ts,,12,ALL_PERM,audit:read,/erp | /security,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/compliance/dr-drills,compliance,compliance.controller.ts,runDrDrill,72,ALL_PERM,ops:dr:run,/compliance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/compliance/erasure-jobs,compliance,compliance.controller.ts,executeErasure,60,ALL_PERM,privacy:erasure:execute,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/compliance/kms/rotate,compliance,compliance.controller.ts,rotateKmsKey,66,ALL_PERM,kms:keys:rotate,/compliance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/compliance/legal-holds/:id/release,compliance,compliance.controller.ts,releaseLegalHold,54,ALL_PERM,privacy:legal_hold:manage,/compliance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/compliance/legal-holds,compliance,compliance.controller.ts,placeLegalHold,48,ALL_PERM,privacy:legal_hold:manage,/compliance,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/compliance/overview,compliance,compliance.controller.ts,overview,36,ANY_PERM,privacy:legal_hold:manage | privacy:erasure:execute | kms:keys:rotate | ops:dr:run | audit:read,/compliance,campusos_core,NONE,NONE,CONSUMED
+PUT,/api/v1/compliance/retention-policies,compliance,compliance.controller.ts,upsertRetentionPolicy,42,ALL_PERM,privacy:legal_hold:manage,/compliance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/:id/moderation/approve,exams,exams.controller.ts,approveModeration,273,ALL_PERM,exams:publish,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/:id/moderation,exams,exams.controller.ts,applyModeration,262,ANY_PERM,exams:schedule:manage | exams:publish,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/:id/publish,exams,exams.controller.ts,publishExam,284,ALL_PERM,exams:publish,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/admit-cards/issue,exams,exams.controller.ts,issueAdmitCards,295,ALL_PERM,exams:schedule:manage,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/cbt/:attemptId/autosave,exams,exams.controller.ts,autosaveCbt,207,ANY_PERM,exams:cbt:attempt | exams:schedule:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/cbt/:attemptId/submit,exams,exams.controller.ts,submitCbt,221,ANY_PERM,exams:cbt:attempt | exams:schedule:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/cbt/start,exams,exams.controller.ts,startCbt,201,ANY_PERM,exams:cbt:attempt | exams:schedule:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/curriculum/outcomes,exams,exams.controller.ts,createOutcome,87,ALL_PERM,academics:curriculum:manage,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/homework/:id/submit,exams,exams.controller.ts,submitHomework,115,ANY_PERM,student:homework:submit | family:academics:read | academics:lesson:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/homework/submissions/:id/grade,exams,exams.controller.ts,gradeHomework,121,ALL_PERM,academics:lesson:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/homework,exams,exams.controller.ts,createHomework,109,ALL_PERM,academics:lesson:manage,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/interventions/:id,exams,exams.controller.ts,updateIntervention,145,ALL_PERM,academics:lesson:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/interventions,exams,exams.controller.ts,createIntervention,136,ALL_PERM,academics:lesson:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/lesson-plans/:id/review,exams,exams.controller.ts,reviewLessonPlan,103,ALL_PERM,academics:curriculum:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/lesson-plans,exams,exams.controller.ts,createLessonPlan,93,ALL_PERM,academics:lesson:manage,/exams,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/exams/marks,exams,exams.controller.ts,getMarks,239,ANY_PERM,exams:marks:entry | exams:publish | exams:schedule:manage,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/marks,exams,exams.controller.ts,upsertMarks,252,ALL_PERM,exams:marks:entry,/exams,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/exams/overview,exams,exams.controller.ts,overview,69,ANY_PERM,academics:curriculum:manage | academics:lesson:manage | exams:schedule:manage | exams:marks:entry | exams:publish,/exams,campusos_core,student_app,NONE,CONSUMED
+GET,/api/v1/exams/portal,exams,exams.controller.ts,portalView,75,ANY_PERM,family:academics:read | student:academics:read | family:children:read,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/question-banks/:id/generate-blueprint,exams,exams.controller.ts,generateBlueprint,189,ANY_PERM,exams:schedule:manage | academics:lesson:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/question-banks/:id/questions,exams,exams.controller.ts,addQuestion,183,ANY_PERM,exams:schedule:manage | academics:lesson:manage,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/question-banks,exams,exams.controller.ts,createBank,177,ANY_PERM,exams:schedule:manage | academics:lesson:manage,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/reevaluations/:id/decide,exams,exams.controller.ts,decideReevaluation,311,ALL_PERM,exams:publish,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/reevaluations,exams,exams.controller.ts,requestReevaluation,301,ANY_PERM,family:academics:read | student:academics:read | exams:schedule:manage,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/rubrics,exams,exams.controller.ts,createRubric,195,ANY_PERM,exams:schedule:manage | academics:lesson:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/schedules,exams,exams.controller.ts,createSchedule,171,ALL_PERM,exams:schedule:manage,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams/syllabus-progress,exams,exams.controller.ts,logSyllabus,127,ALL_PERM,academics:lesson:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/exams/terms,exams,exams.controller.ts,createTerm,155,ALL_PERM,exams:schedule:manage,/exams,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/exams/verify/:token,exams,exams.controller.ts,verifyCredential,81,PUBLIC,*,/exams,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/exams,exams,exams.controller.ts,createExam,161,ALL_PERM,exams:schedule:manage,/ | /erp | /exams | /workspaces,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/adapters/:id/test,extensions,extensions.controller.ts,testAdapter,363,ANY_PERM,platform:tenants:manage | integrations:manage | org:manage,/super-admin,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/auth/otp/request,extensions,extensions.controller.ts,requestOtp,95,PUBLIC,*,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/extensions/auth/otp/verify,extensions,extensions.controller.ts,verifyOtp,103,PUBLIC,*,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/extensions/auth/password-reset/confirm,extensions,extensions.controller.ts,confirmPasswordReset,125,PUBLIC,*,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/extensions/auth/password-reset/request,extensions,extensions.controller.ts,requestPasswordReset,117,PUBLIC,*,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/extensions/events/stream,extensions,extensions.controller.ts,streamEvents,411,AUTH_SELF,authenticated,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/extensions/infra-status,extensions,extensions.controller.ts,infraStatus,357,ANY_PERM,platform:tenants:manage | integrations:manage | org:manage | audit:read,/super-admin,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/extensions/kb,extensions,extensions.controller.ts,listKb,332,PUBLIC,*,/help,campusos_core,parent_app | student_app,NONE,CONSUMED
+POST,/api/v1/extensions/kb,extensions,extensions.controller.ts,upsertKb,338,ANY_PERM,platform:tenants:manage | org:manage | school:setup:manage,/help,NONE,NONE,NONE,CONSUMED
+PATCH,/api/v1/extensions/memberships/:id/role,extensions,extensions.controller.ts,assignMembershipRole,382,ANY_PERM,roles:assign | org:manage,/extensions,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/extensions/memberships,extensions,extensions.controller.ts,listMemberships,376,ANY_PERM,roles:assign | users:manage | org:manage,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/outbox/relay-once,extensions,extensions.controller.ts,relayOnce,369,ANY_PERM,platform:tenants:manage | org:manage,/super-admin,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/procurement/grn,extensions,extensions.controller.ts,recordGrn,315,ANY_PERM,operations:manage | org:manage,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/procurement/orders,extensions,extensions.controller.ts,createPurchaseOrder,292,ANY_PERM,operations:manage | finance:ledger:post | org:manage,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/procurement/requisitions/:id/approve,extensions,extensions.controller.ts,approveRequisition,286,ANY_PERM,finance:refund:approve | org:manage | school:setup:manage | principal:dashboard:read,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/procurement/requisitions,extensions,extensions.controller.ts,createRequisition,274,ANY_PERM,operations:manage | school:setup:manage,/extensions,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/extensions/procurement,extensions,extensions.controller.ts,listProcurement,268,ANY_PERM,operations:manage | finance:ledger:read | org:manage | school:setup:manage,/extensions,NONE,NONE,NONE,CONSUMED
+PATCH,/api/v1/extensions/ptm/:id,extensions,extensions.controller.ts,updatePtm,172,ANY_PERM,communication:send | family:children:read | principal:dashboard:read,/extensions,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/extensions/ptm,extensions,extensions.controller.ts,listPtm,133,ANY_PERM,communication:inbox:read | communication:send | family:children:read | principal:dashboard:read,/extensions,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/ptm,extensions,extensions.controller.ts,createPtm,139,ANY_PERM,communication:send | family:children:read | principal:dashboard:read,/extensions,NONE,NONE,NONE,CONSUMED
+PATCH,/api/v1/extensions/recruitment/applicants/:id,extensions,extensions.controller.ts,updateApplicant,257,ALL_PERM,hr:staff:manage,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/recruitment/applicants,extensions,extensions.controller.ts,createApplicant,240,ALL_PERM,hr:staff:manage,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/recruitment/jobs,extensions,extensions.controller.ts,createJob,224,ALL_PERM,hr:staff:manage,/extensions,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/extensions/recruitment,extensions,extensions.controller.ts,listRecruitment,218,ANY_PERM,hr:staff:manage | org:manage | principal:dashboard:read,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/roles/:roleId/duplicate,extensions,extensions.controller.ts,duplicateRole,78,ANY_PERM,roles:assign | org:manage,/extensions,NONE,NONE,NONE,CONSUMED
+PATCH,/api/v1/extensions/roles/:roleId,extensions,extensions.controller.ts,updateCustomRole,84,ANY_PERM,roles:assign | org:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/extensions/roles,extensions,extensions.controller.ts,listRoles,43,ANY_PERM,roles:assign | org:manage | users:manage | audit:read | platform:tenants:manage,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/roles,extensions,extensions.controller.ts,createCustomRole,49,ANY_PERM,roles:assign | org:manage,/extensions,NONE,NONE,NONE,CONSUMED
+PATCH,/api/v1/extensions/school-groups/:id/assign-school,extensions,extensions.controller.ts,assignSchool,35,ANY_PERM,org:manage | schools:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/extensions/school-groups,extensions,extensions.controller.ts,listSchoolGroups,18,ANY_PERM,org:manage | schools:manage | schools:create | platform:tenants:manage,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/school-groups,extensions,extensions.controller.ts,createSchoolGroup,24,ANY_PERM,org:manage | schools:create,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/storage/signed-url,extensions,extensions.controller.ts,createSignedUrl,394,AUTH_SELF,authenticated,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/extensions/surveys/:id/responses,extensions,extensions.controller.ts,submitSurvey,211,AUTH_SELF,authenticated,/extensions,campusos_core,NONE,NONE,CONSUMED
+GET,/api/v1/extensions/surveys,extensions,extensions.controller.ts,listSurveys,180,AUTH_SELF,authenticated,/extensions,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/surveys,extensions,extensions.controller.ts,createSurvey,186,ANY_PERM,communication:policy:manage | communication:send | principal:dashboard:read | school:setup:manage,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/finance/bank-reconciliation,finance,finance.controller.ts,importBankStatement,215,ALL_PERM,finance:ledger:post,/finance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/finance/cash-sessions/:id/close,finance,finance.controller.ts,closeCashSession,204,ALL_PERM,finance:collection:record,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/finance/cash-sessions/open,finance,finance.controller.ts,openCashSession,194,ALL_PERM,finance:collection:record,/finance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/finance/collections,finance,finance.controller.ts,recordCollection,109,ALL_PERM,finance:collection:record,/finance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/finance/demands,finance,finance.controller.ts,generateDemands,88,ALL_PERM,finance:structures:manage,/finance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/finance/expenses,finance,finance.controller.ts,createExpense,231,ALL_PERM,finance:ledger:post,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/finance/fee-heads,finance,finance.controller.ts,createFeeHead,68,ALL_PERM,finance:structures:manage,/finance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/finance/fee-structures,finance,finance.controller.ts,createFeeStructure,78,ALL_PERM,finance:structures:manage,/finance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/finance/invoices/:id/concessions,finance,finance.controller.ts,applyConcession,98,ALL_PERM,finance:structures:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/finance/journals,finance,finance.controller.ts,postJournal,241,ALL_PERM,finance:ledger:post,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/finance/overview,finance,finance.controller.ts,overview,62,ANY_PERM,finance:ledger:read | finance:collection:record | finance:structures:manage | family:fees:pay,/erp | /finance,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/finance/payment-intents,finance,finance.controller.ts,initiatePaymentIntent,119,ANY_PERM,family:fees:pay | finance:collection:record,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/finance/receipts/:id/cancel,finance,finance.controller.ts,cancelReceipt,162,ALL_PERM,finance:collection:record,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/finance/refunds/:id/review,finance,finance.controller.ts,reviewRefund,183,ALL_PERM,finance:refund:approve,/finance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/finance/refunds,finance,finance.controller.ts,requestRefund,173,ALL_PERM,finance:collection:record,/finance,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/finance/tally-export,finance,finance.controller.ts,exportTally,251,ALL_PERM,finance:ledger:read,/finance,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/finance/vendors,finance,finance.controller.ts,createVendor,225,ALL_PERM,finance:ledger:post,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/finance/webhooks/sandbox-razorpay,finance,finance.controller.ts,signedWebhook,130,PUBLIC,*,NONE,NONE,NONE,external-webhook,CONSUMED
+GET,/api/v1/health,health,health.controller.ts,health,15,PUBLIC,*,NONE,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/metrics,health,health.controller.ts,metrics,39,PUBLIC,*,NONE,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/ready,health,health.controller.ts,,26,PUBLIC,*,NONE,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/hr/attendance,hr,hr.controller.ts,recordAttendance,80,ALL_PERM,hr:attendance:manage,/hr,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/hr/claims/:id/review,hr,hr.controller.ts,reviewClaim,152,ANY_PERM,hr:salary:read | hr:payroll:run | hr:staff:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/hr/claims,hr,hr.controller.ts,createClaim,146,ANY_PERM,hr:self:read | hr:staff:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/hr/cpd,hr,hr.controller.ts,recordCpd,158,ALL_PERM,hr:staff:manage,/hr,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/hr/departments,hr,hr.controller.ts,createDepartment,54,ALL_PERM,hr:staff:manage,/hr,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/hr/employees/:id/onboarding,hr,hr.controller.ts,completeOnboarding,70,ALL_PERM,hr:staff:manage,/hr,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/hr/employees,hr,hr.controller.ts,createEmployee,60,ALL_PERM,hr:staff:manage,/hr,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/hr/exits,hr,hr.controller.ts,processExit,164,ALL_PERM,hr:staff:manage,/hr,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/hr/leave-types,hr,hr.controller.ts,createLeaveType,90,ALL_PERM,hr:staff:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/hr/leaves/:id/review,hr,hr.controller.ts,reviewLeave,102,ALL_PERM,hr:leave:approve,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/hr/leaves,hr,hr.controller.ts,requestLeave,96,ANY_PERM,hr:self:read | hr:leave:approve | hr:staff:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/hr/my-payslips,hr,hr.controller.ts,myPayslips,140,ALL_PERM,hr:self:read,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/hr/overview,hr,hr.controller.ts,overview,48,ANY_PERM,hr:staff:manage | hr:attendance:manage | hr:salary:read | hr:payroll:run | hr:self:read,/erp | /hr,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/hr/payroll/run,hr,hr.controller.ts,runPayroll,130,ALL_PERM,hr:payroll:run,/hr,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/hr/payroll/runs,hr,hr.controller.ts,listPayrollRuns,124,ANY_PERM,hr:salary:read | hr:payroll:run,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/hr/salaries,hr,hr.controller.ts,listSalaries,108,ANY_PERM,hr:salary:read | hr:payroll:run,/hr,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/hr/salaries,hr,hr.controller.ts,upsertSalary,114,ANY_PERM,hr:salary:read | hr:payroll:run,/hr,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/auth/login,identity,auth.controller.ts,login,45,PUBLIC,*,/login,campusos_core,driver_app | parent_app | student_app | teacher_app,NONE,CONSUMED
+POST,/api/v1/auth/logout,identity,auth.controller.ts,logout,120,AUTH_SELF,authenticated,/security,campusos_core,driver_app | parent_app | student_app | teacher_app,NONE,CONSUMED
+GET,/api/v1/auth/me,identity,auth.controller.ts,me,130,AUTH_SELF,authenticated,/extensions,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/auth/mfa/setup,identity,auth.controller.ts,setupMfa,70,AUTH_SELF,authenticated,/security,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/auth/mfa/verify,identity,auth.controller.ts,verifyMfa,76,AUTH_SELF,authenticated,/security,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/auth/refresh,identity,auth.controller.ts,refresh,57,PUBLIC,*,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/auth/register-org,identity,auth.controller.ts,registerOrg,35,PUBLIC,*,/login,NONE,NONE,NONE,CONSUMED
+DELETE,/api/v1/auth/sessions/:sessionId,identity,auth.controller.ts,revokeSession,110,AUTH_SELF,authenticated,/security,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/auth/sessions,identity,auth.controller.ts,listSessions,104,AUTH_SELF,authenticated,/security,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/auth/switch-scope,identity,auth.controller.ts,switchScope,90,AUTH_SELF,authenticated,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/integrations/api-clients,integrations,integrations.controller.ts,createApiClient,49,ALL_PERM,integrations:manage,/integrations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/integrations/biometric/devices,integrations,integrations.controller.ts,pairDevice,74,ALL_PERM,integrations:manage,/integrations,NONE,NONE,edge-agent,CONSUMED
+POST,/api/v1/integrations/credential-refs,integrations,integrations.controller.ts,registerCredential,43,ALL_PERM,integrations:manage,/integrations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/integrations/edge-agent/punches,integrations,integrations.controller.ts,ingestBiometricPunches,80,PUBLIC,*,NONE,NONE,NONE,edge-agent,CONSUMED
+GET,/api/v1/integrations/overview,integrations,integrations.controller.ts,overview,37,ANY_PERM,integrations:manage | integrations:tally:manage | integrations:regulatory:export,/integrations,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/integrations/regulatory/export,integrations,integrations.controller.ts,exportRegulatory,102,ALL_PERM,integrations:regulatory:export,/integrations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/integrations/tally/bridge-sync,integrations,integrations.controller.ts,syncTally,96,ALL_PERM,integrations:tally:manage,/integrations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/integrations/webhooks/:id/test-dispatch,integrations,integrations.controller.ts,testWebhook,61,ALL_PERM,integrations:manage,/integrations,NONE,NONE,external-webhook,CONSUMED
+POST,/api/v1/integrations/webhooks/deliveries/:id/replay,integrations,integrations.controller.ts,replayDelivery,68,ALL_PERM,integrations:manage,NONE,NONE,NONE,external-webhook,CONSUMED
+POST,/api/v1/integrations/webhooks,integrations,integrations.controller.ts,createWebhook,55,ALL_PERM,integrations:manage,/integrations,NONE,NONE,external-webhook,CONSUMED
+GET,/api/v1/lms/assignments/:id/submissions,lms,lms.controller.ts,listAssignmentSubmissions,100,ANY_PERM,lms:courses:manage | lms:learn,/lms,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/lms/assignments/:id/submissions,lms,lms.controller.ts,submitAssignment,89,ANY_PERM,lms:learn | lms:courses:manage | student:homework:submit,/lms,campusos_core,student_app,NONE,CONSUMED
+POST,/api/v1/lms/assignments/:id/window-lock,lms,lms.controller.ts,lockAssignment,82,ALL_PERM,lms:courses:manage,/lms,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/lms/assignments,lms,lms.controller.ts,createAssignment,76,ALL_PERM,lms:courses:manage,/lms,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/lms/courses,lms,lms.controller.ts,createCourse,58,ALL_PERM,lms:courses:manage,/lms,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/lms/discussions/:id/moderate,lms,lms.controller.ts,moderateDiscussion,170,ALL_PERM,lms:courses:manage,/lms,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/lms/discussions,lms,lms.controller.ts,createDiscussion,164,ANY_PERM,lms:learn | lms:courses:manage,/lms,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/lms/live-sessions,lms,lms.controller.ts,createLiveSession,122,ALL_PERM,lms:courses:manage,/lms,NONE,NONE,NONE,CONSUMED
+PATCH,/api/v1/lms/locale-preference,lms,lms.controller.ts,updateLocale,176,AUTH_SELF,authenticated,/lms,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/lms/overview,lms,lms.controller.ts,overview,46,ANY_PERM,lms:courses:manage | lms:learn | principal:dashboard:read,/lms,campusos_core,student_app,NONE,CONSUMED
+POST,/api/v1/lms/portfolios,lms,lms.controller.ts,addPortfolio,158,ANY_PERM,lms:learn | lms:courses:manage,/lms,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/lms/principal-dashboard,lms,lms.controller.ts,principalDashboard,52,ALL_PERM,principal:dashboard:read,/lms,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/lms/public-site/enquiry,lms,lms.controller.ts,submitPublicEnquiry,193,PUBLIC,*,/site,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/lms/public-site,lms,lms.controller.ts,getPublicSite,184,PUBLIC,*,/site,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/lms/quiz-submissions/:id,lms,lms.controller.ts,getQuizSubmission,152,ANY_PERM,lms:courses:manage | lms:learn,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/lms/quizzes/:id/submissions,lms,lms.controller.ts,submitQuiz,141,ANY_PERM,lms:learn | lms:courses:manage | exams:cbt:attempt,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/lms/quizzes/:id/window-lock,lms,lms.controller.ts,lockQuiz,134,ALL_PERM,lms:courses:manage,/lms,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/lms/quizzes,lms,lms.controller.ts,createQuiz,128,ALL_PERM,lms:courses:manage,/lms,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/lms/resources,lms,lms.controller.ts,addResource,70,ALL_PERM,lms:courses:manage,/lms,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/lms/submissions/:id/grade,lms,lms.controller.ts,gradeSubmission,116,ALL_PERM,lms:courses:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/lms/submissions/:id,lms,lms.controller.ts,getSubmissionById,110,ANY_PERM,lms:courses:manage | lms:learn,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/lms/units,lms,lms.controller.ts,addUnit,64,ALL_PERM,lms:courses:manage,/lms,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/migration/data-quality,migration,migration.controller.ts,dataQuality,41,ANY_PERM,migration:manage | students:read,/migration,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/migration/exports,migration,migration.controller.ts,createExport,121,ALL_PERM,tenant:export:run,/migration,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/migration/jobs/:id/commit,migration,migration.controller.ts,commit,74,ALL_PERM,migration:manage,/migration,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/migration/jobs/:id/dry-run,migration,migration.controller.ts,dryRun,63,ALL_PERM,migration:manage,/migration,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/migration/jobs/:id/rollback,migration,migration.controller.ts,rollback,85,ALL_PERM,migration:manage,/migration,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/migration/jobs/:id,migration,migration.controller.ts,jobDetails,57,ALL_PERM,migration:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/migration/jobs/parse,migration,migration.controller.ts,parseJob,47,ALL_PERM,migration:manage,/migration,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/migration/merges/:id/rollback,migration,migration.controller.ts,rollbackMerge,111,ALL_PERM,migration:manage,/migration,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/migration/merges/commit,migration,migration.controller.ts,commitMerge,101,ALL_PERM,migration:manage,/migration,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/migration/merges/preview,migration,migration.controller.ts,previewMerge,95,ALL_PERM,migration:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/migration/overview,migration,migration.controller.ts,overview,35,ANY_PERM,migration:manage | tenant:export:run,/migration,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/alumni/events,operations,operations.controller.ts,createAlumniEvent,159,ALL_PERM,operations:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/assets,operations,operations.controller.ts,registerAsset,101,ALL_PERM,operations:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/canteen/items,operations,operations.controller.ts,createCanteenItem,141,ALL_PERM,operations:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/canteen/orders,operations,operations.controller.ts,placeOrder,147,ANY_PERM,operations:manage | students:read | family:children:read,/operations,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/operations/clinic/visits,operations,operations.controller.ts,listClinic,135,ANY_PERM,operations:clinic:manage | students:health:read,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/clinic/visits,operations,operations.controller.ts,recordClinic,125,ANY_PERM,operations:clinic:manage | students:health:write,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/facilities/bookings,operations,operations.controller.ts,bookFacility,153,ANY_PERM,operations:facilities:book | operations:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/front-office,operations,operations.controller.ts,logFrontOffice,107,ALL_PERM,operations:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/operations/hostel/allocations,operations,operations.controller.ts,allocateBed,83,ALL_PERM,operations:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/hostel/rooms,operations,operations.controller.ts,createHostelRoom,77,ALL_PERM,operations:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/inventory/items,operations,operations.controller.ts,createItem,89,ALL_PERM,operations:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/inventory/movements,operations,operations.controller.ts,moveStock,95,ALL_PERM,operations:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/library/books,operations,operations.controller.ts,createBook,55,ALL_PERM,operations:library:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/library/loans/:id/return,operations,operations.controller.ts,returnLoan,71,ALL_PERM,operations:library:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/library/loans,operations,operations.controller.ts,issueLoan,61,ALL_PERM,operations:library:manage,/operations,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/operations/overview,operations,operations.controller.ts,overview,49,ANY_PERM,operations:library:manage | operations:manage | operations:clinic:manage | operations:facilities:book,/operations,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/operations/visitors/:id/checkout,operations,operations.controller.ts,checkoutVisitor,119,ALL_PERM,operations:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/operations/visitors/checkin,operations,operations.controller.ts,checkinVisitor,113,ALL_PERM,operations:manage,/operations,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/support-access/:id/approve,platform,support-access.controller.ts,approveGrant,40,ALL_PERM,platform:impersonation:approve,/security,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/support-access/:id/assume,platform,support-access.controller.ts,assumeGrant,60,ALL_PERM,platform:impersonation:request,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/support-access/:id/revoke,platform,support-access.controller.ts,revokeGrant,50,ALL_PERM,platform:impersonation:approve,/security,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/support-access/requests,platform,support-access.controller.ts,requestAccess,15,ALL_PERM,platform:impersonation:request,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/support-access,platform,support-access.controller.ts,listGrants,34,ANY_PERM,platform:impersonation:approve | platform:impersonation:request | org:manage | audit:read,/security | /super-admin,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/saas/branding,saas,saas.controller.ts,getBranding,211,AUTH_SELF,authenticated,/billing,NONE,NONE,NONE,CONSUMED
+PUT,/api/v1/saas/branding,saas,saas.controller.ts,updateBranding,217,ALL_PERM,org:manage,/billing,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/saas/domains/:id/verify,saas,saas.controller.ts,verifyDomain,205,ALL_PERM,org:manage,/billing,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/saas/domains,saas,saas.controller.ts,listDomains,189,ANY_PERM,org:manage | schools:manage | audit:read | platform:tenants:manage,/billing,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/saas/domains,saas,saas.controller.ts,registerDomain,195,ALL_PERM,org:manage,/billing,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/saas/feature-flags,saas,saas.controller.ts,listFlags,227,ANY_PERM,org:manage | school:setup:manage | schools:manage | platform:flags:manage | platform:tenants:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/saas/invoices,saas,saas.controller.ts,myInvoices,157,ANY_PERM,org:manage | schools:manage | finance:ledger:read | audit:read | platform:tenants:manage,/billing,NONE,NONE,NONE,CONSUMED
+PATCH,/api/v1/saas/organization,saas,saas.controller.ts,updateOrgProfile,179,ALL_PERM,org:manage,/billing,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/saas/plans,saas,saas.controller.ts,listPlans,54,PUBLIC,*,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/saas/subscription,saas,saas.controller.ts,mySubscription,151,ANY_PERM,org:manage | schools:manage | finance:ledger:read | audit:read | platform:tenants:manage,/billing,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/saas/usage,saas,saas.controller.ts,myUsage,163,ANY_PERM,org:manage | schools:manage | finance:ledger:read | audit:read | platform:tenants:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/saas/usage,saas,saas.controller.ts,recordUsage,169,ALL_PERM,org:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/status,saas,saas.controller.ts,publicStatus,48,PUBLIC,*,/status,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/super-admin/credit-notes,saas,saas.controller.ts,issueCreditNote,111,ALL_PERM,platform:plans:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/super-admin/feature-flags,saas,saas.controller.ts,upsertFlag,121,ALL_PERM,platform:flags:manage,/super-admin,NONE,NONE,NONE,CONSUMED
+PATCH,/api/v1/super-admin/incidents/:id,saas,saas.controller.ts,updateIncident,140,ALL_PERM,platform:incidents:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/super-admin/incidents,saas,saas.controller.ts,createIncident,131,ALL_PERM,platform:incidents:manage,/super-admin,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/super-admin/invoices,saas,saas.controller.ts,issueInvoice,101,ALL_PERM,platform:plans:manage,/super-admin,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/super-admin/overview,saas,saas.controller.ts,overview,60,ALL_PERM,platform:tenants:manage,/super-admin,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/super-admin/plans,saas,saas.controller.ts,createPlan,66,ALL_PERM,platform:plans:manage,/super-admin,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/super-admin/subscriptions/:organizationId/transition,saas,saas.controller.ts,transitionSubscription,86,ALL_PERM,platform:tenants:manage,/super-admin,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/super-admin/subscriptions/assign,saas,saas.controller.ts,assignSubscription,76,ALL_PERM,platform:plans:manage,/super-admin,NONE,NONE,NONE,CONSUMED
+PATCH,/api/v1/support/tickets/:id,saas,support-tickets.controller.ts,updateTicket,35,ANY_PERM,support:tickets:manage | org:manage | platform:tenants:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/support/tickets,saas,support-tickets.controller.ts,listTickets,29,AUTH_SELF,authenticated,/billing | /help | /super-admin,campusos_core,parent_app | teacher_app,NONE,CONSUMED
+POST,/api/v1/support/tickets,saas,support-tickets.controller.ts,createTicket,15,AUTH_SELF,authenticated,/billing | /help | /super-admin,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/setup/academic-years,school-setup,school-setup.controller.ts,createAcademicYear,91,ALL_PERM,school:setup:manage,/setup,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/setup/buildings,school-setup,school-setup.controller.ts,createBuilding,71,ALL_PERM,campus:setup:manage,/setup,NONE,NONE,NONE,CONSUMED
+PUT,/api/v1/setup/campus-policies,school-setup,school-setup.controller.ts,upsertCampusPolicy,172,ALL_PERM,campus:setup:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/setup/curriculum-frameworks,school-setup,school-setup.controller.ts,createCurriculum,135,ALL_PERM,school:setup:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/setup/custom-forms,school-setup,school-setup.controller.ts,createCustomForm,147,ALL_PERM,school:setup:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/setup/delegations,school-setup,school-setup.controller.ts,createDelegation,162,ALL_PERM,roles:delegate,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/setup/grades,school-setup,school-setup.controller.ts,createGrade,113,ALL_PERM,school:setup:manage,/setup,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/setup/holidays,school-setup,school-setup.controller.ts,createHoliday,107,ALL_PERM,campus:setup:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/setup/houses,school-setup,school-setup.controller.ts,createHouse,129,ALL_PERM,school:setup:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+PUT,/api/v1/setup/numbering-rules,school-setup,school-setup.controller.ts,upsertNumbering,153,ALL_PERM,school:setup:manage,/setup,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/setup/overview,school-setup,school-setup.controller.ts,overview,55,ANY_PERM,org:manage | schools:manage | school:setup:manage | campus:setup:manage | academics:timetable:manage | academics:curriculum:manage | academics:attendance:mark | admissions:manage | students:read | principal:dashboard:read,/erp | /finance | /setup,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/setup/rooms,school-setup,school-setup.controller.ts,createRoom,81,ALL_PERM,campus:setup:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+PUT,/api/v1/setup/school-profile,school-setup,school-setup.controller.ts,upsertProfile,61,ALL_PERM,school:setup:manage,/setup,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/setup/sections,school-setup,school-setup.controller.ts,createSection,119,ALL_PERM,campus:setup:manage,/setup,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/setup/subjects,school-setup,school-setup.controller.ts,createSubject,141,ALL_PERM,school:setup:manage,/setup,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/setup/terms,school-setup,school-setup.controller.ts,createTerm,101,ALL_PERM,school:setup:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/students/:id/360,students,students.controller.ts,getStudent360,71,ANY_PERM,students:read | family:children:read | student:self:read,/portal | /students,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/students/:id/addresses,students,students.controller.ts,addAddress,99,ANY_PERM,students:write | family:children:read,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/:id/authorized-pickups,students,students.controller.ts,addAuthorizedPickup,121,ANY_PERM,students:write | family:children:read,/students,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/students/:id/certificates,students,students.controller.ts,issueCertificate,344,ALL_PERM,students:certificates:issue,/students,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/students/:id/consent-gated-profile,students,students.controller.ts,checkConsentGated,203,ANY_PERM,students:read | family:children:read,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/:id/consents/grant,students,students.controller.ts,grantConsent,181,ANY_PERM,students:consent:manage | family:children:read,/portal | /students,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/students/:id/consents/withdraw,students,students.controller.ts,withdrawConsent,192,ANY_PERM,students:consent:manage | family:children:read,/portal | /students,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/students/:id/discipline,students,students.controller.ts,logDiscipline,235,ANY_PERM,students:write | academics:attendance:mark | students:safeguarding:write,/students,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/students/:id/documents,students,students.controller.ts,uploadDoc,132,ANY_PERM,students:write | admissions:manage | family:children:read,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/:id/gate-passes,students,students.controller.ts,issueGatePass,257,ALL_PERM,students:gatepass:manage,/students,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/students/:id/guardians,students,students.controller.ts,linkGuardian,110,ALL_PERM,students:write,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+GET,/api/v1/students/:id/health,students,students.controller.ts,getHealth,154,ANY_PERM,students:health:read | family:children:read,/students,NONE,NONE,NONE,CONSUMED
+PUT,/api/v1/students/:id/health,students,students.controller.ts,upsertHealth,160,ANY_PERM,students:health:write | family:children:read,/students,NONE,NONE,NONE,CONSUMED
+PUT,/api/v1/students/:id/identifiers,students,students.controller.ts,upsertIdentifier,88,ALL_PERM,students:write,/students,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/students/:id/interventions,students,students.controller.ts,logIntervention,246,ANY_PERM,students:write | academics:attendance:mark | students:safeguarding:write,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+PATCH,/api/v1/students/:id/profile,students,students.controller.ts,updateProfile,77,ALL_PERM,students:write,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/:id/transfers,students,students.controller.ts,requestTransfer,278,ALL_PERM,students:transfer:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/certificates/:certId/revoke,students,students.controller.ts,revokeCertificate,355,ALL_PERM,students:certificates:issue,/students,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/students/certificates/verify,students,students.controller.ts,verifyCertificatePublic,53,PUBLIC,*,/students,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/students/documents/:docId/verify,students,students.controller.ts,verifyDoc,143,ANY_PERM,students:write | admissions:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/gate-passes/verify,students,students.controller.ts,verifyGatePass,268,ALL_PERM,students:gatepass:manage,/students,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/students/overview,students,students.controller.ts,overview,65,ANY_PERM,students:read | family:children:read | student:self:read,/erp | /portal | /students,campusos_core,NONE,NONE,CONSUMED
+POST,/api/v1/students/privacy/dsr/:dsrId/resolve,students,students.controller.ts,resolveDsr,224,ALL_PERM,privacy:dsr:approve,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/privacy/dsr,students,students.controller.ts,createDsr,214,ANY_PERM,students:consent:manage | family:children:read | students:read,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/privacy/notices,students,students.controller.ts,publishNotice,171,ALL_PERM,school:setup:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/rollover/:batchId/commit,students,students.controller.ts,commitRollover,324,ALL_PERM,students:rollover:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/rollover/:batchId/undo,students,students.controller.ts,undoRollover,334,ALL_PERM,students:rollover:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/rollover/dry-run,students,students.controller.ts,dryRunRollover,314,ALL_PERM,students:rollover:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/transfers/:transferId/approve-receiving,students,students.controller.ts,approveTransferReceiving,289,ALL_PERM,students:transfer:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/students/transfers/:transferId/complete,students,students.controller.ts,completeTransfer,299,ALL_PERM,students:transfer:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/tenancy/campuses,tenancy,tenancy.controller.ts,createCampus,58,ALL_PERM,campus:setup:manage,/security,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/tenancy/hierarchy,tenancy,tenancy.controller.ts,hierarchy,38,ANY_PERM,org:manage | schools:manage | schools:create | school:setup:manage | campus:setup:manage | users:manage | audit:read | principal:dashboard:read | admissions:manage | students:read | academics:attendance:mark | hr:staff:manage | finance:ledger:read | transport:trips:monitor | operations:manage | platform:tenants:manage,/extensions | /security,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/tenancy/invitations/accept,tenancy,tenancy.controller.ts,acceptInvitation,86,PUBLIC,*,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/tenancy/invitations,tenancy,tenancy.controller.ts,createInvitation,72,ALL_PERM,users:manage,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/tenancy/schools,tenancy,tenancy.controller.ts,createSchool,44,ALL_PERM,schools:create,/security,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/transport/assignments,transport,transport.controller.ts,assignStudent,61,ALL_PERM,transport:fleet:manage,/transport,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/transport/incidents,transport,transport.controller.ts,triggerIncident,103,ANY_PERM,transport:trip:run | transport:trips:monitor,/transport,campusos_core,driver_app,NONE,CONSUMED
+POST,/api/v1/transport/maintenance,transport,transport.controller.ts,logMaintenance,113,ALL_PERM,transport:fleet:manage,/transport,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/transport/overview,transport,transport.controller.ts,overview,37,ANY_PERM,transport:fleet:manage | transport:trips:monitor | transport:trip:run,/transport,campusos_core,driver_app,NONE,CONSUMED
+GET,/api/v1/transport/portal,transport,transport.controller.ts,portalView,43,ANY_PERM,family:transport:read | family:children:read,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/transport/routes,transport,transport.controller.ts,createRoute,55,ALL_PERM,transport:fleet:manage,/transport,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/transport/trips/:id/boarding,transport,transport.controller.ts,recordBoarding,86,ANY_PERM,transport:trip:run | transport:trips:monitor,/transport,campusos_core,driver_app,NONE,CONSUMED
+POST,/api/v1/transport/trips/:id/complete,transport,transport.controller.ts,completeTrip,97,ANY_PERM,transport:trip:run | transport:trips:monitor,NONE,NONE,NONE,NONE,API_ONLY_NO_UI_CONSUMER
+POST,/api/v1/transport/trips/:id/gps,transport,transport.controller.ts,recordGps,80,ANY_PERM,transport:trip:run | transport:trips:monitor,/transport,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/transport/trips/start,transport,transport.controller.ts,startTrip,70,ANY_PERM,transport:trip:run | transport:trips:monitor,/transport,campusos_core,driver_app,NONE,CONSUMED
+POST,/api/v1/transport/vehicles,transport,transport.controller.ts,createVehicle,49,ALL_PERM,transport:fleet:manage,/transport,NONE,NONE,NONE,CONSUMED
