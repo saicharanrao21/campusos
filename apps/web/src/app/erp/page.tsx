@@ -309,7 +309,16 @@ export default function ErpDashboardPage() {
     { id: 'q-lms', label: 'LMS & Live', subtitle: 'Courses & quiz', tone: 'pink', href: '/lms', icon: <BookOpen size={20} /> },
     { id: 'q-comm', label: 'Comm Hub', subtitle: 'DLT & failover', tone: 'sky', href: '/communications', icon: <Mail size={20} /> },
     { id: 'q-anl', label: 'BI & Safe AI', subtitle: 'ADR-010 helper', tone: 'orange', href: '/analytics', icon: <BarChart3 size={20} /> },
-    { id: 'q-help', label: 'Help & Tickets', subtitle: 'KB & SLA desk', tone: 'lavender', href: '/help', icon: <HelpCircle size={20} /> },
+    { id: 'q-ws', label: 'Role Workspaces', subtitle: '26 live dashboards', tone: 'blue', href: '/workspaces', icon: <Users size={20} /> },
+    { id: 'q-ext', label: 'Groups & 39 Roles', subtitle: 'PTM, Survey, PR/PO', tone: 'purple', href: '/extensions', icon: <ShieldCheck size={20} /> },
+    { id: 'q-setup', label: 'School Setup', subtitle: 'AY, grades & rooms', tone: 'peach', href: '/setup', icon: <Wrench size={20} /> },
+    { id: 'q-int', label: 'Integrations Hub', subtitle: 'Biometrics & Tally', tone: 'yellow', href: '/integrations', icon: <Sparkles size={20} /> },
+    { id: 'q-mig', label: 'Migration Studio', subtitle: 'CSV/XLSX & exit', tone: 'sky', href: '/migration', icon: <BarChart3 size={20} /> },
+    { id: 'q-cmp', label: 'Compliance & DR', subtitle: 'DPDP, KMS, restore', tone: 'pink', href: '/compliance', icon: <ShieldCheck size={20} /> },
+    { id: 'q-sec', label: 'Security & Audit', subtitle: 'MFA & immutable log', tone: 'lavender', href: '/security', icon: <ShieldCheck size={20} /> },
+    { id: 'q-bill', label: 'Billing & Domains', subtitle: 'GST & white-label', tone: 'mint', href: '/billing', icon: <IndianRupee size={20} /> },
+    { id: 'q-sa', label: 'Super Admin', subtitle: 'SaaS & adapters', tone: 'purple', href: '/super-admin', icon: <ShieldCheck size={20} /> },
+    { id: 'q-help', label: 'Help & Tickets', subtitle: 'KB & SLA desk', tone: 'aqua', href: '/help', icon: <HelpCircle size={20} /> },
   ];
 
   const activeCampusLabel =

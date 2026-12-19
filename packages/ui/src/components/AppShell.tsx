@@ -1,12 +1,36 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 import {
+  Activity,
+  BarChart3,
   Bell,
+  BookOpen,
+  Building2,
+  Bus,
+  CalendarClock,
+  ChevronDown,
   ChevronRight,
+  CreditCard,
+  DatabaseBackup,
+  FileSpreadsheet,
+  GraduationCap,
+  HeartHandshake,
   HelpCircle,
+  Home,
+  IndianRupee,
   LayoutDashboard,
+  LayoutGrid,
+  LogIn,
+  Mail,
   Menu,
+  Palette,
+  Plug,
   Search,
+  Settings,
+  ShieldCheck,
   UserCircle2,
+  UserPlus,
+  Users,
+  Wrench,
   X,
 } from 'lucide-react';
 
@@ -39,27 +63,81 @@ export interface AppShellProps {
   children: React.ReactNode;
 }
 
-const MODULE_SWITCHER_LINKS = [
-  { href: '/erp', label: 'ERP Dashboard' },
-  { href: '/admissions', label: 'Admissions CRM' },
-  { href: '/students', label: 'Students 360' },
-  { href: '/attendance', label: 'Attendance & Timetable' },
-  { href: '/finance', label: 'Fees & Finance' },
-  { href: '/exams', label: 'Exams & Report Cards' },
-  { href: '/communications', label: 'Communication Hub' },
-  { href: '/hr', label: 'HR & Payroll' },
-  { href: '/transport', label: 'Transport' },
-  { href: '/operations', label: 'Operations & Library' },
-  { href: '/lms', label: 'LMS & Portals' },
-  { href: '/analytics', label: 'Analytics & Safe AI' },
-  { href: '/integrations', label: 'Integrations Hub' },
-  { href: '/compliance', label: 'Compliance & DR' },
-  { href: '/setup', label: 'School Setup' },
-  { href: '/security', label: 'Tenant Security' },
-  { href: '/billing', label: 'Billing & Domains' },
-  { href: '/super-admin', label: 'Super Admin' },
-  { href: '/help', label: 'Help, KB & AI' },
-] as const;
+interface GlobalNavLink {
+  href: string;
+  label: string;
+  badge?: string;
+  icon: React.ReactNode;
+}
+
+interface GlobalNavGroup {
+  id: string;
+  title: string;
+  links: readonly GlobalNavLink[];
+}
+
+export const GLOBAL_ERP_NAV_GROUPS: readonly GlobalNavGroup[] = [
+  {
+    id: 'core',
+    title: 'Core & Roles',
+    links: [
+      { href: '/', label: 'CampusOS Hub', icon: <Home size={15} aria-hidden="true" /> },
+      { href: '/erp', label: 'Admin ERP Dashboard', badge: 'ERP', icon: <LayoutGrid size={15} aria-hidden="true" /> },
+      { href: '/workspaces', label: 'Role Workspaces', badge: '26', icon: <Users size={15} aria-hidden="true" /> },
+      { href: '/extensions', label: 'Groups, Roles & Workflows', badge: '39', icon: <Settings size={15} aria-hidden="true" /> },
+      { href: '/super-admin', label: 'Super Admin & Adapters', badge: 'SaaS', icon: <ShieldCheck size={15} aria-hidden="true" /> },
+    ],
+  },
+  {
+    id: 'academics',
+    title: 'Academics & Students',
+    links: [
+      { href: '/setup', label: 'School Setup & Years', icon: <Settings size={15} aria-hidden="true" /> },
+      { href: '/admissions', label: 'Admissions CRM', icon: <UserPlus size={15} aria-hidden="true" /> },
+      { href: '/students', label: 'Students 360 & Health', icon: <Users size={15} aria-hidden="true" /> },
+      { href: '/attendance', label: 'Attendance & Timetable', icon: <CalendarClock size={15} aria-hidden="true" /> },
+      { href: '/exams', label: 'Exams, CBT & HPC', icon: <GraduationCap size={15} aria-hidden="true" /> },
+      { href: '/lms', label: 'LMS & Live Classes', icon: <BookOpen size={15} aria-hidden="true" /> },
+    ],
+  },
+  {
+    id: 'ops',
+    title: 'Finance, HR & Ops',
+    links: [
+      { href: '/finance', label: 'Fees & Double-Entry', icon: <IndianRupee size={15} aria-hidden="true" /> },
+      { href: '/hr', label: 'HR & Payroll', icon: <Users size={15} aria-hidden="true" /> },
+      { href: '/transport', label: 'Transport & Live GPS', icon: <Bus size={15} aria-hidden="true" /> },
+      { href: '/operations', label: 'Library, Hostel & Canteen', icon: <Wrench size={15} aria-hidden="true" /> },
+      { href: '/communications', label: 'Communication Hub', icon: <Mail size={15} aria-hidden="true" /> },
+    ],
+  },
+  {
+    id: 'platform',
+    title: 'Data, Security & Adapters',
+    links: [
+      { href: '/analytics', label: 'BI Analytics & Safe AI', icon: <BarChart3 size={15} aria-hidden="true" /> },
+      { href: '/migration', label: 'Migration & Exports', icon: <FileSpreadsheet size={15} aria-hidden="true" /> },
+      { href: '/integrations', label: 'Integrations & Edge', icon: <Plug size={15} aria-hidden="true" /> },
+      { href: '/compliance', label: 'Compliance, KMS & DR', icon: <DatabaseBackup size={15} aria-hidden="true" /> },
+      { href: '/billing', label: 'SaaS Billing & Domains', icon: <CreditCard size={15} aria-hidden="true" /> },
+      { href: '/security', label: 'Tenant Security & Audit', icon: <ShieldCheck size={15} aria-hidden="true" /> },
+    ],
+  },
+  {
+    id: 'portals',
+    title: 'Portals, Help & UI Kit',
+    links: [
+      { href: '/portal', label: 'Parent & Applicant Portal', icon: <HeartHandshake size={15} aria-hidden="true" /> },
+      { href: '/site', label: 'Public School Site', icon: <Building2 size={15} aria-hidden="true" /> },
+      { href: '/help', label: 'Help, KB & Safe AI', icon: <HelpCircle size={15} aria-hidden="true" /> },
+      { href: '/status', label: 'Platform Status', icon: <Activity size={15} aria-hidden="true" /> },
+      { href: '/design-system', label: 'SchoolOne UI Kit', icon: <Palette size={15} aria-hidden="true" /> },
+      { href: '/login', label: 'Sign In & Onboard', icon: <LogIn size={15} aria-hidden="true" /> },
+    ],
+  },
+];
+
+const ALL_MODULE_LINKS = GLOBAL_ERP_NAV_GROUPS.flatMap((g) => g.links);
 
 export function AppShell({
   brandTitle = 'CampusOS',
@@ -80,6 +158,31 @@ export function AppShell({
   const mainId = useId();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [moduleFilter, setModuleFilter] = useState('');
+  const [currentPath, setCurrentPath] = useState('');
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    core: true,
+    academics: true,
+    ops: true,
+    platform: true,
+    portals: false,
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setCurrentPath(window.location.pathname);
+    }
+  }, []);
+
+  const filteredGroups = useMemo(() => {
+    const q = moduleFilter.trim().toLowerCase();
+    if (!q) return GLOBAL_ERP_NAV_GROUPS;
+    return GLOBAL_ERP_NAV_GROUPS.map((g) => ({
+      ...g,
+      links: g.links.filter((l) => `${l.label} ${l.href} ${g.title}`.toLowerCase().includes(q)),
+    })).filter((g) => g.links.length > 0);
+  }, [moduleFilter]);
+
   const mobileSlice = navItems.slice(0, 4);
 
   return (
@@ -155,6 +258,18 @@ export function AppShell({
           </div>
 
           <nav aria-label="Primary sections" style={{ display: 'grid', gap: 4, padding: '0 10px' }}>
+            <div
+              style={{
+                fontSize: 10.5,
+                fontWeight: 800,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--cos-text-secondary)',
+                padding: '4px 10px 2px',
+              }}
+            >
+              This Page
+            </div>
             {navItems.map((item) => {
               const active = item.id === activeNavId;
               return (
@@ -193,12 +308,134 @@ export function AppShell({
             })}
           </nav>
 
+          <div style={{ borderTop: '1px solid var(--cos-border)', margin: '4px 12px 0', paddingTop: 10 }}>
+            <div
+              style={{
+                fontSize: 10.5,
+                fontWeight: 800,
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                color: 'var(--cos-text-secondary)',
+                padding: '0 4px 6px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <span>All Modules ({ALL_MODULE_LINKS.length})</span>
+              <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--cos-brand-700)' }}>39 Roles</span>
+            </div>
+            <input
+              type="search"
+              aria-label="Filter ERP modules"
+              value={moduleFilter}
+              onChange={(e) => setModuleFilter(e.target.value)}
+              placeholder="Filter modules, roles, adapters…"
+              style={{
+                width: '100%',
+                minHeight: 38,
+                borderRadius: 10,
+                border: '1px solid var(--cos-border)',
+                padding: '0 10px',
+                fontSize: 12.5,
+                marginBottom: 8,
+                background: 'var(--cos-canvas)',
+                color: 'var(--cos-text-primary)',
+              }}
+            />
+            <nav aria-label="All CampusOS modules" style={{ display: 'grid', gap: 6 }}>
+              {filteredGroups.map((group) => {
+                const isOpen = moduleFilter.trim().length > 0 || (openGroups[group.id] ?? true);
+                return (
+                  <div key={group.id} style={{ display: 'grid', gap: 2 }}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenGroups((prev) => ({ ...prev, [group.id]: !(prev[group.id] ?? true) }))}
+                      aria-expanded={isOpen}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        width: '100%',
+                        padding: '6px 8px',
+                        minHeight: 34,
+                        border: 'none',
+                        borderRadius: 8,
+                        background: 'transparent',
+                        cursor: 'pointer',
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        color: 'var(--cos-brand-700)',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <span>{group.title}</span>
+                      {isOpen ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
+                    </button>
+                    {isOpen ? (
+                      <div style={{ display: 'grid', gap: 2, paddingLeft: 4 }}>
+                        {group.links.map((mod) => {
+                          const isCurrent = currentPath === mod.href;
+                          return (
+                            <a
+                              key={mod.href}
+                              href={mod.href}
+                              aria-current={isCurrent ? 'page' : undefined}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: 8,
+                                padding: '7px 10px',
+                                minHeight: 36,
+                                borderRadius: 9,
+                                textDecoration: 'none',
+                                fontSize: 12.5,
+                                fontWeight: isCurrent ? 800 : 600,
+                                background: isCurrent ? 'var(--cos-brand-100)' : 'transparent',
+                                color: isCurrent ? 'var(--cos-brand-700)' : '#374151',
+                              }}
+                            >
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                                <span style={{ color: isCurrent ? 'var(--cos-brand-700)' : '#6d5ef8', display: 'inline-flex', flexShrink: 0 }}>
+                                  {mod.icon}
+                                </span>
+                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {mod.label}
+                                </span>
+                              </span>
+                              {mod.badge ? (
+                                <span
+                                  style={{
+                                    fontSize: 10,
+                                    borderRadius: 999,
+                                    padding: '1px 6px',
+                                    background: isCurrent ? 'var(--cos-brand-600)' : '#eef0ff',
+                                    color: isCurrent ? '#ffffff' : 'var(--cos-brand-700)',
+                                    fontWeight: 800,
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  {mod.badge}
+                                </span>
+                              ) : null}
+                            </a>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </nav>
+          </div>
+
           <div
             style={{
               marginTop: 'auto',
               display: 'grid',
               gap: 10,
-              padding: '0 12px',
+              padding: '10px 12px 0',
             }}
           >
             <div
@@ -258,7 +495,7 @@ export function AppShell({
                 onClick={() => setSwitcherOpen((o) => !o)}
               >
                 <LayoutDashboard size={17} aria-hidden="true" />
-                <span>Modules</span>
+                <span>Modules ({ALL_MODULE_LINKS.length})</span>
               </button>
               {switcherOpen ? (
                 <div
@@ -269,16 +506,18 @@ export function AppShell({
                     position: 'absolute',
                     top: 56,
                     right: 0,
-                    width: 'min(420px, 92vw)',
+                    width: 'min(520px, 94vw)',
+                    maxHeight: '72vh',
+                    overflowY: 'auto',
                     zIndex: 70,
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
                     gap: 6,
                     padding: 12,
                     boxShadow: '0 16px 36px rgba(16, 27, 53, 0.18)',
                   }}
                 >
-                  {MODULE_SWITCHER_LINKS.map((mod) => (
+                  {ALL_MODULE_LINKS.map((mod) => (
                     <a
                       key={mod.href}
                       href={mod.href}
@@ -287,11 +526,13 @@ export function AppShell({
                         justifyContent: 'flex-start',
                         minHeight: 40,
                         borderRadius: 8,
-                        fontSize: 13,
+                        fontSize: 12.5,
                         padding: '0 10px',
+                        gap: 8,
                       }}
                     >
-                      {mod.label}
+                      <span style={{ color: '#6d5ef8', display: 'inline-flex' }}>{mod.icon}</span>
+                      <span>{mod.label}</span>
                     </a>
                   ))}
                 </div>

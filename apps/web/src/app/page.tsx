@@ -105,10 +105,10 @@ export default function HomePage() {
   const surfaces: SurfaceEntry[] = useMemo(
     () => [
       { href: '/erp', category: 'admin', title: t.erpTitle, subtitle: 'Principal & Office', description: 'SchoolOne-styled live Admin cockpit with KPI strip, 12 pastel quick tiles, rapid 40-student attendance, early-warning radar & audit feed.', badge: 'Admin Live', tone: 'lavender', icon: <LayoutGrid size={20} aria-hidden="true" /> },
-      { href: '/workspaces', category: 'admin', title: t.workspacesTitle, subtitle: '21 Role Dashboards', description: 'Focused workspaces for Principal, Coordinator, Admissions, Front Desk, Accountant, HR, Teacher, Librarian, Fleet, Nurse, Warden, Canteen, Auditor & Support.', badge: '21 Roles', tone: 'blue', icon: <Users size={20} aria-hidden="true" /> },
-      { href: '/super-admin', category: 'security', title: t.superAdminTitle, subtitle: 'Platform SaaS', description: 'Multi-tenant organizations, subscription plans, consented support access, SLA tickets & honest integration readiness matrix.', badge: 'Super Admin', tone: 'purple', icon: <ShieldCheck size={20} aria-hidden="true" /> },
+      { href: '/workspaces', category: 'admin', title: t.workspacesTitle, subtitle: '26 Role Dashboards', description: 'Focused workspaces for all 26 staff, academic, ops, audit & support roles (ROLE-002..ROLE-039) with live permission-scoped counts & queues.', badge: '26 Roles', tone: 'blue', icon: <Users size={20} aria-hidden="true" /> },
+      { href: '/super-admin', category: 'security', title: t.superAdminTitle, subtitle: 'SaaS & Adapters', description: 'Multi-tenant organizations, subscription plans, adapters & keys matrix, outbox DLQ replay, consented support access & SLA tickets.', badge: 'Super Admin', tone: 'purple', icon: <ShieldCheck size={20} aria-hidden="true" /> },
       { href: '/portal', category: 'portal', title: t.portalTitle, subtitle: 'Multi-child & Apply', description: 'Parent dashboard with live bus map SVG, QR receipts, DPDP consents, canteen meal orders & live online admission tracker.', badge: 'Family Portal', tone: 'mint', icon: <HeartHandshake size={20} aria-hidden="true" /> },
-      { href: '/extensions', category: 'admin', title: 'Groups, Roles & Workflows', subtitle: '34 Roles · PTM · PR/PO', description: 'School groups, 34 operational role profiles + custom role cloning, PTM slots, surveys, HR recruitment & PR/PO/GRN procurement.', badge: 'Extended', tone: 'purple', icon: <Settings size={20} aria-hidden="true" /> },
+      { href: '/extensions', category: 'admin', title: 'Groups, Roles & Workflows', subtitle: '39 Roles · PTM · PR/PO', description: 'School groups, 39 operational role profiles + custom role cloning, PTM slots, surveys, HR recruitment & PR/PO/GRN procurement.', badge: '39 Roles', tone: 'purple', icon: <Settings size={20} aria-hidden="true" /> },
       { href: '/site', category: 'portal', title: t.publicSiteTitle, subtitle: 'Public Microsite', description: 'Custom-branded public school website with live campus/grade discovery and direct admissions enquiry CRM intake.', badge: 'Public Site', tone: 'sky', icon: <Building2 size={20} aria-hidden="true" /> },
       { href: '/login', category: 'security', title: 'Sign In & Onboard', subtitle: 'Auth + TOTP MFA', description: 'Database-backed organization provisioning, password + TOTP MFA login, session revocation, and role-aware workspace routing.', badge: 'Auth Live', tone: 'blue', icon: <ShieldCheck size={20} aria-hidden="true" /> },
       { href: '/setup', category: 'academics', title: 'School Setup', subtitle: 'AY, Grades & Rooms', description: 'Configure academic years, terms, holidays, buildings, rooms, grades, campus sections, subjects, and numbering rules.', badge: 'Core', tone: 'peach', icon: <Settings size={20} aria-hidden="true" /> },
@@ -143,7 +143,7 @@ export default function HomePage() {
     });
   }, [categoryFilter, search, surfaces]);
 
-  const topQuickTiles: QuickAccessTileItem[] = visibleSurfaces.slice(0, 12).map((s) => ({
+  const topQuickTiles: QuickAccessTileItem[] = visibleSurfaces.map((s) => ({
     id: s.href,
     label: s.title,
     subtitle: s.subtitle,

@@ -632,7 +632,7 @@ export default function RoleWorkspacesPage() {
         { label: 'Hub', href: '/' },
         { label: 'Role Workspaces' },
       ]}
-      navItems={ROLE_WORKSPACES.slice(0, 12).map((w) => ({
+      navItems={ROLE_WORKSPACES.map((w) => ({
         id: w.id,
         label: w.label,
         icon: iconForWorkspace(w.id),

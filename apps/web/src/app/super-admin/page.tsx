@@ -56,14 +56,25 @@ interface InfraPayload {
 }
 
 const INTEGRATION_MATRIX = [
-  { id: 'int-db', provider: 'PostgreSQL 18.6 + FORCE RLS', notes: 'Core Multi-Tenancy', status: 'Active (Local)' },
-  { id: 'pay-razorpay', provider: 'Razorpay / Cashfree / PayU / PhonePe / BillDesk', notes: 'Fees & SaaS Billing (split settlement gated)', status: 'config_required' },
-  { id: 'sms-msg91', provider: 'MSG91 / Gupshup / Route Mobile / ValueFirst', notes: 'TRAI DLT SMS', status: 'config_required' },
-  { id: 'wa-meta', provider: 'Meta WhatsApp Cloud API / BSPs', notes: 'Official opt-in templates', status: 'config_required' },
-  { id: 'push-fcm', provider: 'FCM / APNs Push', notes: 'Android & iOS alerts', status: 'config_required' },
-  { id: 'maps-google', provider: 'Maps / AIS-140 GPS', notes: 'Transport live telemetry', status: 'config_required' },
-  { id: 'bio-zkteco', provider: 'ZKTeco / eSSL (.NET 10 Edge Agent)', notes: 'HMAC offline sync ready', status: 'adapter_ready' },
-  { id: 'acc-tally', provider: 'TallyPrime XML Bridge', notes: 'Export verified; LAN host pending', status: 'adapter_ready' },
+  { id: 'int-db', category: 'core', provider: 'PostgreSQL 18.6 + FORCE RLS (208 tables, 402 FKs)', notes: 'Core Multi-Tenancy · 22 reversible migrations', status: 'Active (Local)' },
+  { id: 'int-redis', category: 'core', provider: 'Redis 8.10.1 / Valkey', notes: 'Rate limiting & distributed SSE Pub/Sub fan-out', status: 'Active (Local)' },
+  { id: 'int-outbox', category: 'core', provider: 'Transactional Outbox + 16 Domain Consumers', notes: 'Two-phase SKIP LOCKED relay + DLQ replay + idempotency receipts', status: 'Active (Local)' },
+  { id: 'pay-razorpay', category: 'payments', provider: 'Razorpay PG', notes: 'Live HTTP v1/orders ready; split settlement gated KYC/RBI', status: 'config_required' },
+  { id: 'pay-cashfree', category: 'payments', provider: 'Cashfree Payments', notes: 'Live HTTP pg/orders ready; school fee & SaaS segregated', status: 'config_required' },
+  { id: 'pay-others', category: 'payments', provider: 'PayU / PhonePe PG / BillDesk', notes: 'Redirect-form sandbox contracts ready', status: 'config_required' },
+  { id: 'sms-msg91', category: 'sms_dlt', provider: 'MSG91 (TRAI DLT)', notes: 'Live HTTP flow v5 ready; DLT entity/templates required', status: 'config_required' },
+  { id: 'sms-others', category: 'sms_dlt', provider: 'Gupshup / Route Mobile / ValueFirst', notes: 'DLT catalog entries registered', status: 'config_required' },
+  { id: 'wa-meta', category: 'whatsapp', provider: 'Meta WhatsApp Cloud API', notes: 'Live Graph v21.0 template dispatch ready', status: 'config_required' },
+  { id: 'wa-others', category: 'whatsapp', provider: 'Gupshup BSP / AiSensy / Interakt', notes: 'Official opt-in BSPs only', status: 'config_required' },
+  { id: 'email-ses', category: 'email', provider: 'Amazon SES v2 (AWS SigV4)', notes: 'Zero-dep AWS4-HMAC-SHA256 HTTP send() ready', status: 'config_required' },
+  { id: 'email-others', category: 'email', provider: 'SendGrid / Postmark / SMTP Mailpit', notes: 'Live HTTP send() for SendGrid & Postmark', status: 'config_required' },
+  { id: 'storage-s3', category: 'storage', provider: 'S3 / MinIO / R2 (AWS SigV4)', notes: 'Tenant-prefixed AWS4-HMAC-SHA256 presigned URLs', status: 'config_required' },
+  { id: 'push-fcm', category: 'push', provider: 'Firebase Cloud Messaging (FCM) & APNs', notes: 'Device registration DB & API wired; certs required', status: 'config_required' },
+  { id: 'maps-google', category: 'maps_gps', provider: 'Google Maps / Mapbox / HERE / AIS-140', notes: 'Vector route map live; live tiles await key', status: 'config_required' },
+  { id: 'bio-zkteco', category: 'biometric', provider: 'ZKTeco / eSSL (.NET 10 Edge Agent)', notes: 'HMAC offline sync API verified; SDK/lab pending', status: 'adapter_ready' },
+  { id: 'acc-tally', category: 'accounting', provider: 'TallyPrime XML Bridge', notes: 'Export verified; LAN host pending', status: 'adapter_ready' },
+  { id: 'lms-video', category: 'video_lms', provider: 'Google Meet / Microsoft Teams / Zoom', notes: 'Meeting links stored; tenant OAuth keys required', status: 'config_required' },
+  { id: 'reg-udise', category: 'regulatory', provider: 'UDISE+ / CBSE / State Board Exports', notes: 'CSV schema exports ready; verify official board spec', status: 'gated_approval' },
 ];
 
 export default function SuperAdminPage() {
@@ -171,10 +182,16 @@ export default function SuperAdminPage() {
   const quickTiles: QuickAccessTileItem[] = [
     { id: 'sa-t', label: 'Organizations', subtitle: 'Multi-tenant RLS', tone: 'lavender', onClick: () => setTab('tenants'), icon: <Building size={20} /> },
     { id: 'sa-p', label: 'Plans & Billing', subtitle: 'SaaS entitlements', tone: 'mint', onClick: () => setTab('plans'), icon: <Flag size={20} /> },
+    { id: 'sa-i', label: 'Adapters & Keys', subtitle: '19+ live/gated', tone: 'peach', onClick: () => setTab('integrations'), icon: <SlidersHorizontal size={20} /> },
     { id: 'sa-s', label: 'Support Access', subtitle: 'Consented grants', tone: 'sky', onClick: () => setTab('security'), icon: <Shield size={20} /> },
     { id: 'sa-k', label: 'Tickets SLA', subtitle: 'Live queue', tone: 'pink', onClick: () => setTab('tickets'), icon: <LifeBuoy size={20} /> },
-    { id: 'sa-i', label: 'Integrations', subtitle: 'Honest key status', tone: 'peach', onClick: () => setTab('integrations'), icon: <SlidersHorizontal size={20} /> },
-    { id: 'sa-a', label: 'Apps Center', subtitle: '4 primary + archive', tone: 'purple', onClick: () => setTab('apps'), icon: <Smartphone size={20} /> },
+    { id: 'sa-a', label: 'Apps Center', subtitle: '4 primary APKs', tone: 'purple', onClick: () => setTab('apps'), icon: <Smartphone size={20} /> },
+    { id: 'sa-r', label: 'Roles & Groups', subtitle: '39 system + custom', tone: 'blue', href: '/extensions', icon: <Shield size={20} /> },
+    { id: 'sa-w', label: 'Role Workspaces', subtitle: '26 dashboards', tone: 'aqua', href: '/workspaces', icon: <Building size={20} /> },
+    { id: 'sa-ed', label: 'Biometric & Tally', subtitle: 'Edge sync & exports', tone: 'yellow', href: '/integrations', icon: <SlidersHorizontal size={20} /> },
+    { id: 'sa-cp', label: 'Compliance & DR', subtitle: 'DPDP, KMS, restore', tone: 'lime', href: '/compliance', icon: <Shield size={20} /> },
+    { id: 'sa-au', label: 'Security & Audit', subtitle: 'MFA & immutable log', tone: 'orange', href: '/security', icon: <Shield size={20} /> },
+    { id: 'sa-erp', label: 'School ERP', subtitle: 'Full admin cockpit', tone: 'lavender', href: '/erp', icon: <Building size={20} /> },
   ];
 
   const maxMetric = Math.max(
@@ -196,7 +213,7 @@ export default function SuperAdminPage() {
         { id: 'plans', label: 'Plans, Billing & Flags', icon: <Flag size={18} aria-hidden="true" /> },
         { id: 'security', label: 'Consented Support Access', icon: <Shield size={18} aria-hidden="true" /> },
         { id: 'tickets', label: 'Support Tickets SLA', icon: <LifeBuoy size={18} aria-hidden="true" /> },
-        { id: 'integrations', label: 'Integrations Matrix', icon: <SlidersHorizontal size={18} aria-hidden="true" /> },
+        { id: 'integrations', label: 'Adapters & Integrations', icon: <SlidersHorizontal size={18} aria-hidden="true" /> },
         { id: 'apps', label: 'Apps Center', icon: <Smartphone size={18} aria-hidden="true" /> },
       ]}
       activeNavId={tab}
@@ -210,8 +227,9 @@ export default function SuperAdminPage() {
               {loc === 'en' ? 'EN' : loc === 'te' ? 'తెలుగు' : 'हिन्दी'}
             </button>
           ))}
+          <Link href="/extensions" className="cos-btn cos-btn-secondary">39 Roles &amp; Groups</Link>
+          <Link href="/workspaces" className="cos-btn cos-btn-secondary">26 Workspaces</Link>
           <Link href="/status" className="cos-btn cos-btn-secondary">Public Status</Link>
-          <Link href="/workspaces" className="cos-btn cos-btn-secondary">21 Workspaces</Link>
           <Link href="/" className="cos-btn cos-btn-primary">All surfaces</Link>
         </>
       }
@@ -237,6 +255,34 @@ export default function SuperAdminPage() {
           <LoadingDashboardSkeleton />
         ) : error && (tab === 'tenants' || tab === 'plans' || tab === 'security' || tab === 'tickets') ? (
           <PermissionDeniedPanel title="Platform Access Denied" message={error} requiredPermission="platform:tenants:manage" />
+        ) : null}
+
+        {tab === 'tenants' ? (
+          <section className="cos-card" aria-label="Platform adapters snapshot">
+            <PageHeader
+              title="Connected Adapters & Infrastructure Snapshot"
+              subtitle="Visible directly inside Super Admin overview — open Adapters & Integrations tab for live connection tests and DLQ replay."
+              actions={
+                <Button variant="secondary" onClick={() => setTab('integrations')}>
+                  Open Full Adapters Console
+                </Button>
+              }
+            />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
+              {(infra?.adapters ?? INTEGRATION_MATRIX).slice(0, 12).map((a) => (
+                <article key={a.id} style={{ border: '1px solid var(--cos-border)', borderRadius: 12, padding: 12, background: 'var(--cos-canvas)', display: 'grid', gap: 4 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                    <strong style={{ fontSize: 13.5 }}>{a.provider}</strong>
+                    <StatusBadge
+                      label={a.status}
+                      tone={a.status === 'live_configured' || a.status === 'Active (Local)' ? 'success' : a.status === 'adapter_ready' ? 'neutral' : 'warning'}
+                    />
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)' }}>{a.notes}</div>
+                </article>
+              ))}
+            </div>
+          </section>
         ) : null}
 
         {tab === 'integrations' ? (
