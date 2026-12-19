@@ -305,7 +305,7 @@ class ParentCampusModuleScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Canteen Wallet Balance', style: TextStyle(color: SchoolOneColors.muted)),
+                  const Text('Canteen Meal Ledger', style: TextStyle(color: SchoolOneColors.muted)),
                   const SizedBox(height: 4),
                   Text('₹${c.canteenBalance}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 12),
@@ -509,7 +509,7 @@ class ParentCampusModuleScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text('Bus: ${c.busLabel} (${c.busRoute}) · Stop: ${c.busStop}'),
                   const SizedBox(height: 4),
-                  Text('Canteen Wallet: ₹${c.canteenBalance}'),
+                  Text('Canteen Meal Balance: ₹${c.canteenBalance}'),
                 ],
               ),
             ),

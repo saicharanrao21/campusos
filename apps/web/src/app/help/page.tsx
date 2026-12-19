@@ -79,6 +79,7 @@ export default function HelpCenterPage() {
   const [tab, setTab] = useState('ai');
   const [hasToken, setHasToken] = useState(false);
   const [tickets, setTickets] = useState<TicketRow[]>([]);
+  const [kbItems, setKbItems] = useState<KbArticleItem[]>(KB_ARTICLES);
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [severity, setSeverity] = useState<'P1' | 'P2' | 'P3' | 'P4'>('P3');
@@ -106,6 +107,15 @@ export default function HelpCenterPage() {
 
   useEffect(() => {
     void loadTickets();
+    void apiFetch<{ id: string; category: string; title: string; body: string }[]>('/extensions/kb?locale=en', { token: null })
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) {
+          setKbItems(rows.map((r) => ({ id: r.id, category: r.category, title: r.title, body: r.body })));
+        }
+      })
+      .catch(() => {
+        // Keep bundled fallback KB articles when offline
+      });
   }, [loadTickets]);
 
   const submitTicket = async (e: React.FormEvent) => {
@@ -222,7 +232,7 @@ export default function HelpCenterPage() {
         </div>
       ) : null}
 
-      {tab === 'kb' ? <KbArticleList articles={KB_ARTICLES} /> : null}
+      {tab === 'kb' ? <KbArticleList articles={kbItems} /> : null}
 
       {tab === 'tickets' ? (
         <div className="cos-two-col">

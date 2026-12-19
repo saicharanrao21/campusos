@@ -83,7 +83,7 @@ class StudentDashboardBody extends StatelessWidget {
                 bgColor: SchoolOneColors.brandSoft,
               ),
               SchoolOneStatItem(
-                label: 'Canteen Wallet',
+                label: 'Canteen Orders',
                 value: '₹${state.canteenBalance}',
                 icon: Icons.account_balance_wallet_outlined,
                 color: SchoolOneColors.blue,

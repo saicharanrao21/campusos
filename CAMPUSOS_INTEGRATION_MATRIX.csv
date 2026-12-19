@@ -1,0 +1,13 @@
+ID,Category,Providers,Adapter_Location,Status,Blockers_or_Gating
+INT-001,Payments (School Fees & SaaS),Razorpay;Cashfree;PayU;PhonePe PG;BillDesk,apps/api/src/infrastructure/payment-gateway.adapter.ts,GATED / PROVIDER DEPENDENT,Live merchant keys & Route/KYC/RBI approval required
+INT-002,SMS DLT,MSG91;Gupshup;Route Mobile;ValueFirst,apps/api/src/infrastructure/external-adapters.ts,GATED / PROVIDER DEPENDENT,TRAI DLT Entity/Header/Template IDs & API keys required
+INT-003,WhatsApp Business,Meta Cloud API;Gupshup;AiSensy;Interakt,apps/api/src/infrastructure/external-adapters.ts,GATED / PROVIDER DEPENDENT,Official BSP token & approved opt-in templates required
+INT-004,Email,Amazon SES;SendGrid;Postmark;SMTP/Mailpit,apps/api/src/infrastructure/email.adapter.ts,GATED / PROVIDER DEPENDENT,SMTP_HOST or SES/SendGrid/Postmark keys + SPF/DKIM/DMARC required
+INT-005,Push Notifications,FCM;APNs,apps/api/src/infrastructure/external-adapters.ts,GATED / PROVIDER DEPENDENT,Firebase service account JSON & Apple APNs key required
+INT-006,Maps & GPS,Google Maps;Mapbox;HERE;AIS-140 OEM,apps/api/src/infrastructure/external-adapters.ts,GATED / PROVIDER DEPENDENT,Maps API key & GPS OEM telemetry credentials required
+INT-007,Biometrics,ZKTeco;eSSL (.NET 10 Edge Agent),apps/edge-agent/DeviceConnectors.cs,GATED / PROVIDER DEPENDENT,.NET 10 Windows runner build + physical terminal firmware lab validation
+INT-008,Accounting,TallyPrime XML Bridge,apps/api/src/modules/finance + apps/edge-agent/DeviceConnectors.cs,PARTIAL,XML export verified; live LAN bridge requires customer Tally XML host & CA review
+INT-009,Video & LMS,Google Meet;Microsoft Teams;Zoom;Google Workspace;M365,apps/api/src/infrastructure/external-adapters.ts,GATED / PROVIDER DEPENDENT,Customer tenant OAuth app credentials required
+INT-010,Government & Boards,UDISE+;CBSE/CISCE/State exports,apps/api/src/modules/integrations,GATED / PROVIDER DEPENDENT,Verify current official board schema prior to filing
+INT-011,Object Storage,S3-Compatible / MinIO,apps/api/src/infrastructure/storage.adapter.ts,PARTIAL,Tenant-prefixed HMAC signed URL adapter ready; supply STORAGE_S3_* vars
+INT-012,Cache & Rate Limit,Redis / Valkey 8,apps/api/src/infrastructure/redis.service.ts,PARTIAL,ioredis client + bounded memory fallback active; set REDIS_ENABLED=true in prod

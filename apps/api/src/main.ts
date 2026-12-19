@@ -10,6 +10,7 @@ import { resolveCorrelationId, runWithRequestContext } from './common/correlatio
 import { createLogger } from './common/logger.js';
 import { MetricsService } from './common/metrics.service.js';
 import { loadEnv } from './config/env.js';
+import { RedisService } from './infrastructure/redis.service.js';
 
 async function bootstrap() {
   const env = loadEnv();
@@ -50,22 +51,9 @@ async function bootstrap() {
 
   const fastify = app.getHttpAdapter().getInstance();
   const metrics = app.get(MetricsService);
-  const rateLimitWindowMs = 60_000;
+  const redis = app.get(RedisService);
   const maxRequestsPerWindow = Number(process.env['API_RATE_LIMIT_PER_MIN'] ?? 2000) || 2000;
   const maxSensitiveRequestsPerWindow = Number(process.env['API_SENSITIVE_RATE_LIMIT_PER_MIN'] ?? 30) || 30;
-  const maxBucketEntries = 10_000;
-  const ipBuckets = new Map<string, { count: number; resetAt: number }>();
-
-  const pruneBuckets = (now: number) => {
-    if (ipBuckets.size < maxBucketEntries) return;
-    for (const [key, value] of ipBuckets.entries()) {
-      if (now > value.resetAt) ipBuckets.delete(key);
-    }
-    if (ipBuckets.size >= maxBucketEntries) {
-      const firstKey = ipBuckets.keys().next().value;
-      if (firstKey !== undefined) ipBuckets.delete(firstKey);
-    }
-  };
 
   fastify.addHook('onRequest', (req, reply, done) => {
     const ip = req.ip ?? '127.0.0.1';
@@ -73,39 +61,32 @@ async function bootstrap() {
     const isSensitive =
       rawUrl.startsWith('/api/v1/auth/login') ||
       rawUrl.startsWith('/api/v1/auth/register-org') ||
-      rawUrl.startsWith('/api/v1/auth/otp/') ||
+      rawUrl.startsWith('/api/v1/extensions/auth/') ||
       rawUrl.startsWith('/api/v1/admissions/portal/track') ||
       rawUrl.includes('/capture-sandbox');
-    const bucketKey = isSensitive ? `sensitive:${ip}:${rawUrl}` : `std:${ip}`;
+    const bucketKey = isSensitive ? `rl:sensitive:${ip}:${rawUrl}` : `rl:std:${ip}`;
     const limit = isSensitive ? maxSensitiveRequestsPerWindow : maxRequestsPerWindow;
 
-    const now = Date.now();
-    pruneBuckets(now);
-    const bucket = ipBuckets.get(bucketKey);
-    if (!bucket || now > bucket.resetAt) {
-      ipBuckets.set(bucketKey, { count: 1, resetAt: now + rateLimitWindowMs });
-      reply.header('x-ratelimit-limit', String(limit));
-      reply.header('x-ratelimit-remaining', String(Math.max(0, limit - 1)));
-    } else {
-      bucket.count += 1;
-      reply.header('x-ratelimit-limit', String(limit));
-      reply.header('x-ratelimit-remaining', String(Math.max(0, limit - bucket.count)));
-      if (bucket.count > limit) {
-        reply.status(429).send({
-          statusCode: 429,
-          code: 'TOO_MANY_REQUESTS',
-          message: 'Rate limit exceeded. Retry after window resets.',
-        });
-        return;
-      }
-    }
-
-    const correlationId = resolveCorrelationId(req.headers[CORRELATION_ID_HEADER]);
-    (req as unknown as { correlationId: string }).correlationId = correlationId;
-    reply.header(CORRELATION_ID_HEADER, correlationId);
-    runWithRequestContext({ correlationId }, () => {
-      done();
-    });
+    void redis
+      .checkRateLimit(bucketKey, limit, 60)
+      .then((decision) => {
+        reply.header('x-ratelimit-limit', String(decision.limit));
+        reply.header('x-ratelimit-remaining', String(decision.remaining));
+        reply.header('x-ratelimit-backend', decision.backend);
+        if (!decision.allowed) {
+          reply.status(429).send({
+            statusCode: 429,
+            code: 'TOO_MANY_REQUESTS',
+            message: 'Rate limit exceeded. Retry after window resets.',
+          });
+          return;
+        }
+        const correlationId = resolveCorrelationId(req.headers[CORRELATION_ID_HEADER]);
+        (req as unknown as { correlationId: string }).correlationId = correlationId;
+        reply.header(CORRELATION_ID_HEADER, correlationId);
+        runWithRequestContext({ correlationId }, () => done());
+      })
+      .catch(done);
   });
 
   fastify.addHook('onResponse', (req, reply, done) => {

@@ -21,6 +21,20 @@ export const RoleIdSchema = z.enum([
   'ROLE-018', // Student
   'ROLE-019', // Auditor
   'ROLE-020', // Support Agent
+  'ROLE-021', // Warden
+  'ROLE-022', // Canteen Operator
+  'ROLE-023', // Lab Assistant
+  'ROLE-024', // Classroom/Room Manager
+  'ROLE-025', // Accountant Assistant
+  'ROLE-026', // Exam Controller
+  'ROLE-027', // Attendance Clerk
+  'ROLE-028', // Store Manager
+  'ROLE-029', // Inventory Manager
+  'ROLE-030', // Campus Security
+  'ROLE-031', // Transport Attendant
+  'ROLE-032', // Visitor Management Operator
+  'ROLE-033', // Website/CMS Editor
+  'ROLE-034', // Content Manager
 ]);
 
 export type RoleId = z.infer<typeof RoleIdSchema>;
@@ -46,6 +60,20 @@ export const ROLE_NAMES: Record<RoleId, string> = {
   'ROLE-018': 'Student',
   'ROLE-019': 'Auditor',
   'ROLE-020': 'Support Agent',
+  'ROLE-021': 'Warden',
+  'ROLE-022': 'Canteen Operator',
+  'ROLE-023': 'Lab Assistant',
+  'ROLE-024': 'Classroom/Room Manager',
+  'ROLE-025': 'Accountant Assistant',
+  'ROLE-026': 'Exam Controller',
+  'ROLE-027': 'Attendance Clerk',
+  'ROLE-028': 'Store Manager',
+  'ROLE-029': 'Inventory Manager',
+  'ROLE-030': 'Campus Security',
+  'ROLE-031': 'Transport Attendant',
+  'ROLE-032': 'Visitor Management Operator',
+  'ROLE-033': 'Website/CMS Editor',
+  'ROLE-034': 'Content Manager',
 };
 
 export const PermissionSchema = z.enum([
@@ -471,6 +499,20 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
   'ROLE-018': ['student:self:read', 'student:academics:read', 'student:homework:submit', 'exams:cbt:attempt', 'communication:inbox:read', 'lms:learn'],
   'ROLE-019': ['audit:read', 'finance:ledger:read', 'tenant:export:run', 'analytics:read', 'analytics:anomalies:manage'],
   'ROLE-020': ['support:tickets:manage', 'platform:impersonation:request'],
+  'ROLE-021': ['students:read', 'operations:manage', 'students:gatepass:manage', 'communication:send'],
+  'ROLE-022': ['operations:manage', 'students:read'],
+  'ROLE-023': ['operations:facilities:book', 'operations:manage', 'students:read'],
+  'ROLE-024': ['operations:facilities:book', 'campus:setup:manage'],
+  'ROLE-025': ['finance:collection:record', 'finance:ledger:read'],
+  'ROLE-026': ['exams:schedule:manage', 'exams:marks:entry', 'exams:publish', 'students:read', 'academics:curriculum:manage'],
+  'ROLE-027': ['academics:attendance:mark', 'students:read', 'communication:send'],
+  'ROLE-028': ['operations:manage', 'analytics:read'],
+  'ROLE-029': ['operations:manage', 'analytics:read'],
+  'ROLE-030': ['students:gatepass:manage', 'operations:manage'],
+  'ROLE-031': ['transport:trip:run', 'students:gatepass:manage'],
+  'ROLE-032': ['operations:manage', 'students:gatepass:manage'],
+  'ROLE-033': ['lms:courses:manage', 'communication:send'],
+  'ROLE-034': ['lms:courses:manage', 'academics:curriculum:manage'],
 };
 
 export const TenantScopeSchema = z.object({

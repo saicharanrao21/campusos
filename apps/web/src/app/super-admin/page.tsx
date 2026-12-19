@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import {
   AppShell,
+  Button,
   DataTable,
   EmptyState,
   FilterBar,
@@ -23,6 +24,7 @@ import {
   QuickAccessGrid,
   RuleNote,
   StatusBadge,
+  ToastLiveRegion,
   type DataColumn,
   type QuickAccessTileItem,
 } from '@campusos/ui';
@@ -88,6 +90,17 @@ export default function SuperAdminPage() {
   const [data, setData] = useState<OverviewPayload | null>(null);
   const [grants, setGrants] = useState<SupportGrantRow[]>([]);
   const [tickets, setTickets] = useState<SupportTicketRow[]>([]);
+  const [infra, setInfra] = useState<{
+    redis: { backend: string; connected: boolean };
+    outbox: { running: boolean; queue: { pending: number; published: number; deadLettered: number } };
+    storage: { bucket: string; status: string };
+    adapters: { id: string; category: string; provider: string; status: string; notes: string }[];
+  } | null>(null);
+  const [planCode, setPlanCode] = useState('');
+  const [planName, setPlanName] = useState('');
+  const [planPriceRupees, setPlanPriceRupees] = useState('25000');
+  const [incidentTitle, setIncidentTitle] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [hasToken, setHasToken] = useState(false);
@@ -105,8 +118,14 @@ export default function SuperAdminPage() {
       apiFetch<OverviewPayload>('/super-admin/overview'),
       apiFetch<SupportGrantRow[]>('/support-access'),
       apiFetch<{ tickets: SupportTicketRow[] }>('/support/tickets'),
+      apiFetch<{
+        redis: { backend: string; connected: boolean };
+        outbox: { running: boolean; queue: { pending: number; published: number; deadLettered: number } };
+        storage: { bucket: string; status: string };
+        adapters: { id: string; category: string; provider: string; status: string; notes: string }[];
+      }>('/extensions/infra-status'),
     ])
-      .then(([ovRes, grRes, tktRes]) => {
+      .then(([ovRes, grRes, tktRes, infRes]) => {
         if (ovRes.status === 'fulfilled') {
           setData(ovRes.value);
           setError(null);
@@ -115,6 +134,7 @@ export default function SuperAdminPage() {
         }
         if (grRes.status === 'fulfilled') setGrants(grRes.value);
         if (tktRes.status === 'fulfilled') setTickets(tktRes.value.tickets ?? []);
+        if (infRes.status === 'fulfilled') setInfra(infRes.value);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -190,10 +210,11 @@ export default function SuperAdminPage() {
         </>
       }
     >
+      <ToastLiveRegion message={toast} />
       <div style={{ display: 'grid', gap: 16 }}>
         <HeroBanner
           greeting="Platform Operations Cockpit"
-          subtitle="Cross-tenant metadata overview matching SchoolOne Company Portal with zero unconsented access to school student PII."
+          subtitle="Cross-tenant metadata overview with zero unconsented access to school student PII. Standalone company_app is archived here inside Web Super Admin."
           rightTitle="Isolation"
           rightValue="PostgreSQL FORCE RLS"
         />
@@ -218,16 +239,40 @@ export default function SuperAdminPage() {
 
         {tab === 'integrations' ? (
           <section className="cos-card" aria-label="Honest integration matrix">
-            <PageHeader title="Integration & Key Readiness Matrix" subtitle="Accurate sandbox vs production status across all adapters." />
-            <RuleNote text="No fake live gateway or CCTV streams are claimed. Keys remain Config Required until production credentials are provisioned." />
+            <PageHeader title="Integration & Key Readiness Matrix" subtitle="Live adapter status from /extensions/infra-status (zero fake live claims)." />
+            <RuleNote text="No fake live gateway or CCTV streams are claimed. Keys remain config_required until production credentials are provisioned." />
+            {infra ? (
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12, alignItems: 'center' }}>
+                <StatusBadge label={`Redis/Rate Limit: ${infra.redis.backend}`} tone={infra.redis.connected ? 'success' : 'warning'} />
+                <StatusBadge label={`Outbox: ${infra.outbox.queue.pending} pending / ${infra.outbox.queue.published} published`} tone="neutral" />
+                <StatusBadge label={`Storage (${infra.storage.bucket}): ${infra.storage.status}`} tone={infra.storage.status === 'configured' ? 'success' : 'warning'} />
+                <Button
+                  variant="secondary"
+                  onClick={async () => {
+                    try {
+                      const r = await apiFetch<{ published: number; scanned: number }>('/extensions/outbox/relay-once', { method: 'POST' });
+                      setToast(`Outbox relay scanned ${r.scanned}, published ${r.published}`);
+                      setTimeout(() => setToast(null), 4000);
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : 'Outbox relay failed');
+                    }
+                  }}
+                >
+                  Run Outbox Relay Now
+                </Button>
+              </div>
+            ) : null}
             <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
-              {INTEGRATION_MATRIX.map((i) => (
+              {(infra?.adapters ?? INTEGRATION_MATRIX.map((i) => ({ id: i.id, category: i.scope, provider: i.name, status: i.status, notes: i.scope }))).map((i) => (
                 <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', border: '1px solid var(--cos-border)', borderRadius: 12, flexWrap: 'wrap', gap: 8 }}>
                   <div>
-                    <strong>{i.name}</strong>
-                    <div style={{ fontSize: 12.5, color: 'var(--cos-text-secondary)' }}>{i.scope}</div>
+                    <strong>{i.provider}</strong>
+                    <div style={{ fontSize: 12.5, color: 'var(--cos-text-secondary)' }}>{i.notes}</div>
                   </div>
-                  <StatusBadge label={i.status} tone={i.tone} />
+                  <StatusBadge
+                    label={i.status}
+                    tone={i.status === 'live_configured' || i.status === 'Active (Local)' ? 'success' : i.status === 'adapter_ready' ? 'neutral' : 'warning'}
+                  />
                 </div>
               ))}
             </div>
@@ -279,7 +324,41 @@ export default function SuperAdminPage() {
                 }
               />
               {tab === 'plans' ? (
-                <DataTable caption="SaaS plans table" columns={planCols} rows={planRows} />
+                <>
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!planCode.trim() || !planName.trim()) return;
+                      try {
+                        await apiFetch('/super-admin/plans', {
+                          method: 'POST',
+                          body: JSON.stringify({
+                            code: planCode.trim().toUpperCase(),
+                            name: planName.trim(),
+                            monthlyPricePaise: Math.max(0, Number(planPriceRupees || 0) * 100),
+                            maxSchools: 3,
+                            maxCampuses: 6,
+                            maxStudents: 2500,
+                            entitlements: ['admissions', 'students', 'attendance', 'finance', 'exams', 'lms', 'transport'],
+                          }),
+                        });
+                        setPlanCode('');
+                        setPlanName('');
+                        setToast('SaaS plan created');
+                        setTimeout(() => setToast(null), 4000);
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : 'Unable to create plan');
+                      }
+                    }}
+                    style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}
+                  >
+                    <input aria-label="Plan code" value={planCode} onChange={(e) => setPlanCode(e.target.value)} placeholder="Code (e.g. PRO_PLUS)" style={{ minHeight: 48, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+                    <input aria-label="Plan name" value={planName} onChange={(e) => setPlanName(e.target.value)} placeholder="Plan name" style={{ minHeight: 48, minWidth: 220, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+                    <input aria-label="Monthly price INR" type="number" value={planPriceRupees} onChange={(e) => setPlanPriceRupees(e.target.value)} placeholder="INR/mo" style={{ minHeight: 48, width: 120, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+                    <Button type="submit">Create Plan</Button>
+                  </form>
+                  <DataTable caption="SaaS plans table" columns={planCols} rows={planRows} />
+                </>
               ) : tab === 'security' ? (
                 <DataTable
                   caption="Consented support grants table"
@@ -300,6 +379,39 @@ export default function SuperAdminPage() {
                 <>
                   <FilterBar searchValue={search} onSearchChange={setSearch} searchPlaceholder="Filter tenant organization name or slug..." />
                   <DataTable caption="Tenant organizations table" columns={orgCols} rows={filteredOrgs} />
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14, alignItems: 'center' }}>
+                    <input
+                      aria-label="Platform incident title"
+                      value={incidentTitle}
+                      onChange={(e) => setIncidentTitle(e.target.value)}
+                      placeholder="Publish public incident notice..."
+                      style={{ minHeight: 48, minWidth: 260, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }}
+                    />
+                    <Button
+                      variant="secondary"
+                      onClick={async () => {
+                        if (!incidentTitle.trim()) return;
+                        try {
+                          await apiFetch('/super-admin/incidents', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                              title: incidentTitle.trim(),
+                              severity: 'minor',
+                              component: 'api',
+                              message: incidentTitle.trim(),
+                            }),
+                          });
+                          setIncidentTitle('');
+                          setToast('Incident posted to /status');
+                          setTimeout(() => setToast(null), 4000);
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : 'Unable to post incident');
+                        }
+                      }}
+                    >
+                      Post Incident
+                    </Button>
+                  </div>
                 </>
               )}
             </section>

@@ -1,0 +1,35 @@
+Surface,Path_or_Target,Auth_Model,Live_API_Wired,Status,Notes
+Web,/,Public,No (Hub Launcher),VERIFIED IMPLEMENTED,SchoolOne hub linking all ERP/portal/mobile surfaces
+Web,/design-system,Public,No (Gallery),VERIFIED IMPLEMENTED,Live SchoolOne tokens & components
+Web,/login,Public,Yes (3 calls),VERIFIED IMPLEMENTED,Org provisioning + email/password + TOTP MFA
+Web,/security,Authenticated,Yes (13 calls),VERIFIED IMPLEMENTED,Sessions/MFA/scope/invitations/support grants
+Web,/super-admin,ROLE-001,Yes (6+ calls),VERIFIED IMPLEMENTED,Plans/Incidents/Infra readiness/Outbox relay/company_app archived here
+Web,/erp,Staff,Yes (8 calls),VERIFIED IMPLEMENTED,SchoolOne Admin cockpit
+Web,/extensions,Admin/Staff,Yes (10+ calls),VERIFIED IMPLEMENTED,School groups/34 roles/custom clone/PTM/surveys/recruitment/PR-PO-GRN
+Web,/setup,Staff,Yes (9 calls),VERIFIED IMPLEMENTED,AY/terms/grades/sections/rooms/subjects/policies
+Web,/admissions,Admissions/Admin,Yes (20 calls),VERIFIED IMPLEMENTED,Enquiry to enrolled student conversion
+Web,/portal,Public/Parent,Yes (12 calls),VERIFIED IMPLEMENTED,Multi-child/bus map SVG/receipts/DPDP consents/meal ledger
+Web,/site,Public,Yes (3 calls),VERIFIED IMPLEMENTED,School microsite & enquiry capture
+Web,/students,Staff,Yes (15 calls),VERIFIED IMPLEMENTED,Student 360/guardians/health RBAC/certs/rollover
+Web,/attendance,Staff,Yes (12 calls),VERIFIED IMPLEMENTED,Timetable/rapid roll-call/offline conflicts/leaves
+Web,/finance,Finance/Admin,Yes (12 calls),VERIFIED IMPLEMENTED,Paise double-entry ledger/capped refunds/Tally XML
+Web,/exams,Academic/Admin,Yes (18 calls),VERIFIED IMPLEMENTED,CBT/moderation/admit & report cards/NEP HPC
+Web,/lms,Academic/Student/Parent,Yes (16 calls),VERIFIED IMPLEMENTED,Courses/window locks/quizzes/portfolios/discussions
+Web,/hr,HR/Admin,Yes (11 calls),VERIFIED IMPLEMENTED,Employees/attendance/leave/payroll/CPD/exits
+Web,/transport,Fleet/Admin,Yes (10 calls),VERIFIED IMPLEMENTED,Vehicles/routes/GPS/boarding/incidents
+Web,/operations,Ops/Admin,Yes (17 calls),VERIFIED IMPLEMENTED,Library/hostel/inventory/visitors/clinic/canteen/alumni
+Web,/communications,Comms/Admin,Yes (12 calls),VERIFIED IMPLEMENTED,Templates/policies/wallet/campaigns/inbox/threads
+Web,/analytics,Exec/Admin,Yes (9 calls),VERIFIED IMPLEMENTED,Saved reports/BI/Safe AI/anomalies
+Web,/integrations,Admin,Yes (9 calls),VERIFIED IMPLEMENTED,Credential refs/webhooks/biometric/Tally/UDISE+
+Web,/migration,Admin,Yes (11 calls),VERIFIED IMPLEMENTED,CSV-XLSX dry-run/merge/rollback/exit export
+Web,/compliance,Admin/Auditor,Yes (7 calls),VERIFIED IMPLEMENTED,Audit log/retention/legal holds/erasure/KMS/DR
+Web,/billing,Owner/Admin,Yes (11 calls),VERIFIED IMPLEMENTED,Org subscription/GST/domains/branding/tickets
+Web,/status,Public,Yes (2 calls),VERIFIED IMPLEMENTED,Public platform status & incidents
+Web,/help,Public/Auth,Yes (5 calls),VERIFIED IMPLEMENTED,DB-backed KB (/extensions/kb) + Safe AI + SLA tickets
+Mobile (Android),mobile/apps/parent_app,Live API optional + debug demo,Partial,PARTIAL,SchoolOne M3 UI; iOS pending macOS runner
+Mobile (Android),mobile/apps/student_app,Live API optional + debug demo,Partial,PARTIAL,SchoolOne M3 UI; opened & verified on Pixel_9
+Mobile (Android),mobile/apps/teacher_app,Live API optional + debug demo,Partial,PARTIAL,TST-021 <30s 40-student offline sync + conflict UI
+Mobile (Android),mobile/apps/driver_app,Live API optional + debug demo,Partial,PARTIAL,Minimal-PII safety lock + live route map + SOS
+Mobile (Android),mobile/apps/admin_app,Temporary migration target,Partial,PARTIAL,Retained temporarily per authorization Section 2
+Mobile (Android),mobile/apps/company_app,Archived,N/A,GATED / PROVIDER DEPENDENT,Archived into Web /super-admin (source preserved)
+Edge Agent (.NET 10),apps/edge-agent,Device Token + HMAC,API ready,PARTIAL,AES-256-GCM SQLite queue & Windows Service authored; uncompiled locally

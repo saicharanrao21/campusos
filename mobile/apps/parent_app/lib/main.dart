@@ -251,8 +251,8 @@ class _ParentAppState extends ConsumerState<ParentApp> {
           onSelectTile: (t) => setState(() => _screen = t.id),
         ),
       'ai' => SchoolOneAiAssistantView(
-          greeting: 'Hello ${state.parentName.split(' ').last}! Ask about fees due, attendance, bus status, results, or canteen wallet.',
-          quickPrompts: const ['Fees due', 'Attendance', 'Bus status', 'Results', 'Canteen wallet'],
+          greeting: 'Hello ${state.parentName.split(' ').last}! Ask about fees due, attendance, bus status, results, or canteen meal ledger.',
+          quickPrompts: const ['Fees due', 'Attendance', 'Bus status', 'Results', 'Canteen meal ledger'],
           answerBuilder: ctrl.aiAnswer,
         ),
       'kb' => const SchoolOneKbView(articles: ParentPortalState.kbArticles),

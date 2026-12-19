@@ -1,0 +1,28 @@
+Area,Feature,Status,Evidence_and_Notes
+Security,Fail-closed PermissionsGuard + 303+ routes annotated,VERIFIED IMPLEMENTED,permissions.guard.ts + security_stage1.spec.ts static scan & negative 403 tests
+Security,DLR Webhook HMAC-SHA256 + timestamp replay protection,VERIFIED IMPLEMENTED,communication.controller.ts/service.ts + phase10.spec.ts + security_stage1.spec.ts
+Security,Production kill-switch on sandbox payment endpoints,VERIFIED IMPLEMENTED,admissions.service.ts + finance.controller.ts + security_stage1.spec.ts
+Security,ROLE-019 Auditor read-only least privilege,VERIFIED IMPLEMENTED,Migration 0019 + packages/contracts/src/roles.ts parity test
+Security,Encrypted mobile offline queue + TTL + logout wipe,VERIFIED IMPLEMENTED,campusos_offline.dart EncryptedKeyValueQueueStore + campusos_offline_test.dart
+Security,Web token auto-refresh & HTTP security headers,VERIFIED IMPLEMENTED,apps/web/src/lib/api-client.ts + apps/web/next.config.ts
+Security,Release build disables mobile demo role shortcuts,VERIFIED IMPLEMENTED,schoolone_common_screens.dart kDebugMode gate
+Security,Env-driven ROLE-001 Super Admin bootstrap CLI,VERIFIED IMPLEMENTED,apps/api/src/database/bootstrap-super-admin.ts
+Infrastructure,Redis/Valkey distributed rate limiter w/ memory fallback,VERIFIED IMPLEMENTED,apps/api/src/infrastructure/redis.service.ts wired into main.ts
+Infrastructure,Transactional outbox_events relay worker,VERIFIED IMPLEMENTED,apps/api/src/infrastructure/outbox-relay.service.ts + stage2_4_extensions.spec.ts
+Infrastructure,S3/MinIO tenant-prefixed signed URL adapter,PARTIAL,storage.adapter.ts verified unit test; live MinIO/S3 creds pending
+Design Tokens,Synced SchoolOne tokens across contracts/ui/flutter,VERIFIED IMPLEMENTED,packages/contracts/src/design-tokens.ts matches campusos-tokens.css & schoolone_palette.dart
+Hierarchy,School Groups + school_group_id additive FK,VERIFIED IMPLEMENTED,Migration 0020 + /extensions/school-groups + stage2_4_extensions.spec.ts
+RBAC,34 system roles (ROLE-001..034) + custom role clone/edit,VERIFIED IMPLEMENTED,Migration 0020 + /extensions/roles + stage2_4_extensions.spec.ts
+Auth,Phone OTP & self-service password reset,VERIFIED IMPLEMENTED,Migration 0020 + /extensions/auth/* + stage2_4_extensions.spec.ts (live SMS gated)
+ERP Modules,PTM Appointments & Surveys/Feedback,VERIFIED IMPLEMENTED,Migration 0020 + /extensions/ptm & /extensions/surveys + /extensions UI
+ERP Modules,HR Recruitment (jobs/applicants/offers),VERIFIED IMPLEMENTED,Migration 0020 + /extensions/recruitment + /extensions UI
+ERP Modules,Procurement (PR -> Approve -> PO -> GRN),VERIFIED IMPLEMENTED,Migration 0020 + /extensions/procurement + /extensions UI
+Support,DB-backed Knowledge Base (/extensions/kb -> /help),VERIFIED IMPLEMENTED,Migration 0020 + apps/web/src/app/help/page.tsx
+Super Admin,Interactive Plans/Incidents/Infra Matrix/Outbox Relay,VERIFIED IMPLEMENTED,apps/web/src/app/super-admin/page.tsx
+Compliance,Canteen Wallet renamed to Meal Ledger/Orders,VERIFIED IMPLEMENTED,Web & Flutter copy updated (no regulated wallet claims)
+Mobile,4 primary Android apps (Parent/Student/Teacher/Driver),PARTIAL,SchoolOne M3 UI & widget tests; full live-only API binding & iOS pending
+Mobile,company_app archived to Web Super Admin,VERIFIED IMPLEMENTED,mobile/apps/company_app/ARCHIVED.md (source preserved)
+Edge Agent,.NET 10 Windows Service + AES-256-GCM SQLite queue,PARTIAL,apps/edge-agent/* authored; compilation gated on Windows .NET 10 SDK runner
+iOS,iOS runners & App Store builds,NOT IMPLEMENTED,Requires macOS/Xcode runner (workstation is Windows 11)
+Integrations,Live external credentials (INT-001..INT-010),GATED / PROVIDER DEPENDENT,Adapters & honest status catalog ready; zero live vendor keys provisioned
+Localization,Full deep ERP screen coverage in Telugu & Hindi,PARTIAL,Core shell & hub localized (en/te/hi); deep module form strings ongoing

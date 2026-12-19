@@ -665,7 +665,7 @@ export default function PortalPage() {
               <div style={{ display: 'grid', gap: 6, flex: '1 1 200px' }}>
                 <h3 style={{ margin: 0, fontSize: 16 }}>Gate Pass, Receipts &amp; Canteen</h3>
                 <p style={{ margin: 0, fontSize: 13.5, color: 'var(--cos-text-secondary)' }}>
-                  Show signed QR verification for early pickups, GST receipts, and Bonafide certificates. Manage canteen wallet top-ups inside the Parent App.
+                  Show signed QR verification for early pickups, GST receipts, and Bonafide certificates. Manage canteen meal orders inside the Parent App.
                 </p>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <StatusBadge label="Signed QR Ready" tone="success" />

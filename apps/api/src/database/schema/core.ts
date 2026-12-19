@@ -36,6 +36,7 @@ export const schools = pgTable(
       .references(() => organizations.id, { onDelete: 'restrict' }),
     code: text('code').notNull(),
     name: text('name').notNull(),
+    schoolGroupId: uuid('school_group_id'),
     boardAffiliation: text('board_affiliation').notNull().default('CBSE'),
     status: text('status').notNull().default('active'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),

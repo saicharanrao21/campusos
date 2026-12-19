@@ -7,7 +7,7 @@ const VIEWPORTS = [
   { name: 'mobile-390', width: 390, height: 844 },
 ] as const;
 
-const ROUTES = ['/', '/erp', '/super-admin', '/help', '/login', '/portal', '/site'] as const;
+const ROUTES = ['/', '/erp', '/super-admin', '/extensions', '/help', '/login', '/portal', '/site'] as const;
 
 for (const vp of VIEWPORTS) {
   test(`Responsive & WCAG 2.2 AA check at ${vp.name}`, async ({ page }) => {

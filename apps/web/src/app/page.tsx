@@ -81,7 +81,7 @@ const HUB_EVENTS = [
 ];
 
 const FLUTTER_APPS = [
-  { name: 'Parent App', pkg: 'campusos_parent_app', roles: 'Parent & Guardian', detail: 'Multi-child, live bus map, fees QR, canteen wallet, DPDP consents' },
+  { name: 'Parent App', pkg: 'campusos_parent_app', roles: 'Parent & Guardian', detail: 'Multi-child, live bus map, fees QR, canteen meal ledger, DPDP consents' },
   { name: 'Student App', pkg: 'campusos_student_app', roles: 'Student', detail: 'Timetable, window-locked tasks, CBT quizzes, LMS, NEP 2020 HPC' },
   { name: 'Teacher App', pkg: 'campusos_teacher_app', roles: 'Faculty', detail: '<30s 40-student offline roll-call (TST-021), conflict review, marks gate' },
   { name: 'Driver App', pkg: 'campusos_driver_app', roles: 'Fleet Driver', detail: 'Pre-trip safety lock, live route map, PIN boarding, SOS dispatch' },
@@ -108,7 +108,8 @@ export default function HomePage() {
     () => [
       { href: '/erp', category: 'admin', title: t.erpTitle, subtitle: 'Principal & Office', description: 'SchoolOne-styled live Admin cockpit with KPI strip, 12 pastel quick tiles, rapid 40-student attendance, early-warning radar & audit feed.', badge: 'Admin Live', tone: 'lavender', icon: <LayoutGrid size={20} aria-hidden="true" /> },
       { href: '/super-admin', category: 'security', title: t.superAdminTitle, subtitle: 'Platform SaaS', description: 'Multi-tenant organizations, subscription plans, consented support access, SLA tickets & honest integration readiness matrix.', badge: 'Super Admin', tone: 'purple', icon: <ShieldCheck size={20} aria-hidden="true" /> },
-      { href: '/portal', category: 'portal', title: t.portalTitle, subtitle: 'Multi-child & Apply', description: 'Parent dashboard with live bus map SVG, QR receipts, DPDP consents, canteen wallet & live online admission tracker.', badge: 'Family Portal', tone: 'mint', icon: <HeartHandshake size={20} aria-hidden="true" /> },
+      { href: '/portal', category: 'portal', title: t.portalTitle, subtitle: 'Multi-child & Apply', description: 'Parent dashboard with live bus map SVG, QR receipts, DPDP consents, canteen meal orders & live online admission tracker.', badge: 'Family Portal', tone: 'mint', icon: <HeartHandshake size={20} aria-hidden="true" /> },
+      { href: '/extensions', category: 'admin', title: 'Groups, Roles & Workflows', subtitle: '34 Roles · PTM · PR/PO', description: 'School groups, 34 operational role profiles + custom role cloning, PTM slots, surveys, HR recruitment & PR/PO/GRN procurement.', badge: 'Extended', tone: 'purple', icon: <Settings size={20} aria-hidden="true" /> },
       { href: '/site', category: 'portal', title: t.publicSiteTitle, subtitle: 'Public Microsite', description: 'Custom-branded public school website with live campus/grade discovery and direct admissions enquiry CRM intake.', badge: 'Public Site', tone: 'sky', icon: <Building2 size={20} aria-hidden="true" /> },
       { href: '/login', category: 'security', title: 'Sign In & Onboard', subtitle: 'Auth + TOTP MFA', description: 'Database-backed organization provisioning, password + TOTP MFA login, session revocation, and role-aware workspace routing.', badge: 'Auth Live', tone: 'blue', icon: <ShieldCheck size={20} aria-hidden="true" /> },
       { href: '/setup', category: 'academics', title: 'School Setup', subtitle: 'AY, Grades & Rooms', description: 'Configure academic years, terms, holidays, buildings, rooms, grades, campus sections, subjects, and numbering rules.', badge: 'Core', tone: 'peach', icon: <Settings size={20} aria-hidden="true" /> },

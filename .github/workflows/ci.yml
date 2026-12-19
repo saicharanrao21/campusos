@@ -73,3 +73,25 @@ jobs:
           flutter pub get
           dart run melos exec -- flutter analyze --no-fatal-infos
           dart run melos exec --dir-exists="test" -- flutter test
+          (cd apps/parent_app && flutter build apk --debug --no-pub)
+
+  edge-agent-checks:
+    name: Windows Edge Agent (.NET 10 Build)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - working-directory: apps/edge-agent
+        run: dotnet build --configuration Release
+
+  security-audit:
+    name: Dependency Vulnerability Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - run: npm audit --omit=dev --audit-level=high

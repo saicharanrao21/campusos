@@ -787,9 +787,9 @@ class ParentController extends StateNotifier<ParentPortalState> {
       return 'Top score for ${c.name}: ${c.recentMarks.first.$1} ${c.recentMarks.first.$2}/${c.recentMarks.first.$3} (${c.recentMarks.first.$4}).';
     }
     if (s.contains('canteen') || s.contains('wallet')) {
-      return '${c.name} canteen wallet balance is ₹${c.canteenBalance}.';
+      return '${c.name} canteen meal ledger balance is ₹${c.canteenBalance}.';
     }
-    return 'Try asking about "fees due", "attendance", "bus status", "results", or "canteen wallet".';
+    return 'Try asking about "fees due", "attendance", "bus status", "results", or "canteen meal ledger".';
   }
 
   Future<void> signInAndSync(String email, String password) async {

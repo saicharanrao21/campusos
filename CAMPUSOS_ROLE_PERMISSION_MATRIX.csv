@@ -1,0 +1,36 @@
+Role_ID,Role_Name,Scope_Level,Is_System,Permissions_Count,Notes
+ROLE-001,Platform Admin,platform,true,11,SaaS/KMS/DR/erasure/export; zero unconsented access to school student PII
+ROLE-002,Organization Owner,organization,true,70,Trust-wide full administration including school groups & custom roles
+ROLE-003,Group Admin,group,true,10,Multi-school oversight across assigned school group
+ROLE-004,School Admin,school,true,63,Full individual school operations
+ROLE-005,Campus Admin,campus,true,34,Campus-scoped operations & staff
+ROLE-006,Principal,school,true,46,Academic oversight/approvals/results/safeguarding
+ROLE-007,Academic Coordinator,school,true,12,Curriculum/syllabus/timetable/exams
+ROLE-008,Admissions Officer,school,true,8,Admissions CRM/assessments/offers/conversion
+ROLE-009,Front Office,school,true,4,Enquiries/visitors/gate passes
+ROLE-010,Accountant,school,true,17,Fees/double-entry paise ledger/payroll/Tally
+ROLE-011,HR Manager,school,true,8,Staff/recruitment/attendance/leave/payroll
+ROLE-012,Teacher,school,true,13,Attendance/homework/lessons/marks/parent chat
+ROLE-013,Librarian,school,true,2,Library catalog/issue/return/fines
+ROLE-014,Transport Manager,school,true,2,Fleet/routes/drivers/GPS/incidents
+ROLE-015,Driver,campus,true,2,Minimal-PII trip execution & SOS
+ROLE-016,Nurse,school,true,4,Restricted clinic visits & medical records
+ROLE-017,Parent/Guardian,school,true,10,Verified multi-child portal/fees/transport/consents
+ROLE-018,Student,school,true,6,Age-appropriate self academics/CBT/LMS
+ROLE-019,Auditor,organization,true,5,Strictly read-only (SEC-08 fixed via migration 0019)
+ROLE-020,Support Agent,platform,true,2,Tickets SLA & consented impersonation request
+ROLE-021,Warden,campus,true,4,Hostel rooms/roll call/outpasses (added migration 0020)
+ROLE-022,Canteen Operator,campus,true,2,Canteen menu/orders/daily sales (added migration 0020)
+ROLE-023,Lab Assistant,campus,true,3,Lab bookings/equipment logs (added migration 0020)
+ROLE-024,Classroom/Room Manager,campus,true,2,Classroom & facility bookings (added migration 0020)
+ROLE-025,Accountant Assistant,school,true,2,Receipt collection & read-only ledger (added migration 0020)
+ROLE-026,Exam Controller,school,true,5,Exam schedules/marks/result publication (added migration 0020)
+ROLE-027,Attendance Clerk,campus,true,3,Daily/period attendance recording (added migration 0020)
+ROLE-028,Store Manager,school,true,2,Store stock issues & low-stock alerts (added migration 0020)
+ROLE-029,Inventory Manager,school,true,2,Assets/PR/PO/GRN management (added migration 0020)
+ROLE-030,Campus Security,campus,true,2,QR gate pass & visitor checks (added migration 0020)
+ROLE-031,Transport Attendant,campus,true,2,Bus boarding/drop support (added migration 0020)
+ROLE-032,Visitor Management Operator,campus,true,2,Reception visitor logs & pickup checks (added migration 0020)
+ROLE-033,Website/CMS Editor,school,true,2,Public school microsite & notices CMS (added migration 0020)
+ROLE-034,Content Manager,school,true,2,LMS digital resources curation (added migration 0020)
+CUST-*,Tenant Custom Roles,custom,false,configurable,Cloned/edited via /api/v1/extensions/roles with platform:* escalation blocked

@@ -1,0 +1,162 @@
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { and, asc, eq, lt, sql } from 'drizzle-orm';
+import { DatabaseService } from '../database/db.module.js';
+import { outboxEvents } from '../database/schema/core.js';
+
+export type OutboxHandler = (event: {
+  id: string;
+  organizationId: string;
+  schoolId: string | null;
+  campusId: string | null;
+  eventType: string;
+  correlationId: string;
+  payload: Record<string, unknown>;
+}) => Promise<void>;
+
+export interface OutboxRelayReport {
+  scanned: number;
+  published: number;
+  retried: number;
+  deadLettered: number;
+}
+
+const MAX_OUTBOX_ATTEMPTS = 5;
+
+/**
+ * Reliable transactional outbox relay worker.
+ * Uses FOR UPDATE SKIP LOCKED inside platform-scoped transaction so multi-replica API
+ * processes never double-dispatch the same domain event.
+ */
+@Injectable()
+export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
+  private readonly handlers = new Map<string, OutboxHandler[]>();
+  private timer: NodeJS.Timeout | null = null;
+  private isRunning = false;
+  private lastReport: OutboxRelayReport = { scanned: 0, published: 0, retried: 0, deadLettered: 0 };
+  private lastRunAt: string | null = null;
+
+  constructor(private readonly dbService: DatabaseService) {}
+
+  registerHandler(eventTypePattern: string, handler: OutboxHandler): void {
+    const existing = this.handlers.get(eventTypePattern) ?? [];
+    existing.push(handler);
+    this.handlers.set(eventTypePattern, existing);
+  }
+
+  onModuleInit(): void {
+    const enabled =
+      process.env['OUTBOX_RELAY_ENABLED'] === 'true' ||
+      (process.env['NODE_ENV'] !== 'test' && process.env['OUTBOX_RELAY_ENABLED'] !== 'false');
+
+    if (!enabled) return;
+
+    const intervalMs = Math.max(5_000, Number(process.env['OUTBOX_RELAY_INTERVAL_MS'] ?? 15_000) || 15_000);
+    this.timer = setInterval(() => {
+      void this.runOnce(25).catch(() => {
+        // Keep relay loop alive if DB restarts transiently.
+      });
+    }, intervalMs);
+    this.timer.unref?.();
+  }
+
+  onModuleDestroy(): void {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  }
+
+  getStatus() {
+    return {
+      running: Boolean(this.timer),
+      registeredPatterns: [...this.handlers.keys()],
+      lastRunAt: this.lastRunAt,
+      lastReport: this.lastReport,
+    };
+  }
+
+  async runOnce(batchSize = 25): Promise<OutboxRelayReport> {
+    if (this.isRunning) {
+      return this.lastReport;
+    }
+    this.isRunning = true;
+    const report: OutboxRelayReport = { scanned: 0, published: 0, retried: 0, deadLettered: 0 };
+
+    try {
+      await this.dbService.withTenant({ isPlatformAdmin: true }, async (tx) => {
+        const rows = await tx
+          .select()
+          .from(outboxEvents)
+          .where(and(eq(outboxEvents.published, false), lt(outboxEvents.attempts, MAX_OUTBOX_ATTEMPTS)))
+          .orderBy(asc(outboxEvents.createdAt))
+          .limit(batchSize)
+          .for('update', { skipLocked: true });
+
+        report.scanned = rows.length;
+        for (const row of rows) {
+          const matched = [
+            ...(this.handlers.get(row.eventType) ?? []),
+            ...(this.handlers.get('*') ?? []),
+          ];
+
+          try {
+            for (const handler of matched) {
+              await handler({
+                id: row.id,
+                organizationId: row.organizationId,
+                schoolId: row.schoolId,
+                campusId: row.campusId,
+                eventType: row.eventType,
+                correlationId: row.correlationId,
+                payload: row.payload,
+              });
+            }
+            await tx
+              .update(outboxEvents)
+              .set({
+                published: true,
+                publishedAt: new Date(),
+                attempts: row.attempts + 1,
+              })
+              .where(eq(outboxEvents.id, row.id));
+            report.published += 1;
+          } catch {
+            const nextAttempts = row.attempts + 1;
+            await tx
+              .update(outboxEvents)
+              .set({ attempts: nextAttempts })
+              .where(eq(outboxEvents.id, row.id));
+            if (nextAttempts >= MAX_OUTBOX_ATTEMPTS) {
+              report.deadLettered += 1;
+            } else {
+              report.retried += 1;
+            }
+          }
+        }
+      });
+
+      this.lastReport = report;
+      this.lastRunAt = new Date().toISOString();
+      return report;
+    } finally {
+      this.isRunning = false;
+    }
+  }
+
+  async getQueueStats(): Promise<{ pending: number; published: number; deadLettered: number }> {
+    return this.dbService.withTenant({ isPlatformAdmin: true }, async (tx) => {
+      const rows = await tx.execute<{ pending: number; published: number; dead_lettered: number }>(sql`
+        SELECT
+          COUNT(*) FILTER (WHERE published = false AND attempts < ${MAX_OUTBOX_ATTEMPTS})::int AS pending,
+          COUNT(*) FILTER (WHERE published = true)::int AS published,
+          COUNT(*) FILTER (WHERE published = false AND attempts >= ${MAX_OUTBOX_ATTEMPTS})::int AS dead_lettered
+        FROM outbox_events
+      `);
+      return {
+        pending: rows[0]?.pending ?? 0,
+        published: rows[0]?.published ?? 0,
+        deadLettered: rows[0]?.dead_lettered ?? 0,
+      };
+    });
+  }
+}

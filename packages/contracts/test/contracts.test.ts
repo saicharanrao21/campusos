@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CAMPUSOS_TOKENS,
   ROLE_PERMISSION_MAP,
   RoleIdSchema,
   createDomainEvent,
@@ -8,11 +9,13 @@ import {
 } from '../src/index.js';
 
 describe('@campusos/contracts', () => {
-  it('defines all 20 roles from ROLE-001 to ROLE-020', () => {
-    expect(RoleIdSchema.options).toHaveLength(20);
+  it('defines all 34 system roles from ROLE-001 to ROLE-034 and matches SchoolOne hero tokens', () => {
+    expect(RoleIdSchema.options).toHaveLength(34);
     for (const roleId of RoleIdSchema.options) {
       expect(ROLE_PERMISSION_MAP[roleId]).toBeDefined();
     }
+    expect(CAMPUSOS_TOKENS.colors.heroStart).toBe('#5B4BF5');
+    expect(CAMPUSOS_TOKENS.colors.heroEnd).toBe('#3B6CF6');
   });
 
   it('handles integer minor units (paise) safely', () => {
