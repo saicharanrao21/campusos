@@ -69,6 +69,8 @@ void main() {
     final children = await repo.fetchParentChildren();
     expect(children.length, 2);
     expect(adapter.recordedPaths, contains('GET /students/family/children'));
+    await repo.fetchParentTransport('stu-1');
+    expect(adapter.recordedPaths, contains('GET /transport/portal'));
     expect(
       resolveCampusOsDeepLinkPath(Uri.parse('campusos://parent/child/stu-2')),
       '/parent/child/stu-2',

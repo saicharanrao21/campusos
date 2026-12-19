@@ -535,6 +535,24 @@ export class FinanceService {
             })
             .returning();
 
+          await this.auditOutbox.enqueueOutboxEvent(tx, {
+            eventType: 'fee.invoice.created.v1',
+            scope: {
+              organizationId: structure.organizationId,
+              schoolId: structure.schoolId,
+              campusId: structure.campusId,
+            },
+            actor: { actor_type: 'user', actor_id: actor.userId, role_id: actor.roleId },
+            correlationId,
+            payload: {
+              invoiceId: inv!.id,
+              invoiceNumber,
+              studentId: stu.id,
+              netAmountPaise,
+              dueDate: earliestDue,
+            },
+          });
+
           for (const inst of installments) {
             await tx.insert(feeInvoiceLines).values({
               organizationId: structure.organizationId,

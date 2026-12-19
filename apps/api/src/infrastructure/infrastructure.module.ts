@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { EmailAdapterRegistry } from './email.adapter.js';
 import { IntegrationRegistryService } from './external-adapters.js';
+import { OutboxDomainConsumersService } from './outbox-domain-consumers.service.js';
 import { OutboxRelayService } from './outbox-relay.service.js';
 import { PaymentGatewayRegistry } from './payment-gateway.adapter.js';
 import { RedisService } from './redis.service.js';
@@ -11,6 +12,7 @@ import { S3CompatibleStorageAdapter } from './storage.adapter.js';
   providers: [
     RedisService,
     OutboxRelayService,
+    OutboxDomainConsumersService,
     S3CompatibleStorageAdapter,
     EmailAdapterRegistry,
     PaymentGatewayRegistry,
@@ -19,6 +21,7 @@ import { S3CompatibleStorageAdapter } from './storage.adapter.js';
   exports: [
     RedisService,
     OutboxRelayService,
+    OutboxDomainConsumersService,
     S3CompatibleStorageAdapter,
     EmailAdapterRegistry,
     PaymentGatewayRegistry,

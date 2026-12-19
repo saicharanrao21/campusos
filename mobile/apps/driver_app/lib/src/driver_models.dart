@@ -434,6 +434,17 @@ class DriverController extends StateNotifier<DriverPortalState> {
         createdAtUtc: DateTime.now().toUtc(),
       ),
     );
+    if (state.isLiveConnected) {
+      try {
+        await _repository.recordDriverGps(
+          tripId: _activeTripId,
+          latMicrodeg: 17385000 + nextCount * 150,
+          lngMicrodeg: 78486700 + nextCount * 120,
+          speedKmh: 34,
+          headingDeg: 90,
+        );
+      } catch (_) {}
+    }
     state = state.copyWith(gpsPingCount: nextCount);
   }
 
@@ -448,6 +459,8 @@ class DriverController extends StateNotifier<DriverPortalState> {
     );
   }
 
+  String _activeTripId = 'trip-route-4';
+
   Future<void> verifyRider(
     String riderId, {
     RiderBoardingState target = RiderBoardingState.boarded,
@@ -459,10 +472,10 @@ class DriverController extends StateNotifier<DriverPortalState> {
     if (state.isLiveConnected) {
       try {
         await _repository.recordDriverBoarding(
-          tripId: 'trip-route-4',
+          tripId: _activeTripId,
           studentId: riderId,
-          eventType: target == RiderBoardingState.droppedOff ? 'dropped_off' : 'boarded',
-          verificationMethod: 'guardian_pin',
+          eventType: target == RiderBoardingState.droppedOff ? 'dropped' : 'boarded',
+          verificationMethod: 'guardian_registry',
           clientOperationId: 'brd-$riderId-${DateTime.now().millisecondsSinceEpoch}',
         );
       } catch (_) {}
@@ -475,9 +488,8 @@ class DriverController extends StateNotifier<DriverPortalState> {
     if (armed && state.isLiveConnected) {
       try {
         await _repository.triggerTransportSos(
-          schoolId: 'school-1',
-          tripId: 'trip-route-4',
-          description: 'Driver emergency SOS triggered from Route 4',
+          tripId: _activeTripId,
+          description: 'Driver emergency SOS triggered from ${state.routeTitle}',
         );
       } catch (_) {}
     }
@@ -497,7 +509,14 @@ class DriverController extends StateNotifier<DriverPortalState> {
     );
   }
 
-  void finishTripReconciliation() => state = state.copyWith(tripActive: false, tripCompleted: true);
+  Future<void> finishTripReconciliation() async {
+    if (state.isLiveConnected) {
+      try {
+        await _repository.completeDriverTrip(_activeTripId);
+      } catch (_) {}
+    }
+    state = state.copyWith(tripActive: false, tripCompleted: true);
+  }
 
   String aiAnswer(String q) {
     final s = q.toLowerCase();
@@ -522,6 +541,11 @@ class DriverController extends StateNotifier<DriverPortalState> {
       await _repository.login(email: email.trim(), password: password);
       final overview = await _repository.fetchTransportOverview();
       final rawRoutes = (overview['routes'] as List<dynamic>?) ?? const [];
+      final rawTrips = (overview['trips'] as List<dynamic>?) ?? const [];
+      if (rawTrips.isNotEmpty) {
+        final tId = (rawTrips.first as Map<String, dynamic>)['id']?.toString();
+        if (tId != null && tId.isNotEmpty) _activeTripId = tId;
+      }
       final routeTitle = rawRoutes.isNotEmpty
           ? ((rawRoutes.first as Map<String, dynamic>)['name']?.toString() ?? state.routeTitle)
           : state.routeTitle;
@@ -541,7 +565,8 @@ class DriverController extends StateNotifier<DriverPortalState> {
 
   Future<void> signOut() async {
     await _repository.logout();
-    state = state.copyWith(isLiveConnected: false, clearError: true);
+    await _syncEngine.wipeOnLogoutOrRevocation();
+    state = state.copyWith(isLiveConnected: false, gpsPingCount: 0, clearError: true);
   }
 }
 

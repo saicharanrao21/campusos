@@ -33,7 +33,8 @@ describe('Stage 2 Adapters Unit Checks', () => {
       const signed = s3.createSignedUrl({ organizationId: 'org-1', objectKey: '../escape/b.pdf', method: 'GET' });
       expect(signed.mode).toBe('s3_minio');
       expect(signed.objectKey).not.toContain('..');
-      expect(signed.url).toContain('X-CampusOS-Signature=');
+      expect(signed.url).toContain('X-Amz-Algorithm=AWS4-HMAC-SHA256');
+      expect(signed.url).toContain('X-Amz-Signature=');
     } finally {
       delete process.env['STORAGE_S3_ENDPOINT'];
       delete process.env['STORAGE_S3_ACCESS_KEY'];
@@ -129,11 +130,19 @@ describe.skipIf(!RUN_PG_TESTS)('Stage 2-4 Extensions Integration (Groups, 34 Rol
     });
     expect(dup.statusCode).toBe(201);
     const customRoleId = dup.json().id as string;
-    const upd = await app.inject({
+    const badUpd = await app.inject({
       method: 'PATCH',
       url: `/api/v1/extensions/roles/${customRoleId}`,
       headers: auth,
       payload: { permissions: ['students:read', 'operations:manage', 'platform:tenants:manage'] },
+    });
+    expect(badUpd.statusCode).toBe(403);
+
+    const upd = await app.inject({
+      method: 'PATCH',
+      url: `/api/v1/extensions/roles/${customRoleId}`,
+      headers: auth,
+      payload: { permissions: ['students:read', 'operations:manage'] },
     });
     expect(upd.statusCode).toBe(200);
     expect(upd.json().permissions).not.toContain('platform:tenants:manage');

@@ -47,9 +47,10 @@ interface OverviewPayload {
   organizations: OrgRow[];
   plans: { code: string; name: string; maxSchools: number; maxCampuses: number }[];
 }
+interface DlqRow { id: string; eventType: string; attempts: number; correlationId: string; createdAt: string }
 interface InfraPayload {
   redis: { backend: string; connected: boolean };
-  outbox: { running: boolean; queue: { pending: number; published: number; deadLettered: number } };
+  outbox: { running: boolean; fanoutTransport?: string; queue: { pending: number; published: number; deadLettered: number } };
   storage: { bucket: string; status: string };
   adapters: { id: string; category: string; provider: string; status: string; notes: string }[];
 }
@@ -72,6 +73,7 @@ export default function SuperAdminPage() {
   const [grants, setGrants] = useState<SupportGrantRow[]>([]);
   const [tickets, setTickets] = useState<SupportTicketRow[]>([]);
   const [infra, setInfra] = useState<InfraPayload | null>(null);
+  const [dlq, setDlq] = useState<DlqRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -106,11 +108,12 @@ export default function SuperAdminPage() {
     }
     setHasToken(true);
     setLoading(true);
-    const [ovRes, grRes, tktRes, infRes] = await Promise.allSettled([
+    const [ovRes, grRes, tktRes, infRes, dlqRes] = await Promise.allSettled([
       apiFetch<OverviewPayload>('/super-admin/overview'),
       apiFetch<SupportGrantRow[]>('/support-access'),
       apiFetch<{ tickets: SupportTicketRow[] }>('/support/tickets'),
       apiFetch<InfraPayload>('/extensions/infra-status'),
+      apiFetch<DlqRow[]>('/extensions/outbox/dead-letter?limit=25'),
     ]);
     if (ovRes.status === 'fulfilled') {
       setData(ovRes.value);
@@ -123,6 +126,7 @@ export default function SuperAdminPage() {
     if (grRes.status === 'fulfilled') setGrants(grRes.value);
     if (tktRes.status === 'fulfilled') setTickets(tktRes.value.tickets ?? []);
     if (infRes.status === 'fulfilled') setInfra(infRes.value);
+    if (dlqRes.status === 'fulfilled') setDlq(dlqRes.value);
     setLoading(false);
   }, [subOrgId, subPlanCode]);
 
@@ -242,7 +246,8 @@ export default function SuperAdminPage() {
             {infra ? (
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12, alignItems: 'center' }}>
                 <StatusBadge label={`Redis/Rate Limit: ${infra.redis.backend}`} tone={infra.redis.connected ? 'success' : 'warning'} />
-                <StatusBadge label={`Outbox: ${infra.outbox.queue.pending} pending / ${infra.outbox.queue.published} published`} tone="neutral" />
+                <StatusBadge label={`Outbox: ${infra.outbox.queue.pending} pending / ${infra.outbox.queue.published} published / ${infra.outbox.queue.deadLettered} DLQ`} tone={infra.outbox.queue.deadLettered > 0 ? 'warning' : 'neutral'} />
+                <StatusBadge label={`SSE Fan-Out: ${infra.outbox.fanoutTransport ?? 'local_event_emitter'}`} tone={infra.outbox.fanoutTransport === 'redis_pubsub' ? 'success' : 'neutral'} />
                 <StatusBadge label={`Storage (${infra.storage.bucket}): ${infra.storage.status}`} tone={infra.storage.status === 'configured' ? 'success' : 'warning'} />
                 <Button
                   variant="secondary"
@@ -258,6 +263,33 @@ export default function SuperAdminPage() {
                 >
                   Run Outbox Relay Now
                 </Button>
+              </div>
+            ) : null}
+            {hasToken && dlq.length > 0 ? (
+              <div style={{ display: 'grid', gap: 8, marginTop: 12, padding: 12, border: '1px solid var(--cos-border)', borderRadius: 12, background: 'var(--cos-canvas)' }}>
+                <strong>Outbox Dead-Letter Queue ({dlq.length})</strong>
+                {dlq.map((evt) => (
+                  <div key={evt.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <div>
+                      <code>{evt.eventType}</code>
+                      <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)' }}>Attempts: {evt.attempts} · Corr: {evt.correlationId}</div>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      onClick={async () => {
+                        try {
+                          await apiFetch(`/extensions/outbox/${evt.id}/replay`, { method: 'POST' });
+                          notify(`Re-queued dead-letter event ${evt.eventType}`);
+                          await loadAll();
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : 'Replay failed');
+                        }
+                      }}
+                    >
+                      Replay Event
+                    </Button>
+                  </div>
+                ))}
               </div>
             ) : null}
             <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>

@@ -460,6 +460,23 @@ export class HrService {
           })
           .where(eq(staffLeaveRequests.id, leaveId))
           .returning();
+        if (input.decision === 'approved' && updated) {
+          await this.auditOutbox.enqueueOutboxEvent(tx, {
+            eventType: 'hr.leave.approved.v1',
+            scope: {
+              organizationId: updated.organizationId,
+              schoolId: updated.schoolId,
+              campusId: updated.campusId,
+            },
+            actor: { actor_type: 'user', actor_id: actor.userId, role_id: actor.roleId },
+            correlationId: 'corr-hr-leave',
+            payload: {
+              leaveRequestId: updated.id,
+              employeeId: updated.employeeId,
+              daysCount: updated.daysCount,
+            },
+          });
+        }
         return updated!;
       },
     );
@@ -813,6 +830,18 @@ export class HrService {
           .where(eq(payrollRuns.id, run!.id))
           .returning();
 
+        await this.auditOutbox.enqueueOutboxEvent(tx, {
+          eventType: 'hr.payroll.completed.v1',
+          scope: { organizationId: actor.scope.organizationId!, schoolId: input.schoolId, campusId: input.campusId },
+          actor: { actor_type: 'user', actor_id: actor.userId, role_id: actor.roleId },
+          correlationId,
+          payload: {
+            payrollRunId: run!.id,
+            monthKey: input.monthKey,
+            count: generatedSlips.length,
+            totalNetPaise: totalNet,
+          },
+        });
         await this.auditOutbox.recordAudit(tx, {
           scope: { organizationId: actor.scope.organizationId!, schoolId: input.schoolId, campusId: input.campusId },
           actorType: 'user',

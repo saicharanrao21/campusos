@@ -1,25 +1,23 @@
 # CampusOS — Automated Verification & Test Report
 
-- **Date:** `2026-12-19`
-- **Environment:** Windows 11, Node `v24.19.0`, PostgreSQL `18.6` (`localhost:5433`, `campusos_dev`), Flutter `3.47.0` / Dart `3.13.0`
-- **Build & Migration Baseline:** Migrations `0001`–`0020` (`206` domain tables + `schema_migrations_history`)
+- **Date:** `2026-12-19` (Post-Master-Stage-6 Verification)
+- **Environment:** Windows 11, Node `v24.19.0`, PostgreSQL `18.6` (`localhost:5433`, `campusos_dev` + `campusos_test`), **Redis `8.10.1` live (`127.0.0.1:6379`)**, Flutter `3.47.0` / Dart `3.13.0`
+- **Schema Baseline:** Migrations `0001`–`0021` (`208` public base tables, `202` `FORCE RLS`, `2,402` columns, `401` FKs, `0` domain FK-orphan tables, `342` REST routes, `0` unannotated)
 
-## Exact Test & Build Results (Latest Batch 3 Run)
+## Exact Test & Build Results
 
 | Suite / Artifact | Command / Scope | Result | Notes |
 | --- | --- | --- | --- |
-| TS Builds + Typecheck + Lint | `npm run build` (`contracts`, `ui`, `api`, `web`), `typecheck`, `lint` | **PASS (`0` errors)** | `30/30` Next.js static prerendered outputs incl. `/workspaces`, `/extensions`, `/super-admin` |
-| Batch 3 Security & Integration API | `vitest run test/security_stage1.spec.ts test/stage2_4_extensions.spec.ts test/batch3_integration.spec.ts` | **PASS (`3/3` files, `8/8` tests)** | First run caught `..` stripping leaving `//secret/file.pdf` in `S3CompatibleStorageAdapter`; fixed & re-run `batch3_integration.spec.ts` passed `2/2` |
-| Full API Baseline (`1ef52ba`) | `npm run test --workspace=@campusos/api` | **PASS (`20/20` files, `35/35` tests)** | Verified prior batch before Batch 3 additive changes |
-| Disposable DB Rollback Drill (`1ef52ba`) | `campusos_mig_check` (`up -> down -> down -> up`) | **PASS** | Verified `0001..0020 -> down(0020) -> down(0019) -> up(0019..0020)` |
-| Playwright Batch 3 WCAG 2.2 AA | `e2e/phase0.spec.ts e2e/responsive.spec.ts` | **PASS (`9/9` tests, `28.6s`)** | Covers `/`, `/erp`, `/workspaces`, `/super-admin`, `/extensions`, `/help`, `/login`, `/portal`, `/site` at `1440`/`768`/`390` |
-| Full Playwright Baseline (`1ef52ba`) | `playwright test --workers=2` | **PASS (`43/43` tests)** | Full `phase0..phase18` + `responsive` green |
-| Flutter Monorepo (`10` members) | `flutter analyze --no-pub packages apps` + `flutter test` | **PASS (`0` issues, `13/13` tests)** | Fixed missing `routeTitle` param on `DriverPortalState.copyWith()` |
-| Android Release APKs (`4` primary, `1ef52ba`) | `flutter build apk --release --no-pub` | **PASS (`4/4`)** | `parent_app` `51.5 MB`, `student_app` `50.8 MB`, `teacher_app` `51.2 MB`, `driver_app` `51.2 MB` (rebuild after Batch 3 controller updates pending if shipping from HEAD) |
-| `.NET 10` Edge Agent + xUnit + Installer | `apps/edge-agent/*`, `apps/edge-agent.Tests/*`, `install-service.ps1` | **NOT RUN (no local SDK)** | `.NET 10` SDK absent locally; GATED on Windows runner |
-| iOS Builds / Signing | `mobile/apps/*/ios` | **NOT RUN (Windows host)** | GATED on macOS/Xcode runner |
-
-## Remaining Honest Gaps & External Gates
-- All `20` named E2E business workflows are exercised across `phase1..phase18` API & Playwright specs plus `stage2_4_extensions.spec.ts` (note: no separate consolidated single-file `workflows_20_e2e.spec.ts` was added).
-- Production release signing (`key.properties`/`.jks` upload keys, AAB Play Store packaging, certificate pinning) awaits production signing secrets.
-- External vendor sandboxes/production credentials (`INT-001`..`INT-012`) remain honest `config_required` / `adapter_ready` / `gated_approval`.
+| `@campusos/contracts` | `build` + `vitest run` | **PASS (`3/3`)** | Verified `ROLE-002` deduplication & `ROLE-004` grants |
+| `@campusos/api` Build | `typecheck` + `tsc -p tsconfig.json` | **PASS (`0` errors)** | Zero TS errors across `21` modules + `InfrastructureModule` |
+| `@campusos/api` Full Suite | `vitest run` (`22` files) | **PASS (`22/22` suites)** | `security_negative_and_master_e2e` `5/5`, `phase5` `1/1`, `stage2_4_extensions` `2/2`, `batch3_integration` `2/2`, `security_stage1` `4/4`, `phase1..18` green |
+| Reversible Migration Drill | `phase0.spec.ts` on `campusos_test` | **PASS (`11/11`)** | Verified full `0021 → 0001 → 0021` + RLS + triggers + health/metrics |
+| Live Redis Integration | `redis-server 8.10.1` + `GET /api/v1/health` | **PASS** | `x-ratelimit-backend=redis`, `redis-cli PING → PONG` |
+| `@campusos/web` Build | `typecheck` + `next build` | **PASS (`30/30` routes)** | Next.js `16.5.3` Turbopack clean build |
+| Playwright + WCAG 2.2 AA | `playwright test --workers=2` (`19` specs) | **PASS (`43/43`, `1.8m`)** | Live API + Redis + PG18 + Web across `1440`/`768`/`390` |
+| Flutter Analyze (`8` members) | `flutter analyze --no-pub packages apps` | **PASS (`0` issues)** | `4` primary apps + `4` shared packages (`admin_app`/`company_app` removed in `c8b9d0e`) |
+| Flutter Tests (`8` members) | Per-package `flutter test --no-pub` | **PASS (`11/11`)** | `campusos_core` re-verified `2/2` after `/transport/portal` fix |
+| Android Release APKs (`4`) | `flutter build apk --release --no-pub` | **PASS (`4/4`)** | `parent` `51.6 MB` (post `/transport/portal`), `student` `50.79 MB`, `teacher` `51.23 MB`, `driver` `51.22 MB` |
+| `.NET 10` Edge Agent + xUnit | `apps/edge-agent*` | **NOT RUN** | `.NET 10` SDK absent locally |
+| iOS Builds / Signing | `mobile/apps/*/ios` | **NOT RUN** | Windows host (no macOS/Xcode) |
+| External Vendors (`0/12`) | Simulated `fetchImpl` tests only | **BLOCKED (creds)** | No live vendor credentials verified locally |

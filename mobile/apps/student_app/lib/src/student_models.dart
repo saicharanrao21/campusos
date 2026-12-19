@@ -576,8 +576,11 @@ class StudentController extends StateNotifier<StudentPortalState> {
       final lms = await _repository.fetchLmsOverview();
       try {
         await _repository.fetchExamsOverview();
+        await _repository.fetchAcademicsOverview();
+        await _repository.fetchTransportOverview();
         await _repository.fetchCommunicationInbox();
         await _repository.fetchKnowledgeBase(locale: state.localeCode);
+        await _repository.fetchSurveys();
       } catch (_) {}
       final rawAsg = (lms['assignments'] as List<dynamic>?) ?? const [];
       final mergedAssignments = rawAsg.isEmpty

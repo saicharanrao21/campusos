@@ -113,3 +113,23 @@ export const outboxEvents = pgTable(
   },
   (t) => [index('outbox_events_unpublished_idx').on(t.published, t.createdAt)],
 );
+
+export const eventConsumerReceipts = pgTable(
+  'event_consumer_receipts',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    consumerName: text('consumer_name').notNull(),
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => outboxEvents.id, { onDelete: 'cascade' }),
+    status: text('status').notNull().default('processed'),
+    processedAt: timestamp('processed_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex('event_consumer_receipts_consumer_event_uq').on(t.consumerName, t.eventId),
+    index('event_consumer_receipts_org_idx').on(t.organizationId, t.processedAt),
+  ],
+);

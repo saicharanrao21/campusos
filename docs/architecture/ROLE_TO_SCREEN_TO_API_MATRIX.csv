@@ -1,0 +1,35 @@
+RoleId,RoleName,PrimarySurface,WebWorkspace,MobileApp,PrimaryScreens,PrimaryApiPrefixes,DataScope,Notifications,AuditLevel
+ROLE-001,Platform Admin,Web ERP,/super-admin,NONE,/super-admin | /extensions | /audit | /compliance,/super-admin | /platform | /extensions | /audit,Platform (all tenants audited),SSE incidents + adapter health,CRITICAL (immutable)
+ROLE-002,Organization Owner,Web ERP,/workspaces?role=org_owner,NONE,/setup | /security | /finance | /analytics | /extensions | /compliance,/tenancy | /setup | /finance | /hr | /analytics | /extensions | /compliance,Organization,All org escalations + approvals,HIGH
+ROLE-003,Group Admin,Web ERP,/workspaces?role=group_admin,NONE,/workspaces | /setup | /analytics | /extensions,/extensions/school-groups | /analytics | /setup,Assigned school group,Group KPI alerts,HIGH
+ROLE-004,School Admin,Web ERP,/workspaces?role=school_admin,NONE,/setup | /admissions | /students | /academics | /finance | /hr | /operations | /transport | /communication | /extensions,/setup | /admissions | /students | /academics | /finance | /hr | /operations | /transport | /communication,Assigned school,Operational approvals,HIGH
+ROLE-005,Campus Admin,Web ERP,/workspaces?role=campus_admin,NONE,/workspaces | /students | /academics | /transport | /operations,/students | /academics | /transport | /operations,Assigned campus,Campus incidents & leave,HIGH
+ROLE-006,Principal,Web ERP,/workspaces?role=principal,NONE,/workspaces | /academics | /exams | /lms | /students | /analytics | /communication,/analytics | /academics | /exams | /lms | /students | /communication,Assigned school,Results + escalations + SOS,HIGH
+ROLE-007,Academic Coordinator,Web ERP,/workspaces?role=academic_coordinator,NONE,/academics | /exams | /lms | /setup,/academics | /exams | /lms | /setup,Assigned school,Timetable & substitutions,MEDIUM
+ROLE-008,Admissions Officer,Web ERP,/workspaces?role=admissions_officer,NONE,/admissions | /portal,/admissions,Assigned school,New enquiry / offer responses,MEDIUM
+ROLE-009,Front Office,Web ERP,/workspaces?role=front_office,NONE,/operations | /students,/operations | /students/gate-passes,Assigned campus,Visitor / pickup arrivals,MEDIUM
+ROLE-010,Accountant,Web ERP,/workspaces?role=accountant,NONE,/finance | /extensions,/finance | /extensions/procurement,Assigned school,Payment & refund notices,HIGH (immutable ledger)
+ROLE-011,HR Manager,Web ERP,/workspaces?role=hr_manager,NONE,/hr | /extensions,/hr | /extensions/recruitment,Assigned school,Leave & hiring actions,HIGH (salary/payroll)
+ROLE-012,Teacher,Mobile + Web,/workspaces?role=teacher,teacher_app,Today | Classes | Tasks | Messages | More | /academics | /exams | /lms,/academics | /exams | /lms | /communication | /extensions/ptm,Assigned classes/sections,Leave / PTM / parent chat,MEDIUM
+ROLE-013,Librarian,Web ERP,/workspaces?role=librarian,NONE,/operations (Library),/operations/library,Assigned school,Overdue loans,LOW
+ROLE-014,Transport Manager,Web ERP,/workspaces?role=transport_manager,NONE,/transport,/transport,Assigned school,SOS / breakdown / trip status,HIGH (safety)
+ROLE-015,Driver,Mobile App,NONE,driver_app,Trip | Route | Students | More,/transport/overview | /trips/start | /boarding | /gps | /incidents,Assigned route/vehicle,Trip changes + dispatch,HIGH (safety/SOS)
+ROLE-016,Nurse,Web ERP,/workspaces?role=nurse,NONE,/students (Health) | /operations (Clinic),/students/:id/health | /operations/clinic,Assigned school (medical only),Clinic emergencies,CRITICAL (medical PII)
+ROLE-017,Parent/Guardian,Mobile + Web,/portal,parent_app,Home | Children | Messages | More | /portal,/students/family/children | /transport/parent | /finance | /communication | /extensions/ptm | /extensions/surveys,Verified linked children only,Absence | fees | results | bus | SOS,MEDIUM
+ROLE-018,Student,Mobile + Web,/portal,student_app,Home | Calendar | Messages | More | /portal,/lms | /exams | /communication | /extensions/kb | /extensions/surveys,Self only,Homework | exams | notices,LOW
+ROLE-019,Auditor,Web ERP,/workspaces?role=auditor,NONE,/audit | /compliance | /finance (RO) | /analytics (RO),/audit | /compliance | /finance/overview | /analytics,Organization (READ-ONLY),Compliance alerts,HIGH (read-audited)
+ROLE-020,Support Agent,Web ERP,/workspaces?role=support_agent,NONE,/super-admin (Tickets) | /security (Request Access),/support/tickets | /support-access,Platform (ticket-only; no raw tenant data),Ticket SLA alerts,CRITICAL (impersonation)
+ROLE-021,Warden,Web ERP,/workspaces?role=warden,NONE,/operations (Hostel),/operations/hostel,Assigned campus,Hostel outpass & incidents,MEDIUM
+ROLE-022,Canteen Operator,Web ERP,/workspaces?role=canteen_operator,NONE,/operations (Canteen Meal Ledger),/operations/canteen,Assigned campus,New meal orders,LOW
+ROLE-023,Lab Assistant,Web ERP,/workspaces?role=lab_assistant,NONE,/operations | /lms,/operations/facilities | /operations/inventory | /lms/resources,Assigned campus,Lab booking notices,LOW
+ROLE-024,Classroom/Room Manager,Web ERP,/workspaces?role=room_manager,NONE,/setup | /operations,/setup/buildings | /operations/facilities,Assigned campus,Booking requests,LOW
+ROLE-025,Accountant Assistant,Web ERP,/workspaces?role=accountant_assistant,NONE,/finance (Collect/Read),/finance/overview | /finance/collections,Assigned school,Cash receipts,MEDIUM
+ROLE-026,Exam Controller,Web ERP,/workspaces?role=exam_controller,NONE,/exams,/exams,Assigned school,Marks moderation / publish,HIGH
+ROLE-027,Attendance Clerk,Web ERP,/workspaces?role=attendance_clerk,NONE,/academics (Attendance),/academics/overview | /academics/attendance,Assigned campus,Missing roll calls,MEDIUM
+ROLE-028,Store Manager,Web ERP,/workspaces?role=store_manager,NONE,/operations | /extensions,/operations/inventory | /extensions/procurement,Assigned school,Low stock alerts,MEDIUM
+ROLE-029,Inventory Manager,Web ERP,/workspaces?role=inventory_manager,NONE,/operations | /extensions,/operations/inventory | /operations/assets | /extensions/procurement,Assigned school,Requisitions & GRN,MEDIUM
+ROLE-030,Campus Security,Web ERP,/workspaces?role=campus_security,NONE,/operations (Visitors) | /students (Gate Pass),/operations/visitors | /students/gate-passes/verify,Assigned campus,Gate pass & SOS alerts,HIGH (safety)
+ROLE-031,Transport Attendant,Mobile / Web,NONE,driver_app (shared),Boarding manifest,/transport/trips/:id/boarding,Assigned trip,Trip updates,MEDIUM
+ROLE-032,Visitor Management Operator,Web ERP,/workspaces?role=visitor_operator,NONE,/operations (Visitors),/operations/visitors,Assigned campus,Visitor check-in alerts,MEDIUM
+ROLE-033,Website/CMS Editor,Web ERP,/workspaces?role=cms_editor,NONE,/site | /lms,/lms/public-site,Assigned school,New website enquiries,LOW
+ROLE-034,Content Manager,Web ERP,/workspaces?role=content_manager,NONE,/lms | /communication | /help,/lms | /communication | /extensions/kb,Assigned school,Moderation & drafts,LOW

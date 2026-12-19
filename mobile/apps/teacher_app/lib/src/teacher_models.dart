@@ -578,6 +578,10 @@ class TeacherController extends StateNotifier<TeacherPortalState> {
       try {
         liveTickets = await _repository.fetchSupportTickets();
         await _repository.fetchCommunicationInbox();
+        await _repository.fetchExamsOverview();
+        await _repository.fetchLmsOverview();
+        await _repository.fetchPtmAppointments();
+        await _repository.fetchHrOverview();
       } catch (_) {}
       state = state.copyWith(
         loading: false,

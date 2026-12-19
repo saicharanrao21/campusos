@@ -203,6 +203,36 @@ export class StudentsService {
     );
   }
 
+  async listFamilyChildren(actor: AuthenticatedActor) {
+    return this.dbService.withTenant(
+      {
+        organizationId: actor.scope.organizationId,
+        schoolId: actor.scope.schoolId,
+        campusId: actor.scope.campusId,
+        userId: actor.userId,
+        isPlatformAdmin: actor.isPlatformAdmin,
+      },
+      async (tx) => {
+        if (actor.roleId === 'ROLE-018') {
+          const selfRows = await tx
+            .select()
+            .from(students)
+            .where(eq(students.userId, actor.userId))
+            .limit(1);
+          return { children: selfRows };
+        }
+        const linked = await tx
+          .select({ student: students })
+          .from(students)
+          .innerJoin(studentGuardians, eq(students.id, studentGuardians.studentId))
+          .innerJoin(guardians, eq(studentGuardians.guardianId, guardians.id))
+          .where(eq(guardians.userId, actor.userId))
+          .orderBy(asc(students.firstName));
+        return { children: linked.map((r) => r.student) };
+      },
+    );
+  }
+
   async getStudent360(actor: AuthenticatedActor, studentId: string) {
     return this.dbService.withTenant(
       {

@@ -67,6 +67,12 @@ export class StudentsController {
     return this.studentsService.getOverview(req.actor!);
   }
 
+  @RequireAnyPermissions('family:children:read', 'student:self:read')
+  @Get('family/children')
+  familyChildren(@Req() req: RequestWithActor) {
+    return this.studentsService.listFamilyChildren(req.actor!);
+  }
+
   @RequireAnyPermissions('students:read', 'family:children:read', 'student:self:read')
   @Get(':id/360')
   getStudent360(@Param('id') id: string, @Req() req: RequestWithActor) {

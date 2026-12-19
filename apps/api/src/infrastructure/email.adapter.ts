@@ -12,19 +12,21 @@ export interface EmailSendRequest {
 export interface EmailSendResult {
   provider: EmailProviderCode;
   accepted: boolean;
-  mode: 'live_configured' | 'sandbox_log' | 'config_required';
+  mode: 'live_dispatched' | 'config_required';
   messageId: string;
+  statusCode?: number;
 }
 
 export interface EmailAdapter {
   readonly code: EmailProviderCode;
   isConfigured(): boolean;
-  send(req: EmailSendRequest): Promise<EmailSendResult>;
+  send(req: EmailSendRequest, fetchImpl?: typeof fetch): Promise<EmailSendResult>;
 }
 
 /**
  * Multi-provider Email adapter registry (Amazon SES, SendGrid, Postmark, SMTP/Mailpit).
- * Reports honest config status; never claims email delivery when credentials are missing.
+ * Executes real HTTP sends for SendGrid/Postmark when credentials exist and reports
+ * honest `config_required` otherwise (never fakes email delivery).
  */
 @Injectable()
 export class EmailAdapterRegistry {
@@ -42,5 +44,69 @@ export class EmailAdapterRegistry {
     if (process.env['SENDGRID_API_KEY']) return 'sendgrid';
     if (process.env['POSTMARK_SERVER_TOKEN']) return 'postmark';
     return 'smtp';
+  }
+
+  async send(req: EmailSendRequest, fetchImpl: typeof fetch = fetch): Promise<EmailSendResult> {
+    const fromEmail = process.env['SMTP_FROM'] ?? 'no-reply@campusos.local';
+
+    if (process.env['SENDGRID_API_KEY']) {
+      const res = await fetchImpl('https://api.sendgrid.com/v3/mail/send', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${process.env['SENDGRID_API_KEY']}`,
+        },
+        body: JSON.stringify({
+          personalizations: [{ to: [{ email: req.to }] }],
+          from: { email: fromEmail },
+          subject: req.subject,
+          content: [
+            { type: 'text/plain', value: req.textBody },
+            ...(req.htmlBody ? [{ type: 'text/html', value: req.htmlBody }] : []),
+          ],
+        }),
+        signal: AbortSignal.timeout(8_000),
+      });
+      return {
+        provider: 'sendgrid',
+        accepted: res.ok,
+        mode: 'live_dispatched',
+        messageId: res.headers?.get('x-message-id') ?? `sg-${Date.now()}`,
+        statusCode: res.status,
+      };
+    }
+
+    if (process.env['POSTMARK_SERVER_TOKEN']) {
+      const res = await fetchImpl('https://api.postmarkapp.com/email', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-postmark-server-token': process.env['POSTMARK_SERVER_TOKEN'],
+        },
+        body: JSON.stringify({
+          From: fromEmail,
+          To: req.to,
+          Subject: req.subject,
+          TextBody: req.textBody,
+          ...(req.htmlBody ? { HtmlBody: req.htmlBody } : {}),
+        }),
+        signal: AbortSignal.timeout(8_000),
+      });
+      return {
+        provider: 'postmark',
+        accepted: res.ok,
+        mode: 'live_dispatched',
+        messageId: `pm-${Date.now()}`,
+        statusCode: res.status,
+      };
+    }
+
+    // Amazon SES SigV4 API client and raw SMTP socket transport remain config_required until configured.
+    return {
+      provider: this.getActiveProvider(),
+      accepted: false,
+      mode: 'config_required',
+      messageId: '',
+    };
   }
 }

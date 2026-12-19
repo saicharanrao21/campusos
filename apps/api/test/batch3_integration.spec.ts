@@ -117,7 +117,20 @@ describe.skipIf(!RUN_PG_TESTS)('Batch 3 Role Assignment, S3 Signed URL, Adapter 
     const campusId = reg.json().campus.id as string;
     const auth = { authorization: `Bearer ${ownerToken}` };
 
-    // Create custom role from scratch
+    // Privilege-ceiling guard rejects platform:* escalation with 403
+    const badCustomRole = await app.inject({
+      method: 'POST',
+      url: '/api/v1/extensions/roles',
+      headers: auth,
+      payload: {
+        name: 'Lab Safety Escalation Attempt',
+        scopeLevel: 'campus',
+        permissions: ['students:read', 'operations:facilities:book', 'platform:tenants:manage'],
+      },
+    });
+    expect(badCustomRole.statusCode).toBe(403);
+
+    // Create custom role from scratch within caller's permission ceiling
     const customRole = await app.inject({
       method: 'POST',
       url: '/api/v1/extensions/roles',
@@ -125,7 +138,7 @@ describe.skipIf(!RUN_PG_TESTS)('Batch 3 Role Assignment, S3 Signed URL, Adapter 
       payload: {
         name: 'Lab Safety Officer',
         scopeLevel: 'campus',
-        permissions: ['students:read', 'operations:facilities:book', 'platform:tenants:manage'],
+        permissions: ['students:read', 'operations:facilities:book'],
       },
     });
     expect(customRole.statusCode).toBe(201);

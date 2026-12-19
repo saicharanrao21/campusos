@@ -15,7 +15,9 @@ export interface RateLimitDecision {
 @Injectable()
 export class RedisService implements OnModuleDestroy {
   private client: Redis | null = null;
+  private subscriber: Redis | null = null;
   private connected = false;
+  private readonly subCallbacks = new Map<string, Set<(payload: string) => void>>();
   private readonly fallbackKv = new Map<string, { value: string; expiresAt: number }>();
   private readonly fallbackCounters = new Map<string, { count: number; resetAt: number }>();
 
@@ -135,7 +137,76 @@ export class RedisService implements OnModuleDestroy {
     return entry.value;
   }
 
+  async publish(channel: string, payload: string): Promise<'redis' | 'memory'> {
+    if (this.connected && this.client) {
+      try {
+        await this.client.publish(channel, payload);
+        return 'redis';
+      } catch {
+        this.connected = false;
+      }
+    }
+    return 'memory';
+  }
+
+  async subscribeChannel(
+    channel: string,
+    cb: (payload: string) => void,
+  ): Promise<() => void> {
+    let set = this.subCallbacks.get(channel);
+    if (!set) {
+      set = new Set();
+      this.subCallbacks.set(channel, set);
+    }
+    set.add(cb);
+
+    if (this.connected && this.client) {
+      if (!this.subscriber) {
+        try {
+          this.subscriber = this.client.duplicate();
+          this.subscriber.on('message', (ch: string, message: string) => {
+            const listeners = this.subCallbacks.get(ch);
+            if (!listeners) return;
+            for (const fn of listeners) fn(message);
+          });
+          this.subscriber.on('error', () => {
+            // Fall back safely to local EventEmitter when subscriber drops.
+          });
+          await this.subscriber.connect();
+        } catch {
+          this.subscriber = null;
+        }
+      }
+      if (this.subscriber) {
+        try {
+          await this.subscriber.subscribe(channel);
+        } catch {
+          // Local EventEmitter remains active.
+        }
+      }
+    }
+
+    return () => {
+      const listeners = this.subCallbacks.get(channel);
+      if (!listeners) return;
+      listeners.delete(cb);
+      if (listeners.size === 0) {
+        this.subCallbacks.delete(channel);
+        if (this.subscriber) {
+          void this.subscriber.unsubscribe(channel).catch(() => {});
+        }
+      }
+    };
+  }
+
   async onModuleDestroy(): Promise<void> {
+    if (this.subscriber) {
+      try {
+        await this.subscriber.quit();
+      } catch {
+        this.subscriber.disconnect();
+      }
+    }
     if (this.client) {
       try {
         await this.client.quit();

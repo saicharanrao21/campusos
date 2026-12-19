@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-enum CampusOsAppRole { parent, student, teacher, driver, admin, company }
+enum CampusOsAppRole { parent, student, teacher, driver }
 
 class CampusOsApiConfig {
   const CampusOsApiConfig({
@@ -305,8 +305,13 @@ class CampusOsMobileRepository {
     return <Map<String, dynamic>>[];
   }
 
-  Future<Map<String, dynamic>> fetchParentTransport(String studentId) async {
-    final res = await dio.get<Map<String, dynamic>>('/transport/parent/$studentId');
+  Future<Map<String, dynamic>> fetchParentTransport([String? studentId]) async {
+    final res = await dio.get<Map<String, dynamic>>(
+      '/transport/portal',
+      queryParameters: (studentId != null && studentId.isNotEmpty)
+          ? <String, Object?>{'studentId': studentId}
+          : null,
+    );
     return res.data ?? <String, dynamic>{};
   }
 
@@ -425,18 +430,42 @@ class CampusOsMobileRepository {
     return res.data ?? <String, dynamic>{};
   }
 
+  Future<Map<String, dynamic>> recordDriverGps({
+    required String tripId,
+    required int latMicrodeg,
+    required int lngMicrodeg,
+    int speedKmh = 35,
+    int headingDeg = 0,
+  }) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/transport/trips/$tripId/gps',
+      data: <String, Object?>{
+        'latMicrodeg': latMicrodeg,
+        'lngMicrodeg': lngMicrodeg,
+        'speedKmh': speedKmh,
+        'headingDeg': headingDeg,
+      },
+    );
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> completeDriverTrip(String tripId) async {
+    final res = await dio.post<Map<String, dynamic>>('/transport/trips/$tripId/complete');
+    return res.data ?? <String, dynamic>{};
+  }
+
   Future<Map<String, dynamic>> triggerTransportSos({
-    required String schoolId,
     required String tripId,
     required String description,
+    String incidentType = 'sos_emergency',
+    String severity = 'critical',
   }) async {
     final res = await dio.post<Map<String, dynamic>>(
       '/transport/incidents',
       data: <String, Object?>{
-        'schoolId': schoolId,
         'tripId': tripId,
-        'severity': 'critical',
-        'category': 'sos_emergency',
+        'incidentType': incidentType,
+        'severity': severity,
         'description': description,
       },
     );

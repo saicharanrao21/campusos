@@ -77,4 +77,4 @@
    - Domain tables missing FK links to `schools`/`campuses`/`students`/`employees`: `facility_bookings`, `fixed_assets`, `front_office_logs`, `visitor_passes`. Consider additive `NOT VALID` -> `VALIDATE` FKs in Phase 13.
 2. **Tables without RLS (`6`)**: Intentional for global catalog/auth lookup (`plans`, `roles`, `incidents`, `schema_migrations_history`, `auth_otp_challenges`, `password_reset_tokens`), **but** `auth_otp_challenges` and `password_reset_tokens` contain sensitive token hashes and must remain accessible only via `identity`/`extensions` services — never exposed through generic query endpoints.
 3. **No PostGIS locally**: `gps_pings` stores lat/lng numerically without spatial indexes; production geofencing/ETA requires PostGIS or external Maps routing API.
-4. **Live dev DB remnants**: `4` `CUST-*` test roles remain in `campusos_dev.roles`; `0` `ROLE-001` users exist locally.
+4. **Live dev DB remnants**: `4` `CUST-*` test roles (`2` assigned) and `1` synthetic `ROLE-001` test user (`super-c102fa3c@campusos.test`) exist from automated API tests.

@@ -250,6 +250,18 @@ export class OperationsService {
           })
           .returning();
 
+        await this.auditOutbox.enqueueOutboxEvent(tx, {
+          eventType: 'operations.library.loan_issued.v1',
+          scope: { organizationId: copy.organizationId, schoolId: copy.schoolId, campusId: copy.campusId },
+          actor: { actor_type: 'user', actor_id: actor.userId, role_id: actor.roleId },
+          correlationId,
+          payload: {
+            loanId: loan!.id,
+            copyId: copy.id,
+            barcode: copy.barcode,
+            dueDate: input.dueDate,
+          },
+        });
         await this.auditOutbox.recordAudit(tx, {
           scope: { organizationId: copy.organizationId, schoolId: copy.schoolId, campusId: copy.campusId },
           actorType: 'user',

@@ -6,7 +6,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { and, asc, desc, eq, isNull, or } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { AuditAndOutboxService } from '../../common/audit.service.js';
 import { DatabaseService } from '../../database/db.module.js';
@@ -182,6 +182,22 @@ export class ExtensionsService {
     );
   }
 
+  private assertPermissionCeiling(actor: AuthenticatedActor, requested: string[]): string[] {
+    const deduped = [...new Set(requested.map((p) => p.trim()).filter(Boolean))];
+    if (actor.isPlatformAdmin) {
+      return deduped;
+    }
+    const disallowed = deduped.filter(
+      (p) => p.startsWith('platform:') || !actor.permissions.includes(p as (typeof actor.permissions)[number]),
+    );
+    if (disallowed.length > 0) {
+      throw new ForbiddenException(
+        `Cannot grant permissions outside your own scope: ${disallowed.join(', ')}`,
+      );
+    }
+    return deduped;
+  }
+
   async createCustomRole(
     actor: AuthenticatedActor,
     input: {
@@ -193,7 +209,7 @@ export class ExtensionsService {
     },
     correlationId: string,
   ) {
-    const cleanPerms = [...new Set(input.permissions.filter((p) => !p.startsWith('platform:') || actor.isPlatformAdmin))];
+    const cleanPerms = this.assertPermissionCeiling(actor, input.permissions);
     const roleId = `CUST-${actor.scope.organizationId.slice(0, 6).toUpperCase()}-${randomBytes(3).toString('hex').toUpperCase()}`;
 
     return this.dbService.withTenant(
@@ -266,7 +282,7 @@ export class ExtensionsService {
           throw new ForbiddenException('Only custom roles belonging to your organization can be edited');
         }
         const cleanPerms = input.permissions
-          ? [...new Set(input.permissions.filter((p) => !p.startsWith('platform:') || actor.isPlatformAdmin))]
+          ? this.assertPermissionCeiling(actor, input.permissions)
           : undefined;
         const [updated] = await tx
           .update(roles)
@@ -863,7 +879,14 @@ export class ExtensionsService {
           .select()
           .from(memberships)
           .where(eq(memberships.organizationId, actor.scope.organizationId));
-        const usrs = await tx.select({ id: users.id, displayName: users.displayName, email: users.email }).from(users);
+        const userIds = [...new Set(mems.map((m) => m.userId))];
+        const usrs =
+          userIds.length > 0
+            ? await tx
+                .select({ id: users.id, displayName: users.displayName, email: users.email })
+                .from(users)
+                .where(inArray(users.id, userIds))
+            : [];
         const byUser = new Map(usrs.map((u) => [u.id, u]));
         return mems.map((m) => ({
           id: m.id,
@@ -933,6 +956,106 @@ export class ExtensionsService {
       method: input.method,
       expiresInSeconds: input.expiresInSeconds,
     });
+  }
+
+  // --- Outbox Dead-Letter Inspection & Replay ---
+  async listDeadLetterEvents(actor: AuthenticatedActor, limit = 50) {
+    const orgScope = actor.isPlatformAdmin ? undefined : actor.scope.organizationId;
+    return this.outboxRelay.listDeadLetterEvents(limit, orgScope);
+  }
+
+  async replayDeadLetterEvent(actor: AuthenticatedActor, eventId: string, correlationId: string) {
+    const orgScope = actor.isPlatformAdmin ? undefined : actor.scope.organizationId;
+    const updated = await this.outboxRelay.replayDeadLetterEvent(eventId, orgScope);
+    if (!updated) throw new NotFoundException('Dead-letter event not found in scope');
+    await this.dbService.withTenant(
+      { organizationId: actor.scope.organizationId, isPlatformAdmin: actor.isPlatformAdmin },
+      async (tx) => {
+        await this.auditOutbox.recordAudit(tx, {
+          scope: actor.scope,
+          actorType: 'user',
+          actorId: actor.userId,
+          roleId: actor.roleId,
+          action: 'outbox.dlq.replayed',
+          entityType: 'outbox_event',
+          entityId: eventId,
+          correlationId,
+          diff: { eventType: updated.eventType },
+        });
+      },
+    );
+    return updated;
+  }
+
+  // --- Permission-Filtered Live Workspace Summary ---
+  async getWorkspaceSummary(actor: AuthenticatedActor) {
+    const has = (...perms: string[]) => perms.some((p) => actor.permissions.includes(p as (typeof actor.permissions)[number]));
+    const orgId = actor.scope.organizationId;
+
+    return this.dbService.withTenant(
+      {
+        organizationId: orgId,
+        schoolId: actor.scope.schoolId,
+        campusId: actor.scope.campusId,
+        userId: actor.userId,
+        isPlatformAdmin: actor.isPlatformAdmin,
+      },
+      async (tx) => {
+        const countSql = async (q: ReturnType<typeof sql>) => {
+          const rows = await tx.execute<{ cnt: number }>(q);
+          return Number(rows[0]?.cnt ?? 0);
+        };
+
+        const metrics: Record<string, number> = {};
+        if (has('students:read', 'principal:dashboard:read', 'org:manage', 'schools:manage')) {
+          metrics['students'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM students WHERE organization_id = ${orgId}`);
+        }
+        if (has('admissions:manage', 'admissions:report:read', 'principal:dashboard:read', 'org:manage')) {
+          metrics['openEnquiries'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM enquiries WHERE organization_id = ${orgId}`);
+          metrics['applications'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM applications WHERE organization_id = ${orgId}`);
+        }
+        if (has('finance:ledger:read', 'finance:collection:record', 'finance:structures:manage', 'org:manage')) {
+          metrics['pendingInvoices'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM fee_invoices WHERE organization_id = ${orgId} AND status IN ('issued','partially_paid','overdue')`);
+        }
+        if (has('academics:attendance:mark', 'academics:attendance:correct_approve', 'academics:leave:approve', 'principal:dashboard:read')) {
+          metrics['attendanceSessions'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM attendance_sessions WHERE organization_id = ${orgId}`);
+          metrics['pendingAttendanceCorrections'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM attendance_corrections WHERE organization_id = ${orgId} AND status = 'pending'`);
+        }
+        if (has('exams:schedule:manage', 'exams:marks:entry', 'exams:publish', 'principal:dashboard:read')) {
+          metrics['exams'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM exams WHERE organization_id = ${orgId}`);
+        }
+        if (has('hr:staff:manage', 'hr:leave:approve', 'hr:attendance:manage', 'org:manage')) {
+          metrics['employees'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM employees WHERE organization_id = ${orgId}`);
+          metrics['pendingStaffLeaves'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM staff_leave_requests WHERE organization_id = ${orgId} AND status = 'pending'`);
+          metrics['openJobPostings'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM job_postings WHERE organization_id = ${orgId} AND status = 'open'`);
+        }
+        if (has('transport:fleet:manage', 'transport:trips:monitor', 'transport:trip:run', 'principal:dashboard:read')) {
+          metrics['activeTrips'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM transport_trips WHERE organization_id = ${orgId} AND status IN ('started','in_progress','active')`);
+        }
+        if (has('operations:manage', 'operations:library:manage', 'operations:clinic:manage', 'operations:facilities:book')) {
+          metrics['openVisitors'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM visitor_passes WHERE organization_id = ${orgId} AND status = 'checked_in'`);
+          metrics['openRequisitions'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM purchase_requisitions WHERE organization_id = ${orgId} AND status = 'pending'`);
+          metrics['issuedPurchaseOrders'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM purchase_orders WHERE organization_id = ${orgId} AND status = 'issued'`);
+        }
+        if (has('communication:inbox:read', 'communication:send', 'family:children:read')) {
+          metrics['messages'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM messages WHERE organization_id = ${orgId}`);
+          metrics['scheduledPtm'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM ptm_appointments WHERE organization_id = ${orgId} AND status = 'scheduled'`);
+        }
+        if (has('platform:incidents:manage', 'audit:read', 'org:manage')) {
+          metrics['deadLetterEvents'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM outbox_events WHERE organization_id = ${orgId} AND published = false AND attempts >= 5`);
+          metrics['processedConsumerReceipts'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM event_consumer_receipts WHERE organization_id = ${orgId}`);
+        }
+        metrics['activeSurveys'] = await countSql(sql`SELECT COUNT(*)::int AS cnt FROM surveys WHERE organization_id = ${orgId} AND status = 'active'`);
+        return {
+          roleId: actor.roleId,
+          organizationId: orgId,
+          schoolId: actor.scope.schoolId,
+          campusId: actor.scope.campusId,
+          metrics,
+          generatedAt: new Date().toISOString(),
+        };
+      },
+    );
   }
 
   subscribeTenantEvents(organizationId: string, listener: (evt: Record<string, unknown>) => void) {

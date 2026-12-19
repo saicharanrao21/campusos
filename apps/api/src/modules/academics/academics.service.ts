@@ -709,6 +709,25 @@ export class AcademicsService {
           }
         }
 
+        if (savedRecords.length > 0) {
+          await this.auditOutbox.enqueueOutboxEvent(tx, {
+            eventType: 'academics.attendance.recorded.v1',
+            scope: {
+              organizationId: actor.scope.organizationId,
+              schoolId: input.schoolId,
+              campusId: input.campusId,
+            },
+            actor: { actor_type: 'user', actor_id: actor.userId, role_id: actor.roleId },
+            correlationId,
+            payload: {
+              sessionId: session.id,
+              sectionId: input.sectionId,
+              attendanceDate: input.attendanceDate,
+              recordCount: savedRecords.length,
+            },
+          });
+        }
+
         await this.auditOutbox.recordAudit(tx, {
           scope: { organizationId: actor.scope.organizationId, schoolId: input.schoolId, campusId: input.campusId },
           actorType: 'user',

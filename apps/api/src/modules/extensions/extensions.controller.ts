@@ -371,6 +371,25 @@ export class ExtensionsController {
     return this.ext.triggerOutboxRelayOnce();
   }
 
+  @RequireAnyPermissions('platform:incidents:manage', 'platform:tenants:manage', 'org:manage', 'audit:read')
+  @Get('outbox/dead-letter')
+  listDeadLetter(@Req() req: RequestWithActor, @Query('limit') limit?: string) {
+    return this.ext.listDeadLetterEvents(req.actor!, limit ? Number(limit) : 50);
+  }
+
+  @RequireAnyPermissions('platform:incidents:manage', 'platform:tenants:manage', 'org:manage')
+  @Post('outbox/:id/replay')
+  replayDeadLetter(@Param('id') id: string, @Req() req: RequestWithActor) {
+    return this.ext.replayDeadLetterEvent(req.actor!, id, req.correlationId ?? 'corr-dlq-replay');
+  }
+
+  // --- Permission-Filtered Live Workspace Summary ---
+  @AuthenticatedSelf()
+  @Get('workspace-summary')
+  workspaceSummary(@Req() req: RequestWithActor) {
+    return this.ext.getWorkspaceSummary(req.actor!);
+  }
+
   // --- Membership Role Assignment ---
   @RequireAnyPermissions('roles:assign', 'users:manage', 'org:manage')
   @Get('memberships')

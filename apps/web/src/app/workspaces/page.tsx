@@ -469,10 +469,24 @@ export default function RoleWorkspacesPage() {
     duePaise: number;
     enrolled: number;
   } | null>(null);
+  const [wsSummary, setWsSummary] = useState<{
+    roleId: string;
+    metrics: Record<string, number>;
+    generatedAt: string;
+  } | null>(null);
   const t = WEB_TRANSLATIONS[locale];
 
   useEffect(() => {
     if (!getStoredTokens().accessToken) return;
+    void apiFetch<{
+      roleId: string;
+      metrics: Record<string, number>;
+      generatedAt: string;
+    }>('/extensions/workspace-summary')
+      .then((res) => setWsSummary(res))
+      .catch(() => {
+        // Unauthenticated or expired session — stay cleanly scoped
+      });
     void apiFetch<{
       attendanceSummary: { attendanceRatePct: number };
       feeAnalytics: { collectedPaise: number; balanceDuePaise: number };
@@ -556,9 +570,38 @@ export default function RoleWorkspacesPage() {
               { id: 'k-due', label: 'Balance Due', value: formatInrFromPaise(liveKpis.duePaise), statusText: 'Aging tracked', tone: liveKpis.duePaise > 0 ? 'warning' : 'success' },
             ]}
           />
+        ) : wsSummary ? (
+          <KpiStrip
+            items={Object.entries(wsSummary.metrics).slice(0, 4).map(([k, v]) => ({
+              id: `ws-${k}`,
+              label: k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()),
+              value: String(v),
+              statusText: `Scoped to ${wsSummary.roleId}`,
+              tone: 'neutral' as const,
+            }))}
+          />
         ) : (
-          <RuleNote text="Backend APIs strictly enforce permissions per signed-in role. Sign in at /login to load live school metrics when your role holds analytics:read." />
+          <RuleNote text="Backend APIs strictly enforce permissions per signed-in role. Sign in at /login to load live school metrics." />
         )}
+
+        {wsSummary && Object.keys(wsSummary.metrics).length > 0 ? (
+          <section className="cos-card" aria-label="Live role-scoped operational counts">
+            <PageHeader
+              title={`Live Operational Queues (${wsSummary.roleId})`}
+              subtitle="Permission-filtered live counts from GET /api/v1/extensions/workspace-summary (RLS enforced)."
+            />
+            <div className="cos-kpi-grid">
+              {Object.entries(wsSummary.metrics).map(([k, v]) => (
+                <article key={k} style={{ border: '1px solid var(--cos-border)', borderRadius: 12, padding: 12, background: 'var(--cos-canvas)' }}>
+                  <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)' }}>
+                    {k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())}
+                  </div>
+                  <strong style={{ fontSize: 22 }}>{v}</strong>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <section className="cos-card" aria-label="Active role dashboard details">
           <PageHeader

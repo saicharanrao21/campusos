@@ -1,8 +1,9 @@
 import { EventEmitter } from 'node:events';
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { and, asc, eq, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, lt, sql } from 'drizzle-orm';
 import { DatabaseService } from '../database/db.module.js';
 import { outboxEvents } from '../database/schema/core.js';
+import { RedisService } from './redis.service.js';
 
 export type OutboxHandler = (event: {
   id: string;
@@ -38,27 +39,54 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
   private lastRunAt: string | null = null;
   private totalRelayed = 0;
 
-  constructor(private readonly dbService: DatabaseService) {
+  constructor(
+    private readonly dbService: DatabaseService,
+    private readonly redis: RedisService,
+  ) {
     this.bus.setMaxListeners(200);
-    // Built-in fan-out handler publishing relayed events to tenant-scoped SSE subscribers.
+    // Built-in fan-out handler publishing relayed events to tenant-scoped SSE subscribers
+    // (bridges across multi-replica APIs via Redis Pub/Sub when Redis is connected).
     this.registerHandler('*', async (evt) => {
       this.totalRelayed += 1;
-      this.bus.emit(`org:${evt.organizationId}`, {
+      const envelope = {
         id: evt.id,
         eventType: evt.eventType,
         correlationId: evt.correlationId,
         schoolId: evt.schoolId,
         campusId: evt.campusId,
         emittedAt: new Date().toISOString(),
-      });
+      };
+      const transport = await this.redis.publish(
+        `campusos:sse:org:${evt.organizationId}`,
+        JSON.stringify(envelope),
+      );
+      if (transport === 'memory') {
+        this.bus.emit(`org:${evt.organizationId}`, envelope);
+      }
     });
   }
 
   subscribeOrganization(organizationId: string, listener: (evt: Record<string, unknown>) => void): () => void {
     const channel = `org:${organizationId}`;
     this.bus.on(channel, listener);
+    let redisUnsub: (() => void) | null = null;
+    if (this.redis.getStatus().connected) {
+      void this.redis
+        .subscribeChannel(`campusos:sse:org:${organizationId}`, (raw) => {
+          try {
+            listener(JSON.parse(raw) as Record<string, unknown>);
+          } catch {
+            // Ignore malformed pub/sub message.
+          }
+        })
+        .then((unsub) => {
+          redisUnsub = unsub;
+        })
+        .catch(() => {});
+    }
     return () => {
       this.bus.off(channel, listener);
+      redisUnsub?.();
     };
   }
 
@@ -94,11 +122,54 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
   getStatus() {
     return {
       running: Boolean(this.timer),
+      fanoutTransport: this.redis.getStatus().connected ? 'redis_pubsub' : 'local_event_emitter',
       registeredPatterns: [...this.handlers.keys()],
       totalRelayedSinceBoot: this.totalRelayed,
       lastRunAt: this.lastRunAt,
       lastReport: this.lastReport,
     };
+  }
+
+  async listDeadLetterEvents(limit = 50, organizationId?: string) {
+    const cap = Math.min(200, Math.max(1, limit));
+    return this.dbService.withTenant(
+      organizationId ? { organizationId } : { isPlatformAdmin: true },
+      async (tx) => {
+        const whereClause = organizationId
+          ? and(
+              eq(outboxEvents.organizationId, organizationId),
+              eq(outboxEvents.published, false),
+              gte(outboxEvents.attempts, MAX_OUTBOX_ATTEMPTS),
+            )
+          : and(
+              eq(outboxEvents.published, false),
+              gte(outboxEvents.attempts, MAX_OUTBOX_ATTEMPTS),
+            );
+        return tx
+          .select()
+          .from(outboxEvents)
+          .where(whereClause)
+          .orderBy(desc(outboxEvents.createdAt))
+          .limit(cap);
+      },
+    );
+  }
+
+  async replayDeadLetterEvent(eventId: string, organizationId?: string) {
+    return this.dbService.withTenant(
+      organizationId ? { organizationId } : { isPlatformAdmin: true },
+      async (tx) => {
+        const whereClause = organizationId
+          ? and(eq(outboxEvents.id, eventId), eq(outboxEvents.organizationId, organizationId))
+          : eq(outboxEvents.id, eventId);
+        const [updated] = await tx
+          .update(outboxEvents)
+          .set({ published: false, attempts: 0, publishedAt: null })
+          .where(whereClause)
+          .returning();
+        return updated ?? null;
+      },
+    );
   }
 
   async runOnce(batchSize = 25): Promise<OutboxRelayReport> {
@@ -109,7 +180,9 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     const report: OutboxRelayReport = { scanned: 0, published: 0, retried: 0, deadLettered: 0 };
 
     try {
-      await this.dbService.withTenant({ isPlatformAdmin: true }, async (tx) => {
+      // Phase 1: short lease-claim transaction so FOR UPDATE locks never stall async consumers
+      // (whose FK inserts into event_consumer_receipts take FOR KEY SHARE on outbox_events).
+      const claimed = await this.dbService.withTenant({ isPlatformAdmin: true }, async (tx) => {
         const rows = await tx
           .select()
           .from(outboxEvents)
@@ -118,48 +191,55 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
           .limit(batchSize)
           .for('update', { skipLocked: true });
 
-        report.scanned = rows.length;
         for (const row of rows) {
-          const matched = [
-            ...(this.handlers.get(row.eventType) ?? []),
-            ...(this.handlers.get('*') ?? []),
-          ];
+          await tx
+            .update(outboxEvents)
+            .set({ attempts: row.attempts + 1 })
+            .where(eq(outboxEvents.id, row.id));
+        }
+        return rows;
+      });
 
-          try {
-            for (const handler of matched) {
-              await handler({
-                id: row.id,
-                organizationId: row.organizationId,
-                schoolId: row.schoolId,
-                campusId: row.campusId,
-                eventType: row.eventType,
-                correlationId: row.correlationId,
-                payload: row.payload,
-              });
-            }
+      report.scanned = claimed.length;
+
+      // Phase 2: execute handlers outside the row-lock transaction, then mark published/retry.
+      for (const row of claimed) {
+        const matched = [
+          ...(this.handlers.get(row.eventType) ?? []),
+          ...(this.handlers.get('*') ?? []),
+        ];
+
+        try {
+          for (const handler of matched) {
+            await handler({
+              id: row.id,
+              organizationId: row.organizationId,
+              schoolId: row.schoolId,
+              campusId: row.campusId,
+              eventType: row.eventType,
+              correlationId: row.correlationId,
+              payload: row.payload,
+            });
+          }
+          await this.dbService.withTenant({ isPlatformAdmin: true }, async (tx) => {
             await tx
               .update(outboxEvents)
               .set({
                 published: true,
                 publishedAt: new Date(),
-                attempts: row.attempts + 1,
               })
               .where(eq(outboxEvents.id, row.id));
-            report.published += 1;
-          } catch {
-            const nextAttempts = row.attempts + 1;
-            await tx
-              .update(outboxEvents)
-              .set({ attempts: nextAttempts })
-              .where(eq(outboxEvents.id, row.id));
-            if (nextAttempts >= MAX_OUTBOX_ATTEMPTS) {
-              report.deadLettered += 1;
-            } else {
-              report.retried += 1;
-            }
+          });
+          report.published += 1;
+        } catch {
+          const nextAttempts = row.attempts + 1;
+          if (nextAttempts >= MAX_OUTBOX_ATTEMPTS) {
+            report.deadLettered += 1;
+          } else {
+            report.retried += 1;
           }
         }
-      });
+      }
 
       this.lastReport = report;
       this.lastRunAt = new Date().toISOString();

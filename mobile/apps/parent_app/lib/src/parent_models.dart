@@ -804,6 +804,15 @@ class ParentController extends StateNotifier<ParentPortalState> {
       try {
         await _repository.fetchCommunicationInbox();
         await _repository.fetchKnowledgeBase(locale: state.localeCode);
+        await _repository.fetchFinanceOverview();
+        await _repository.fetchPtmAppointments();
+        await _repository.fetchSurveys();
+        if (liveKids.isNotEmpty) {
+          final firstId = liveKids.first['id']?.toString();
+          if (firstId != null && firstId.isNotEmpty) {
+            await _repository.fetchParentTransport(firstId);
+          }
+        }
       } catch (_) {}
       state = state.copyWith(
         loading: false,
