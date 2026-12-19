@@ -65,3 +65,10 @@
 - `output/ui_evidence/ui3/` — All `16` Web ERP modules (`setup`, `admissions`, `portal`, `students`, `migration`, `attendance`, `finance`, `exams`, `communications`, `lms`, `hr`, `transport`, `operations`, `integrations`, `analytics`, `compliance`)
 - `output/ui_evidence/ui8_web/` — Multi-viewport Web screenshots (`1440px`, `768px`, `390px`, `9` PNGs)
 - `output/ui_evidence/ui8_native_android/` — Genuine native Android screenshots captured on `Pixel_9` (`1080x2424`, `9` PNGs across all 4 Flutter apps)
+- `output/schoolone_evidence/` — SchoolOne Material 3 redesign native Android screenshots on `Pixel_9` (`10` PNGs covering all `6` standalone APKs: Parent Home & Live Bus Map, Student Home, Teacher Home, Driver Home & Trip Map, Admin Home, Admin Drawer, 9-Role Picker, Company Platform Portal)
+
+## SchoolOne 6-App Redesign Update (`SO-1`..`SO-8`)
+
+- Redesign plan & ledger: [SCHOOLONE_MOBILE_REDESIGN_PLAN.md](SCHOOLONE_MOBILE_REDESIGN_PLAN.md)
+- `SO-1..SO-5` committed at `af77e4f` (`campusos_design` SchoolOne kit + `campusos_core` roles/APIs + `parent_app`, `student_app`, `teacher_app`, `driver_app` redesigns).
+- `SO-6..SO-8` added standalone `mobile/apps/admin_app` (9 RBAC office roles) and `mobile/apps/company_app` (5 SaaS platform roles), collision-free `SchoolOneBusMap` pill placement, `flutter analyze` (`0` issues), `flutter test` (`12/12`), `6/6` Android debug APKs built, and `10` visually verified native `Pixel_9` screenshots in `output/schoolone_evidence/`.

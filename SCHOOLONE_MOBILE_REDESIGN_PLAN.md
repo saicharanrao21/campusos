@@ -23,6 +23,24 @@
 | `SO-3` | Redesign `student_app` | DONE |
 | `SO-4` | Redesign `teacher_app` | DONE |
 | `SO-5` | Redesign `driver_app` | DONE |
-| `SO-6` | Create & build `admin_app` | IN_PROGRESS |
-| `SO-7` | Create & build `company_app` | PENDING |
-| `SO-8` | Full `flutter analyze` + `flutter test` + 6x APK builds + `Pixel_9` native screenshots + commit | PENDING |
+| `SO-6` | Create & build `admin_app` | DONE |
+| `SO-7` | Create & build `company_app` | DONE |
+| `SO-8` | Full `flutter analyze` + `flutter test` + 6x APK builds + `Pixel_9` native screenshots + commit | DONE |
+
+## Final Verification Evidence (`SO-8`)
+
+- **`flutter analyze --no-pub packages apps`**: `No issues found!` across all 10 workspace members (`4` shared packages + `6` standalone apps).
+- **`flutter test --no-pub packages apps`**: **`12/12` passed** (core, design, offline, `parent_app`, `student_app`, `teacher_app` incl. TST-021 `<30s` 40-student offline sync + Diya Sharma conflict, `driver_app`, `admin_app` incl. RBAC Health/HR lock, `company_app`).
+- **Android Debug APKs Built Independently (`6/6`)**:
+  - `mobile/apps/parent_app/build/app/outputs/flutter-apk/app-debug.apk`
+  - `mobile/apps/student_app/build/app/outputs/flutter-apk/app-debug.apk`
+  - `mobile/apps/teacher_app/build/app/outputs/flutter-apk/app-debug.apk`
+  - `mobile/apps/driver_app/build/app/outputs/flutter-apk/app-debug.apk`
+  - `mobile/apps/admin_app/build/app/outputs/flutter-apk/app-debug.apk`
+  - `mobile/apps/company_app/build/app/outputs/flutter-apk/app-debug.apk`
+- **Native Android Emulator Screenshots (`Pixel_9`, `1080x2424`)** saved in `output/schoolone_evidence/`:
+  - `01_parent_home.png`, `02_parent_transport.png` (collision-free `SchoolOneBusMap` pills), `03_student_home.png`, `04_teacher_home.png`, `05_driver_home.png`, `05b_driver_trip_map.png`, `06_admin_home.png`, `07_admin_drawer.png`, `08_company_home.png`, `09_admin_role_picker.png`
+- **Known Limitations / Honest Disclosures**:
+  - iOS builds/simulator screenshots require macOS/Xcode (workstation is Windows 11).
+  - External integrations (UPI/Razorpay, WhatsApp BSP, SMS DLT, RTSP CCTV/NVR bridge, cloud LLM) remain honest sandbox/configuration placeholders until live credentials are provisioned.
+  - All 6 apps ship optional live API sign-in (`http://10.0.2.2:4000/api/v1`) with offline/local preview fallback.

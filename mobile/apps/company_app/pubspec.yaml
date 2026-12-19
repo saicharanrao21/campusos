@@ -1,0 +1,26 @@
+name: campusos_company_app
+description: CampusOS SaaS Company & Super Admin Portal (5 platform roles) mobile app target.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+resolution: workspace
+
+dependencies:
+  campusos_core: ^0.1.0
+  campusos_design: ^0.1.0
+  campusos_l10n: ^0.1.0
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

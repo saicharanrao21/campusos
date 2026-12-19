@@ -115,7 +115,41 @@ class _BusMapPainter extends CustomPainter {
       }
     }
 
-    // Stops & labels
+    // Precompute bus marker position so stop labels avoid overlapping the bus badge.
+    final segScaled = progress * (pts.length - 1);
+    final segIdx = segScaled.floor().clamp(0, pts.length - 2);
+    final segT = segScaled - segIdx;
+    final busPos = Offset.lerp(pts[segIdx], pts[segIdx + 1], segT)!;
+
+    final occupied = <Rect>[
+      for (final p in pts) Rect.fromCircle(center: p, radius: 11),
+      Rect.fromCircle(center: busPos, radius: 15),
+    ];
+
+    final busTp = TextPainter(
+      text: TextSpan(
+        text: busLabel,
+        style: const TextStyle(
+          color: SchoolOneColors.ink,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final busLabelOffset = Offset(
+      (busPos.dx - busTp.width / 2).clamp(6.0, size.width - busTp.width - 6),
+      (busPos.dy - 30).clamp(6.0, size.height - busTp.height - 6),
+    );
+    final busLabelRect = Rect.fromLTWH(
+      busLabelOffset.dx - 4,
+      busLabelOffset.dy - 2,
+      busTp.width + 8,
+      busTp.height + 4,
+    );
+    occupied.add(busLabelRect);
+
+    // Stops & collision-free labels
     for (var i = 0; i < stops.length; i++) {
       final s = stops[i];
       final p = pts[i];
@@ -134,30 +168,56 @@ class _BusMapPainter extends CustomPainter {
       canvas.drawCircle(p, radius, fill);
       canvas.drawCircle(p, radius, stroke);
 
-      final alignRight = s.dx > 0.65;
       final tp = TextPainter(
         text: TextSpan(
           text: s.name,
           style: const TextStyle(
             color: Color(0xFF1F3329),
-            fontSize: 11.5,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
-            backgroundColor: Color(0xD9EAF4EE),
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      final lx = alignRight ? p.dx - tp.width - 10 : p.dx + 10;
-      final ly = (p.dy - tp.height - 6).clamp(4.0, size.height - tp.height - 4);
-      tp.paint(canvas, Offset(lx.clamp(4.0, size.width - tp.width - 4), ly));
+
+      final candidates = <Offset>[
+        Offset(p.dx + 10, p.dy + 12),
+        Offset(p.dx - tp.width - 10, p.dy - tp.height - 10),
+        Offset(p.dx + 10, p.dy - tp.height - 12),
+        Offset(p.dx - tp.width - 10, p.dy + 12),
+        Offset(p.dx - tp.width / 2, p.dy - tp.height - 16),
+        Offset(p.dx - tp.width / 2, p.dy + 16),
+        Offset(p.dx - tp.width - 10, p.dy - tp.height - 28),
+        Offset(p.dx + 10, p.dy + 28),
+      ];
+
+      Rect? chosenRect;
+      Offset? chosenOffset;
+      for (final raw in candidates) {
+        final cx = raw.dx.clamp(6.0, size.width - tp.width - 6);
+        final cy = raw.dy.clamp(6.0, size.height - tp.height - 6);
+        final r = Rect.fromLTWH(cx - 4, cy - 2, tp.width + 8, tp.height + 4);
+        if (!occupied.any((o) => o.inflate(2).overlaps(r))) {
+          chosenRect = r;
+          chosenOffset = Offset(cx, cy);
+          break;
+        }
+      }
+      chosenOffset ??= Offset(
+        (s.dx > 0.65 ? p.dx - tp.width - 10 : p.dx + 10).clamp(6.0, size.width - tp.width - 6),
+        (i.isEven ? p.dy + 12 : p.dy - tp.height - 12).clamp(6.0, size.height - tp.height - 6),
+      );
+      chosenRect ??= Rect.fromLTWH(chosenOffset.dx - 4, chosenOffset.dy - 2, tp.width + 8, tp.height + 4);
+      occupied.add(chosenRect);
+
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(chosenRect, const Radius.circular(5)),
+        Paint()..color = const Color(0xE8FFFFFF),
+      );
+      tp.paint(canvas, chosenOffset);
     }
 
-    // Interpolated bus marker
-    final segScaled = progress * (pts.length - 1);
-    final segIdx = segScaled.floor().clamp(0, pts.length - 2);
-    final segT = segScaled - segIdx;
-    final busPos = Offset.lerp(pts[segIdx], pts[segIdx + 1], segT)!;
-
+    // Draw amber bus marker & pill label on top
     canvas.drawCircle(
       busPos,
       13,
@@ -176,26 +236,18 @@ class _BusMapPainter extends CustomPainter {
         ..strokeWidth = 2.2
         ..style = PaintingStyle.stroke,
     );
-
-    final busTp = TextPainter(
-      text: TextSpan(
-        text: busLabel,
-        style: const TextStyle(
-          color: SchoolOneColors.ink,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-          backgroundColor: Color(0xE6EAF4EE),
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    busTp.paint(
-      canvas,
-      Offset(
-        (busPos.dx - busTp.width / 2).clamp(4.0, size.width - busTp.width - 4),
-        (busPos.dy - 28).clamp(4.0, size.height - busTp.height - 4),
-      ),
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(busLabelRect, const Radius.circular(6)),
+      Paint()..color = const Color(0xF2FFF4DC),
     );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(busLabelRect, const Radius.circular(6)),
+      Paint()
+        ..color = SchoolOneColors.amberBright
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
+    busTp.paint(canvas, busLabelOffset);
   }
 
   @override
