@@ -16,6 +16,18 @@ const EnvSchema = z.object({
     .string()
     .min(44, 'FIELD_ENCRYPTION_KEY_B64 must be a base64-encoded 32-byte key'),
   COOKIE_SECRET: z.string().min(32, 'COOKIE_SECRET must be at least 32 characters'),
+  TRUST_PROXY: z.string().optional(),
+  ENABLE_SWAGGER: z.enum(['true', 'false']).optional(),
+  ALLOW_SANDBOX_PAYMENTS: z.enum(['true', 'false']).optional(),
+  DLR_WEBHOOK_SECRET: z.string().min(16).optional(),
+  RAZORPAY_WEBHOOK_SECRET: z.string().min(16).optional(),
+  STORAGE_S3_ENDPOINT: z.string().optional(),
+  STORAGE_S3_BUCKET: z.string().default('campusos-files'),
+  STORAGE_S3_ACCESS_KEY: z.string().optional(),
+  STORAGE_S3_SECRET_KEY: z.string().optional(),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  SMTP_FROM: z.string().default('no-reply@campusos.local'),
   OTEL_SERVICE_NAME: z.string().default('campusos-api'),
 });
 

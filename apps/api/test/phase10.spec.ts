@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { eq } from 'drizzle-orm';
@@ -433,10 +433,28 @@ describe.skipIf(!RUN_PG_TESTS)(
       expect(pushRes.statusCode).toBe(201);
       const pushProvId = pushRes.json().message.providerMessageId as string;
 
-      const dlrRes = await app.inject({
+      const unsignedDlr = await app.inject({
         method: 'POST',
         url: '/api/v1/communication/webhooks/dlr',
         payload: { providerMessageId: pushProvId, status: 'failed', errorCode: 'FCM_TOKEN_EXPIRED' },
+      });
+      expect(unsignedDlr.statusCode).toBe(401);
+
+      const dlrBody = { providerMessageId: pushProvId, status: 'failed', errorCode: 'FCM_TOKEN_EXPIRED' };
+      const dlrTs = String(Math.floor(Date.now() / 1000));
+      const dlrSecret = process.env['DLR_WEBHOOK_SECRET'] ?? 'sandbox_dlr_webhook_secret_local_only';
+      const dlrSig = createHmac('sha256', dlrSecret)
+        .update(`${dlrTs}.${JSON.stringify(dlrBody)}`)
+        .digest('hex');
+
+      const dlrRes = await app.inject({
+        method: 'POST',
+        url: '/api/v1/communication/webhooks/dlr',
+        headers: {
+          'x-dlr-signature': dlrSig,
+          'x-dlr-timestamp': dlrTs,
+        },
+        payload: dlrBody,
       });
       expect(dlrRes.statusCode).toBe(200);
       expect(dlrRes.json().triggeredSmsFallback).toBe(true);

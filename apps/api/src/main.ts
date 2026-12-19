@@ -15,9 +15,19 @@ async function bootstrap() {
   const env = loadEnv();
   const logger = createLogger(env.LOG_LEVEL);
 
+  const trustProxyCfg = env.TRUST_PROXY?.trim();
+  const trustProxy: boolean | string | string[] =
+    !trustProxyCfg || trustProxyCfg === 'false'
+      ? false
+      : trustProxyCfg === 'true'
+        ? true
+        : trustProxyCfg.includes(',')
+          ? trustProxyCfg.split(',').map((s) => s.trim()).filter(Boolean)
+          : trustProxyCfg;
+
   const adapter = new FastifyAdapter({
     logger: false,
-    trustProxy: true,
+    trustProxy,
     bodyLimit: 2 * 1024 * 1024,
   });
 
@@ -42,21 +52,45 @@ async function bootstrap() {
   const metrics = app.get(MetricsService);
   const rateLimitWindowMs = 60_000;
   const maxRequestsPerWindow = Number(process.env['API_RATE_LIMIT_PER_MIN'] ?? 2000) || 2000;
+  const maxSensitiveRequestsPerWindow = Number(process.env['API_SENSITIVE_RATE_LIMIT_PER_MIN'] ?? 30) || 30;
+  const maxBucketEntries = 10_000;
   const ipBuckets = new Map<string, { count: number; resetAt: number }>();
+
+  const pruneBuckets = (now: number) => {
+    if (ipBuckets.size < maxBucketEntries) return;
+    for (const [key, value] of ipBuckets.entries()) {
+      if (now > value.resetAt) ipBuckets.delete(key);
+    }
+    if (ipBuckets.size >= maxBucketEntries) {
+      const firstKey = ipBuckets.keys().next().value;
+      if (firstKey !== undefined) ipBuckets.delete(firstKey);
+    }
+  };
 
   fastify.addHook('onRequest', (req, reply, done) => {
     const ip = req.ip ?? '127.0.0.1';
+    const rawUrl = (req.url ?? '').split('?')[0] ?? '';
+    const isSensitive =
+      rawUrl.startsWith('/api/v1/auth/login') ||
+      rawUrl.startsWith('/api/v1/auth/register-org') ||
+      rawUrl.startsWith('/api/v1/auth/otp/') ||
+      rawUrl.startsWith('/api/v1/admissions/portal/track') ||
+      rawUrl.includes('/capture-sandbox');
+    const bucketKey = isSensitive ? `sensitive:${ip}:${rawUrl}` : `std:${ip}`;
+    const limit = isSensitive ? maxSensitiveRequestsPerWindow : maxRequestsPerWindow;
+
     const now = Date.now();
-    const bucket = ipBuckets.get(ip);
+    pruneBuckets(now);
+    const bucket = ipBuckets.get(bucketKey);
     if (!bucket || now > bucket.resetAt) {
-      ipBuckets.set(ip, { count: 1, resetAt: now + rateLimitWindowMs });
-      reply.header('x-ratelimit-limit', String(maxRequestsPerWindow));
-      reply.header('x-ratelimit-remaining', String(Math.max(0, maxRequestsPerWindow - 1)));
+      ipBuckets.set(bucketKey, { count: 1, resetAt: now + rateLimitWindowMs });
+      reply.header('x-ratelimit-limit', String(limit));
+      reply.header('x-ratelimit-remaining', String(Math.max(0, limit - 1)));
     } else {
       bucket.count += 1;
-      reply.header('x-ratelimit-limit', String(maxRequestsPerWindow));
-      reply.header('x-ratelimit-remaining', String(Math.max(0, maxRequestsPerWindow - bucket.count)));
-      if (bucket.count > maxRequestsPerWindow) {
+      reply.header('x-ratelimit-limit', String(limit));
+      reply.header('x-ratelimit-remaining', String(Math.max(0, limit - bucket.count)));
+      if (bucket.count > limit) {
         reply.status(429).send({
           statusCode: 429,
           code: 'TOO_MANY_REQUESTS',
@@ -89,14 +123,16 @@ async function bootstrap() {
     done();
   });
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('CampusOS API')
-    .setDescription('Multi-tenant K-12 School Operating System REST API')
-    .setVersion('0.1.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api/docs', app, document);
+  if (env.NODE_ENV !== 'production' || env.ENABLE_SWAGGER === 'true') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('CampusOS API')
+      .setDescription('Multi-tenant K-12 School Operating System REST API')
+      .setVersion('0.1.0')
+      .addBearerAuth()
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api/docs', app, document);
+  }
 
   await app.listen(env.API_PORT, '0.0.0.0');
   logger.info({ port: env.API_PORT }, 'CampusOS API listening');

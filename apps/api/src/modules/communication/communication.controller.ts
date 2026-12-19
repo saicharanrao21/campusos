@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   Param,
   Post,
@@ -133,10 +134,20 @@ export class CommunicationController {
   @AllowPublic()
   @HttpCode(200)
   @Post('webhooks/dlr')
-  dlrWebhook(@Body() body: unknown, @Req() req: RequestWithActor) {
+  dlrWebhook(
+    @Headers('x-dlr-signature') signatureHex: string | undefined,
+    @Headers('x-dlr-timestamp') timestampHeader: string | undefined,
+    @Body() body: unknown,
+    @Req() req: RequestWithActor,
+  ) {
     return this.commService.processDlrWebhook(
       validate(DlrWebhookSchema, body),
       req.correlationId ?? 'corr-com-dlr',
+      {
+        rawBody: JSON.stringify(body ?? {}),
+        signatureHex,
+        timestampHeader,
+      },
     );
   }
 

@@ -10,10 +10,12 @@ import { Reflector } from '@nestjs/core';
 import type { Permission, RoleId, TenantScope } from '@campusos/contracts';
 
 export const PUBLIC_ROUTE_KEY = 'campusos:public_route';
+export const AUTHENTICATED_SELF_KEY = 'campusos:authenticated_self';
 export const REQUIRED_PERMISSIONS_KEY = 'campusos:required_permissions';
 export const REQUIRED_ANY_PERMISSIONS_KEY = 'campusos:required_any_permissions';
 
 export const AllowPublic = () => SetMetadata(PUBLIC_ROUTE_KEY, true);
+export const AuthenticatedSelf = () => SetMetadata(AUTHENTICATED_SELF_KEY, true);
 export const RequirePermissions = (...permissions: Permission[]) =>
   SetMetadata(REQUIRED_PERMISSIONS_KEY, permissions);
 export const RequireAnyPermissions = (...permissions: Permission[]) =>
@@ -52,6 +54,10 @@ export class PermissionsGuard implements CanActivate {
       throw new UnauthorizedException('Authentication required');
     }
 
+    const isAuthenticatedSelf = this.reflector.getAllAndOverride<boolean>(
+      AUTHENTICATED_SELF_KEY,
+      [context.getHandler(), context.getClass()],
+    );
     const required =
       this.reflector.getAllAndOverride<Permission[]>(REQUIRED_PERMISSIONS_KEY, [
         context.getHandler(),
@@ -62,6 +68,15 @@ export class PermissionsGuard implements CanActivate {
         context.getHandler(),
         context.getClass(),
       ]) ?? [];
+
+    // Fail closed: every non-public route must declare explicit authorization policy.
+    if (!isAuthenticatedSelf && required.length === 0 && requiredAny.length === 0) {
+      throw new ForbiddenException('Endpoint missing explicit authorization policy');
+    }
+
+    if (isAuthenticatedSelf && required.length === 0 && requiredAny.length === 0) {
+      return true;
+    }
 
     const hasAll = required.every((perm) => actor.permissions.includes(perm));
     const hasAny =

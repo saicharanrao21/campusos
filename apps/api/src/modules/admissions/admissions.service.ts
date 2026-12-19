@@ -1624,6 +1624,12 @@ export class AdmissionsService {
     });
   }
 
+  private assertSandboxPaymentsAllowed(): void {
+    if (process.env['NODE_ENV'] === 'production' && process.env['ALLOW_SANDBOX_PAYMENTS'] !== 'true') {
+      throw new ForbiddenException('Sandbox payment endpoints are disabled in production');
+    }
+  }
+
   async createPaymentIntent(
     actor: AuthenticatedActor | null,
     applicationId: string,
@@ -1684,6 +1690,7 @@ export class AdmissionsService {
     input: z.infer<typeof CaptureSandboxPaymentSchema>,
     correlationId: string,
   ) {
+    this.assertSandboxPaymentsAllowed();
     const scope = await this.resolvePaymentScopeForActorOrPublic(
       actor,
       paymentId,

@@ -69,6 +69,52 @@ class OfflineQueueItem {
 abstract interface class DurableQueueStore {
   Future<List<OfflineQueueItem>> loadAll();
   Future<void> saveAll(List<OfflineQueueItem> items);
+  Future<void> clearAll();
+}
+
+/// Platform-keystore-backed secret key-value adapter (e.g. FlutterSecureStorage).
+abstract interface class EncryptedKeyValueBackend {
+  Future<String?> read(String key);
+  Future<void> write(String key, String value);
+  Future<void> delete(String key);
+}
+
+/// Stores offline queue records inside the OS encrypted keystore/keychain with TTL pruning.
+/// Recommended for production mobile builds so PII never rests in plaintext JSON files.
+class EncryptedKeyValueQueueStore implements DurableQueueStore {
+  EncryptedKeyValueQueueStore(
+    this._backend, {
+    this.storageKey = 'campusos_encrypted_offline_queue_v1',
+    this.maxItemAge = const Duration(days: 7),
+  });
+
+  final EncryptedKeyValueBackend _backend;
+  final String storageKey;
+  final Duration maxItemAge;
+
+  @override
+  Future<List<OfflineQueueItem>> loadAll() async {
+    final raw = await _backend.read(storageKey);
+    if (raw == null || raw.trim().isEmpty) return [];
+    final cutoff = DateTime.now().toUtc().subtract(maxItemAge);
+    final list = (jsonDecode(raw) as List<dynamic>).cast<Map<String, Object?>>();
+    return list
+        .map(OfflineQueueItem.fromJson)
+        .where((item) => item.status != OfflineItemStatus.synced || item.createdAtUtc.isAfter(cutoff))
+        .toList();
+  }
+
+  @override
+  Future<void> saveAll(List<OfflineQueueItem> items) async {
+    final cutoff = DateTime.now().toUtc().subtract(maxItemAge);
+    final pruned = items
+        .where((item) => item.createdAtUtc.isAfter(cutoff) || item.status != OfflineItemStatus.synced)
+        .toList();
+    await _backend.write(storageKey, jsonEncode(pruned.map((e) => e.toJson()).toList()));
+  }
+
+  @override
+  Future<void> clearAll() => _backend.delete(storageKey);
 }
 
 class MemoryDurableQueueStore implements DurableQueueStore {
@@ -81,20 +127,32 @@ class MemoryDurableQueueStore implements DurableQueueStore {
   Future<void> saveAll(List<OfflineQueueItem> items) async {
     _items = List<OfflineQueueItem>.of(items);
   }
+
+  @override
+  Future<void> clearAll() async {
+    _items = <OfflineQueueItem>[];
+  }
 }
 
+/// Dev/test file store. Production mobile apps should prefer [EncryptedKeyValueQueueStore]
+/// backed by Android Keystore / iOS Keychain.
 class FileDurableQueueStore implements DurableQueueStore {
-  FileDurableQueueStore(this.file);
+  FileDurableQueueStore(this.file, {this.maxItemAge = const Duration(days: 7)});
 
   final File file;
+  final Duration maxItemAge;
 
   @override
   Future<List<OfflineQueueItem>> loadAll() async {
     if (!await file.exists()) return [];
     final raw = await file.readAsString();
     if (raw.trim().isEmpty) return [];
+    final cutoff = DateTime.now().toUtc().subtract(maxItemAge);
     final list = (jsonDecode(raw) as List<dynamic>).cast<Map<String, Object?>>();
-    return list.map(OfflineQueueItem.fromJson).toList();
+    return list
+        .map(OfflineQueueItem.fromJson)
+        .where((item) => item.status != OfflineItemStatus.synced || item.createdAtUtc.isAfter(cutoff))
+        .toList();
   }
 
   @override
@@ -106,6 +164,13 @@ class FileDurableQueueStore implements DurableQueueStore {
       await file.delete();
     }
     await tmp.rename(file.path);
+  }
+
+  @override
+  Future<void> clearAll() async {
+    if (await file.exists()) {
+      await file.delete();
+    }
   }
 }
 
@@ -178,6 +243,23 @@ class OfflineSyncEngine {
     }
 
     await _store.saveAll(updated);
+  }
+
+  /// Wipes all cached offline queue items on logout or remote device revocation.
+  Future<void> wipeOnLogoutOrRevocation() => _store.clearAll();
+
+  /// Removes expired synced records while preserving unsynced/conflicting items.
+  Future<int> purgeExpiredSynced({Duration maxAge = const Duration(days: 7)}) async {
+    final items = await _store.loadAll();
+    final cutoff = DateTime.now().toUtc().subtract(maxAge);
+    final kept = items
+        .where((i) => i.status != OfflineItemStatus.synced || i.createdAtUtc.isAfter(cutoff))
+        .toList();
+    final removed = items.length - kept.length;
+    if (removed > 0) {
+      await _store.saveAll(kept);
+    }
+    return removed;
   }
 
   static Duration retryBackoff(int attempts) {

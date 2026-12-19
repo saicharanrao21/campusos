@@ -87,8 +87,15 @@ export class FinanceService {
   private getWebhookSecret(): string {
     const envSecret = process.env['RAZORPAY_WEBHOOK_SECRET'];
     if (envSecret && envSecret.length >= 16) return envSecret;
-    if (process.env['NODE_ENV'] === 'production') {
+    if (process.env['NODE_ENV'] === 'production' && process.env['ALLOW_SANDBOX_PAYMENTS'] !== 'true') {
       throw new UnauthorizedException('Gateway webhook secret not configured in production');
+    }
+    if (
+      process.env['NODE_ENV'] !== 'development' &&
+      process.env['NODE_ENV'] !== 'test' &&
+      process.env['ALLOW_SANDBOX_PAYMENTS'] !== 'true'
+    ) {
+      throw new UnauthorizedException('RAZORPAY_WEBHOOK_SECRET is required outside local dev/test');
     }
     return 'sandbox_razorpay_webhook_secret_local_only';
   }

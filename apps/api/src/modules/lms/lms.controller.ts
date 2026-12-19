@@ -18,6 +18,7 @@ import {
 } from '@campusos/contracts';
 import {
   AllowPublic,
+  AuthenticatedSelf,
   RequireAnyPermissions,
   RequirePermissions,
   type RequestWithActor,
@@ -171,6 +172,7 @@ export class LmsController {
     return this.lmsService.moderateDiscussion(req.actor!, id, validate(ModerateLmsDiscussionSchema, body));
   }
 
+  @AuthenticatedSelf()
   @Patch('locale-preference')
   updateLocale(@Body() body: unknown, @Req() req: RequestWithActor) {
     return this.lmsService.updateLocalePreference(req.actor!, validate(UpdateLocalePreferenceSchema, body));

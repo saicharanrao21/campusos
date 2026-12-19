@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import type { z } from 'zod';
 import {
@@ -20,7 +21,7 @@ import {
   type UpsertCommProviderSchema,
 } from '@campusos/contracts';
 import { and, asc, desc, eq, gte, sql } from 'drizzle-orm';
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { AuditAndOutboxService } from '../../common/audit.service.js';
 import { DatabaseService } from '../../database/db.module.js';
 import type { CampusOsTransaction } from '../../database/rls.js';
@@ -1032,7 +1033,55 @@ export class CommunicationService {
     );
   }
 
-  async processDlrWebhook(input: z.infer<typeof DlrWebhookSchema>, correlationId: string) {
+  private getDlrWebhookSecret(): string {
+    const envSecret = process.env['DLR_WEBHOOK_SECRET'];
+    if (envSecret && envSecret.length >= 16) return envSecret;
+    if (process.env['NODE_ENV'] === 'production') {
+      throw new UnauthorizedException('DLR webhook secret not configured in production');
+    }
+    return 'sandbox_dlr_webhook_secret_local_only';
+  }
+
+  private verifyDlrSignature(rawBody: string, signatureHex?: string, timestampHeader?: string): void {
+    if (!signatureHex || !/^[a-f0-9]{64}$/i.test(signatureHex.trim())) {
+      throw new UnauthorizedException('Missing or malformed x-dlr-signature header');
+    }
+    const secret = this.getDlrWebhookSecret();
+    if (timestampHeader) {
+      const ts = Number(timestampHeader);
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (!Number.isFinite(ts) || Math.abs(nowSec - ts) > 300) {
+        throw new UnauthorizedException('Stale or invalid x-dlr-timestamp header');
+      }
+    } else if (process.env['NODE_ENV'] === 'production') {
+      throw new UnauthorizedException('Missing x-dlr-timestamp header in production');
+    }
+
+    const expectedHex = createHmac('sha256', secret)
+      .update(timestampHeader ? `${timestampHeader}.${rawBody}` : rawBody)
+      .digest('hex');
+    const a = Buffer.from(expectedHex, 'hex');
+    const b = Buffer.from(signatureHex.trim(), 'hex');
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      // Also allow signature over rawBody directly if timestamp was omitted in local sandbox
+      const fallbackHex = createHmac('sha256', secret).update(rawBody).digest('hex');
+      const fb = Buffer.from(fallbackHex, 'hex');
+      if (timestampHeader || fb.length !== b.length || !timingSafeEqual(fb, b)) {
+        throw new UnauthorizedException('Invalid DLR webhook HMAC signature');
+      }
+    }
+  }
+
+  async processDlrWebhook(
+    input: z.infer<typeof DlrWebhookSchema>,
+    correlationId: string,
+    auth?: { rawBody: string; signatureHex?: string; timestampHeader?: string },
+  ) {
+    this.verifyDlrSignature(
+      auth?.rawBody ?? JSON.stringify(input),
+      auth?.signatureHex,
+      auth?.timestampHeader,
+    );
     const scope = await this.dbService.withTenant({ authLookup: true }, async (tx) => {
       const rows = await tx.execute<{
         organization_id: string;

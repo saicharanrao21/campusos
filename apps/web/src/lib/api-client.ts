@@ -6,6 +6,8 @@ const API_BASE =
 const ACCESS_KEY = 'campusos_access_token';
 const REFRESH_KEY = 'campusos_refresh_token';
 
+let activeRefreshPromise: Promise<string | null> | null = null;
+
 export function getStoredTokens(): { accessToken: string | null; refreshToken: string | null } {
   if (typeof window === 'undefined') return { accessToken: null, refreshToken: null };
   return {
@@ -28,20 +30,70 @@ export function clearStoredTokens(): void {
   window.sessionStorage.removeItem(REFRESH_KEY);
 }
 
+async function refreshAccessTokenOnce(): Promise<string | null> {
+  const { refreshToken } = getStoredTokens();
+  if (!refreshToken) return null;
+  if (activeRefreshPromise) return activeRefreshPromise;
+
+  activeRefreshPromise = (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      });
+      if (!res.ok) {
+        clearStoredTokens();
+        return null;
+      }
+      const data = (await res.json()) as { accessToken?: string; refreshToken?: string };
+      if (!data.accessToken) {
+        clearStoredTokens();
+        return null;
+      }
+      setStoredTokens(data.accessToken, data.refreshToken ?? refreshToken);
+      return data.accessToken;
+    } catch {
+      return null;
+    } finally {
+      activeRefreshPromise = null;
+    }
+  })();
+
+  return activeRefreshPromise;
+}
+
 export async function apiFetch<T>(
   path: string,
-  init: RequestInit & { token?: string | null } = {},
+  init: RequestInit & { token?: string | null; skipRefresh?: boolean } = {},
 ): Promise<T> {
-  const { token, headers, ...rest } = init;
+  const { token, headers, skipRefresh, ...rest } = init;
   const auth = token === null ? null : (token ?? getStoredTokens().accessToken);
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...rest,
-    headers: {
-      ...(rest.body !== undefined ? { 'content-type': 'application/json' } : {}),
-      ...(auth ? { authorization: `Bearer ${auth}` } : {}),
-      ...(headers ?? {}),
-    },
-  });
+
+  const doFetch = (bearer: string | null) =>
+    fetch(`${API_BASE}${path}`, {
+      ...rest,
+      headers: {
+        ...(rest.body !== undefined ? { 'content-type': 'application/json' } : {}),
+        ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+        ...(headers ?? {}),
+      },
+    });
+
+  let res = await doFetch(auth);
+  if (
+    res.status === 401 &&
+    !skipRefresh &&
+    token === undefined &&
+    !path.startsWith('/auth/login') &&
+    !path.startsWith('/auth/refresh') &&
+    !path.startsWith('/auth/register-org')
+  ) {
+    const renewed = await refreshAccessTokenOnce();
+    if (renewed) {
+      res = await doFetch(renewed);
+    }
+  }
 
   const text = await res.text();
   const body = text ? (JSON.parse(text) as Record<string, unknown>) : {};

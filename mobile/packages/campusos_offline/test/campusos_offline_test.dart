@@ -3,7 +3,54 @@ import 'dart:io';
 import 'package:campusos_offline/campusos_offline.dart';
 import 'package:test/test.dart';
 
+class _FakeSecureKv implements EncryptedKeyValueBackend {
+  final Map<String, String> data = {};
+
+  @override
+  Future<void> delete(String key) async => data.remove(key);
+
+  @override
+  Future<String?> read(String key) async => data[key];
+
+  @override
+  Future<void> write(String key, String value) async => data[key] = value;
+}
+
 void main() {
+  test('EncryptedKeyValueQueueStore prunes expired synced items and wipes on logout', () async {
+    final kv = _FakeSecureKv();
+    final store = EncryptedKeyValueQueueStore(kv, maxItemAge: const Duration(days: 30));
+    final engine = OfflineSyncEngine(store);
+
+    await engine.enqueueBatch([
+      OfflineQueueItem(
+        clientOperationId: 'old-synced',
+        entityType: 'attendance_record',
+        tenantScopeId: 'campus-1',
+        payload: {'studentId': 's1'},
+        createdAtUtc: DateTime.now().toUtc().subtract(const Duration(days: 10)),
+        status: OfflineItemStatus.synced,
+      ),
+      OfflineQueueItem(
+        clientOperationId: 'old-pending',
+        entityType: 'attendance_record',
+        tenantScopeId: 'campus-1',
+        payload: {'studentId': 's2'},
+        createdAtUtc: DateTime.now().toUtc().subtract(const Duration(days: 10)),
+        status: OfflineItemStatus.queued,
+      ),
+    ]);
+
+    final removed = await engine.purgeExpiredSynced(maxAge: const Duration(days: 7));
+    expect(removed, 1);
+    final pending = await engine.pendingOrConflict();
+    expect(pending.map((i) => i.clientOperationId).toList(), ['old-pending']);
+
+    await engine.wipeOnLogoutOrRevocation();
+    expect(await engine.pendingOrConflict(), isEmpty);
+    expect(kv.data, isEmpty);
+  });
+
   test('survives restart, dedupes idempotent IDs, and preserves server conflicts', () async {
     final dir = await Directory.systemTemp.createTemp('campusos_offline_test_');
     final file = File('${dir.path}/queue.json');

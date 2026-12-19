@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'schoolone_palette.dart';
@@ -554,11 +555,15 @@ class SchoolOneRoleLoginScreen extends StatelessWidget {
   final ValueChanged<SchoolOneDemoRole> onPickRole;
   final VoidCallback onApiSignIn;
 
+  static const bool allowDemoLoginInBuild =
+      kDebugMode || bool.fromEnvironment('CAMPUSOS_ALLOW_DEMO_LOGIN', defaultValue: false);
+
   @override
   Widget build(BuildContext context) {
     final topPad = MediaQuery.of(context).padding.top;
+    final visibleRoles = allowDemoLoginInBuild ? roles : const <SchoolOneDemoRole>[];
     final groups = <String>[];
-    for (final r in roles) {
+    for (final r in visibleRoles) {
       if (!groups.contains(r.group)) groups.add(r.group);
     }
 
@@ -646,14 +651,23 @@ class SchoolOneRoleLoginScreen extends StatelessWidget {
                   ];
                 }),
                 const SizedBox(height: 6),
-                OutlinedButton.icon(
-                  onPressed: onApiSignIn,
-                  icon: const Icon(Icons.login_rounded),
-                  label: const Text('Connect Live CampusOS Server'),
-                ),
+                if (allowDemoLoginInBuild)
+                  OutlinedButton.icon(
+                    onPressed: onApiSignIn,
+                    icon: const Icon(Icons.login_rounded),
+                    label: const Text('Connect Live CampusOS Server'),
+                  )
+                else
+                  FilledButton.icon(
+                    onPressed: onApiSignIn,
+                    icon: const Icon(Icons.login_rounded),
+                    label: const Text('Sign In to CampusOS Server'),
+                  ),
                 const SizedBox(height: 12),
                 const SchoolOneRuleNote(
-                  text: 'Preview mode runs offline on device. Connect your live CampusOS server anytime for real PostgreSQL RLS records.',
+                  text: allowDemoLoginInBuild
+                      ? 'Preview mode runs offline on device. Connect your live CampusOS server anytime for real PostgreSQL RLS records.'
+                      : 'Demo role shortcuts are disabled in release builds. Sign in with your verified school account.',
                 ),
               ],
             ),

@@ -69,6 +69,12 @@ export class SupportTicketsService {
   }
 
   async listTickets(actor: AuthenticatedActor) {
+    const canViewAllTenantTickets =
+      actor.isPlatformAdmin ||
+      actor.permissions.includes('support:tickets:manage') ||
+      actor.permissions.includes('org:manage') ||
+      actor.permissions.includes('platform:tenants:manage');
+
     return this.dbService.withTenant(
       {
         organizationId: actor.scope.organizationId,
@@ -76,14 +82,22 @@ export class SupportTicketsService {
         isPlatformAdmin: actor.isPlatformAdmin,
       },
       async (tx) => {
-        const tickets = await tx
-          .select()
-          .from(supportTickets)
-          .orderBy(desc(supportTickets.createdAt));
-        const comments = await tx
+        const tickets = canViewAllTenantTickets
+          ? await tx.select().from(supportTickets).orderBy(desc(supportTickets.createdAt))
+          : await tx
+              .select()
+              .from(supportTickets)
+              .where(eq(supportTickets.createdByUserId, actor.userId))
+              .orderBy(desc(supportTickets.createdAt));
+
+        const visibleTicketIds = new Set(tickets.map((t) => t.id));
+        const allComments = await tx
           .select()
           .from(ticketComments)
           .orderBy(desc(ticketComments.createdAt));
+        const comments = canViewAllTenantTickets
+          ? allComments
+          : allComments.filter((c) => visibleTicketIds.has(c.ticketId));
         return { tickets, comments };
       },
     );

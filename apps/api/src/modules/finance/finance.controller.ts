@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   Get,
   Headers,
   HttpCode,
@@ -140,6 +141,9 @@ export class FinanceController {
     },
     @Req() req: RequestWithActor,
   ) {
+    if (process.env['NODE_ENV'] === 'production' && process.env['ALLOW_SANDBOX_PAYMENTS'] !== 'true') {
+      throw new ForbiddenException('Sandbox Razorpay webhook endpoint is disabled in production');
+    }
     if (!body?.providerEventId || !body?.providerOrderId || !body?.amountPaise) {
       throw new BadRequestException('Invalid webhook payload');
     }

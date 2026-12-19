@@ -15,7 +15,11 @@ import {
   RegisterOrgSchema,
   SwitchScopeSchema,
 } from '@campusos/contracts';
-import { AllowPublic, type RequestWithActor } from '../../security/permissions.guard.js';
+import {
+  AllowPublic,
+  AuthenticatedSelf,
+  type RequestWithActor,
+} from '../../security/permissions.guard.js';
 import { AuthService } from './auth.service.js';
 
 interface AuthHttpRequest extends RequestWithActor {
@@ -62,11 +66,13 @@ export class AuthController {
     );
   }
 
+  @AuthenticatedSelf()
   @Post('mfa/setup')
   setupMfa(@Req() req: AuthHttpRequest) {
     return this.authService.setupMfa(req.actor!, req.correlationId ?? 'corr-mfa-setup');
   }
 
+  @AuthenticatedSelf()
   @Post('mfa/verify')
   verifyMfa(@Body() body: unknown, @Req() req: AuthHttpRequest) {
     const parsed = MfaVerifySchema.safeParse(body);
@@ -80,6 +86,7 @@ export class AuthController {
     );
   }
 
+  @AuthenticatedSelf()
   @Post('switch-scope')
   switchScope(@Body() body: unknown, @Req() req: AuthHttpRequest) {
     const parsed = SwitchScopeSchema.safeParse(body);
@@ -93,11 +100,13 @@ export class AuthController {
     );
   }
 
+  @AuthenticatedSelf()
   @Get('sessions')
   listSessions(@Req() req: AuthHttpRequest) {
     return this.authService.listSessions(req.actor!);
   }
 
+  @AuthenticatedSelf()
   @Delete('sessions/:sessionId')
   revokeSession(@Param('sessionId') sessionId: string, @Req() req: AuthHttpRequest) {
     return this.authService.revokeSession(
@@ -107,6 +116,7 @@ export class AuthController {
     );
   }
 
+  @AuthenticatedSelf()
   @Post('logout')
   logout(@Req() req: AuthHttpRequest) {
     return this.authService.revokeSession(
@@ -116,6 +126,7 @@ export class AuthController {
     );
   }
 
+  @AuthenticatedSelf()
   @Get('me')
   me(@Req() req: AuthHttpRequest) {
     return {

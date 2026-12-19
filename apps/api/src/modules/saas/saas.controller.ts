@@ -25,6 +25,8 @@ import {
 } from '@campusos/contracts';
 import {
   AllowPublic,
+  AuthenticatedSelf,
+  RequireAnyPermissions,
   RequirePermissions,
   type RequestWithActor,
 } from '../../security/permissions.guard.js';
@@ -145,16 +147,19 @@ export class SaasController {
   }
 
   // Tenant-facing Commercial Endpoints
+  @RequireAnyPermissions('org:manage', 'schools:manage', 'finance:ledger:read', 'audit:read', 'platform:tenants:manage')
   @Get('saas/subscription')
   mySubscription(@Req() req: RequestWithActor) {
     return this.saasService.getTenantSubscription(req.actor!);
   }
 
+  @RequireAnyPermissions('org:manage', 'schools:manage', 'finance:ledger:read', 'audit:read', 'platform:tenants:manage')
   @Get('saas/invoices')
   myInvoices(@Req() req: RequestWithActor) {
     return this.saasService.listTenantInvoices(req.actor!);
   }
 
+  @RequireAnyPermissions('org:manage', 'schools:manage', 'finance:ledger:read', 'audit:read', 'platform:tenants:manage')
   @Get('saas/usage')
   myUsage(@Req() req: RequestWithActor) {
     return this.saasService.recordAndReadUsage(req.actor!);
@@ -180,6 +185,7 @@ export class SaasController {
     );
   }
 
+  @RequireAnyPermissions('org:manage', 'schools:manage', 'audit:read', 'platform:tenants:manage')
   @Get('saas/domains')
   listDomains(@Req() req: RequestWithActor) {
     return this.saasService.listDomains(req.actor!);
@@ -201,6 +207,7 @@ export class SaasController {
     return this.saasService.verifyDomain(req.actor!, id, req.correlationId ?? 'corr-dom-ver');
   }
 
+  @AuthenticatedSelf()
   @Get('saas/branding')
   getBranding(@Req() req: RequestWithActor) {
     return this.saasService.getOrUpdateBranding(req.actor!);
@@ -216,6 +223,7 @@ export class SaasController {
     );
   }
 
+  @RequireAnyPermissions('org:manage', 'school:setup:manage', 'schools:manage', 'platform:flags:manage', 'platform:tenants:manage')
   @Get('saas/feature-flags')
   listFlags(@Req() req: RequestWithActor) {
     return this.saasService.listFeatureFlags(req.actor!);

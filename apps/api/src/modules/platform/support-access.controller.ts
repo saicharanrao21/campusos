@@ -1,6 +1,10 @@
 import { BadRequestException, Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
 import { RequestSupportAccessSchema } from '@campusos/contracts';
-import { RequirePermissions, type RequestWithActor } from '../../security/permissions.guard.js';
+import {
+  RequireAnyPermissions,
+  RequirePermissions,
+  type RequestWithActor,
+} from '../../security/permissions.guard.js';
 import { SupportAccessService } from './support-access.service.js';
 
 @Controller('support-access')
@@ -21,6 +25,12 @@ export class SupportAccessController {
     );
   }
 
+  @RequireAnyPermissions(
+    'platform:impersonation:approve',
+    'platform:impersonation:request',
+    'org:manage',
+    'audit:read',
+  )
   @Get()
   listGrants(@Req() req: RequestWithActor) {
     return this.supportAccessService.listGrants(req.actor!);

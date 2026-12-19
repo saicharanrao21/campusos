@@ -469,7 +469,7 @@ export const ROLE_PERMISSION_MAP: Record<RoleId, readonly Permission[]> = {
     'lms:learn',
   ],
   'ROLE-018': ['student:self:read', 'student:academics:read', 'student:homework:submit', 'exams:cbt:attempt', 'communication:inbox:read', 'lms:learn'],
-  'ROLE-019': ['audit:read', 'finance:ledger:read', 'tenant:export:run', 'analytics:read', 'analytics:anomalies:manage', 'privacy:legal_hold:manage', 'kms:keys:rotate', 'ops:dr:run'],
+  'ROLE-019': ['audit:read', 'finance:ledger:read', 'tenant:export:run', 'analytics:read', 'analytics:anomalies:manage'],
   'ROLE-020': ['support:tickets:manage', 'platform:impersonation:request'],
 };
 

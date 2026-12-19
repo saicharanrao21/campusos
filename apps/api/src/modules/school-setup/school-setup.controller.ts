@@ -16,7 +16,11 @@ import {
   UpsertNumberingRuleSchema,
   UpsertSchoolProfileSchema,
 } from '@campusos/contracts';
-import { RequirePermissions, type RequestWithActor } from '../../security/permissions.guard.js';
+import {
+  RequireAnyPermissions,
+  RequirePermissions,
+  type RequestWithActor,
+} from '../../security/permissions.guard.js';
 import { SchoolSetupService } from './school-setup.service.js';
 
 function validate<T>(
@@ -36,6 +40,18 @@ function validate<T>(
 export class SchoolSetupController {
   constructor(private readonly setupService: SchoolSetupService) {}
 
+  @RequireAnyPermissions(
+    'org:manage',
+    'schools:manage',
+    'school:setup:manage',
+    'campus:setup:manage',
+    'academics:timetable:manage',
+    'academics:curriculum:manage',
+    'academics:attendance:mark',
+    'admissions:manage',
+    'students:read',
+    'principal:dashboard:read',
+  )
   @Get('overview')
   overview(@Req() req: RequestWithActor) {
     return this.setupService.getSetupOverview(req.actor!);

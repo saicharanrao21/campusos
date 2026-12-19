@@ -7,6 +7,7 @@ import {
 } from '@campusos/contracts';
 import {
   AllowPublic,
+  RequireAnyPermissions,
   RequirePermissions,
   type RequestWithActor,
 } from '../../security/permissions.guard.js';
@@ -16,6 +17,24 @@ import { TenancyService } from './tenancy.service.js';
 export class TenancyController {
   constructor(private readonly tenancyService: TenancyService) {}
 
+  @RequireAnyPermissions(
+    'org:manage',
+    'schools:manage',
+    'schools:create',
+    'school:setup:manage',
+    'campus:setup:manage',
+    'users:manage',
+    'audit:read',
+    'principal:dashboard:read',
+    'admissions:manage',
+    'students:read',
+    'academics:attendance:mark',
+    'hr:staff:manage',
+    'finance:ledger:read',
+    'transport:trips:monitor',
+    'operations:manage',
+    'platform:tenants:manage',
+  )
   @Get('hierarchy')
   hierarchy(@Req() req: RequestWithActor) {
     return this.tenancyService.getHierarchy(req.actor!);
