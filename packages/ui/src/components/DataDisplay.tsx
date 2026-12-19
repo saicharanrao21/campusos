@@ -101,18 +101,21 @@ export function HeroBanner({
   rightTitle,
   rightValue,
   actions,
+  children,
 }: {
   greeting: string;
   subtitle: string;
   rightTitle?: string;
   rightValue?: string;
   actions?: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   return (
     <section className="cos-hero-banner" aria-label="Workspace welcome summary">
-      <div>
-        <h2 style={{ margin: '0 0 6px', fontSize: 24, fontWeight: 700, color: '#ffffff' }}>{greeting}</h2>
-        <p style={{ margin: 0, color: '#e6e8ff', fontSize: 15 }}>{subtitle}</p>
+      <div style={{ flex: '1 1 360px', minWidth: 0 }}>
+        <h2 style={{ margin: '0 0 6px', fontSize: 25, fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em' }}>{greeting}</h2>
+        <p style={{ margin: 0, color: '#eef0ff', fontSize: 15 }}>{subtitle}</p>
+        {children ? <div style={{ marginTop: 14 }}>{children}</div> : null}
         {actions ? <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>{actions}</div> : null}
       </div>
       {rightTitle || rightValue ? (
@@ -120,15 +123,16 @@ export function HeroBanner({
           style={{
             background: '#ffffff',
             color: 'var(--cos-text-primary)',
-            borderRadius: 12,
-            padding: '12px 16px',
-            minWidth: 180,
+            borderRadius: 16,
+            padding: '14px 18px',
+            minWidth: 186,
+            boxShadow: '0 8px 20px rgba(19, 35, 27, 0.14)',
           }}
         >
           {rightTitle ? (
-            <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)', fontWeight: 600 }}>{rightTitle}</div>
+            <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)', fontWeight: 700 }}>{rightTitle}</div>
           ) : null}
-          {rightValue ? <div style={{ fontWeight: 700, fontSize: 15, marginTop: 2 }}>{rightValue}</div> : null}
+          {rightValue ? <div className="cos-tabular" style={{ fontWeight: 800, fontSize: 16, marginTop: 2 }}>{rightValue}</div> : null}
         </div>
       ) : null}
     </section>
@@ -564,7 +568,7 @@ export function OfflineBanner({ message = 'Offline mode: queued actions will syn
         marginBottom: 14,
       }}
     >
-      <WifiOff size={18} aria-hidden="true" />
+      <WifiOff size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
       <span>{message}</span>
     </div>
   );

@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import {
+  Bell,
   ChevronRight,
   HelpCircle,
   LayoutDashboard,
@@ -56,6 +57,8 @@ const MODULE_SWITCHER_LINKS = [
   { href: '/setup', label: 'School Setup' },
   { href: '/security', label: 'Tenant Security' },
   { href: '/billing', label: 'Billing & Domains' },
+  { href: '/super-admin', label: 'Super Admin' },
+  { href: '/help', label: 'Help, KB & AI' },
 ] as const;
 
 export function AppShell({
@@ -90,61 +93,68 @@ export function AppShell({
           className={`cos-sidebar ${mobileMenuOpen ? 'cos-sidebar-open' : ''}`.trim()}
           aria-label="Workspace navigation"
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '2px 6px' }}>
-            <a
-              href="/"
-              style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#ffffff', textDecoration: 'none' }}
-            >
-              <span
-                aria-hidden="true"
+          <div className="so-sidebar-hero">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative', zIndex: 1 }}>
+              <a
+                href="/"
+                style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#ffffff', textDecoration: 'none' }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 12,
+                    background: '#ffffff',
+                    color: 'var(--cos-brand-600)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    fontWeight: 800,
+                    fontSize: 19,
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.14)',
+                  }}
+                >
+                  C
+                </span>
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: 18, lineHeight: 1.1 }}>{brandTitle}</div>
+                  <div style={{ fontSize: 11, letterSpacing: '0.05em', color: '#eef0ff', marginTop: 2 }}>
+                    {workspaceLabel}
+                  </div>
+                </div>
+              </a>
+              {mobileMenuOpen ? (
+                <button
+                  type="button"
+                  className="cos-btn cos-btn-ghost cos-mobile-menu-trigger"
+                  aria-label="Close workspace navigation"
+                  onClick={() => setMobileMenuOpen(false)}
+                  style={{ color: '#ffffff' }}
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+
+            {topControls ? (
+              <div
+                className="cos-sidebar-controls"
                 style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 10,
-                  background: 'var(--cos-brand-600)',
-                  color: '#ffffff',
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontWeight: 800,
-                  fontSize: 18,
+                  marginTop: 12,
+                  background: 'rgba(255, 255, 255, 0.16)',
+                  borderRadius: 14,
+                  padding: 10,
+                  border: '1px solid rgba(255, 255, 255, 0.24)',
+                  position: 'relative',
+                  zIndex: 1,
                 }}
               >
-                C
-              </span>
-              <div>
-                <div style={{ fontWeight: 800, fontSize: 18, lineHeight: 1.1 }}>{brandTitle}</div>
-                <div style={{ fontSize: 11, letterSpacing: '0.06em', color: '#b8c5df' }}>
-                  {workspaceLabel}
-                </div>
+                {topControls}
               </div>
-            </a>
-            {mobileMenuOpen ? (
-              <button
-                type="button"
-                className="cos-btn cos-btn-ghost cos-mobile-menu-trigger"
-                aria-label="Close workspace navigation"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{ color: '#ffffff' }}
-              >
-                <X size={20} aria-hidden="true" />
-              </button>
             ) : null}
           </div>
 
-          {topControls ? (
-            <div
-              style={{
-                background: 'rgba(255, 255, 255, 0.08)',
-                borderRadius: 12,
-                padding: 10,
-                border: '1px solid rgba(255, 255, 255, 0.14)',
-              }}
-            >
-              {topControls}
-            </div>
-          ) : null}
-
-          <nav aria-label="Primary sections" style={{ display: 'grid', gap: 5 }}>
+          <nav aria-label="Primary sections" style={{ display: 'grid', gap: 4, padding: '0 10px' }}>
             {navItems.map((item) => {
               const active = item.id === activeNavId;
               return (
@@ -159,7 +169,9 @@ export function AppShell({
                   className="cos-btn cos-sidebar-nav-btn"
                 >
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textAlign: 'left' }}>
-                    {item.icon}
+                    <span style={{ color: active ? 'var(--cos-brand-700)' : '#6d5ef8', display: 'inline-flex' }}>
+                      {item.icon}
+                    </span>
                     <span>{item.label}</span>
                   </span>
                   {item.badge ? (
@@ -168,9 +180,9 @@ export function AppShell({
                         fontSize: 11,
                         borderRadius: 999,
                         padding: '2px 8px',
-                        background: active ? '#17264a' : 'rgba(255,255,255,0.16)',
-                        color: '#ffffff',
-                        fontWeight: 700,
+                        background: active ? 'var(--cos-brand-600)' : '#eef0ff',
+                        color: active ? '#ffffff' : 'var(--cos-brand-700)',
+                        fontWeight: 800,
                       }}
                     >
                       {item.badge}
@@ -186,32 +198,38 @@ export function AppShell({
               marginTop: 'auto',
               display: 'grid',
               gap: 10,
+              padding: '0 12px',
             }}
           >
             <div
               style={{
-                background: '#223466',
-                borderRadius: 12,
+                background: 'var(--cos-brand-100)',
+                borderRadius: 14,
                 padding: 12,
-                border: '1px solid rgba(255,255,255,0.12)',
+                border: '1px solid #d6dbff',
+                color: 'var(--cos-text-primary)',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: 13 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 13, color: 'var(--cos-brand-700)' }}>
                 <HelpCircle size={16} aria-hidden="true" />
                 <span>Need Help?</span>
               </div>
-              <div style={{ fontSize: 12, color: '#dce5f7', marginTop: 4 }}>
-                <a href="/billing" style={{ color: '#ffffff', textDecoration: 'underline' }}>
-                  Support Tickets
+              <div style={{ fontSize: 12.5, color: 'var(--cos-text-secondary)', marginTop: 4 }}>
+                <a href="/help" style={{ color: 'var(--cos-brand-700)', fontWeight: 700, textDecoration: 'underline' }}>
+                  KB &amp; Safe AI
                 </a>{' '}
                 ·{' '}
-                <a href="/status" style={{ color: '#ffffff', textDecoration: 'underline' }}>
+                <a href="/billing" style={{ color: 'var(--cos-brand-700)', fontWeight: 700, textDecoration: 'underline' }}>
+                  Tickets
+                </a>{' '}
+                ·{' '}
+                <a href="/status" style={{ color: 'var(--cos-brand-700)', fontWeight: 700, textDecoration: 'underline' }}>
                   Status
                 </a>
               </div>
             </div>
             {footerNote ? (
-              <p style={{ margin: 0, fontSize: 12, color: '#b8c5df', padding: '0 4px' }}>{footerNote}</p>
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--cos-text-secondary)', padding: '0 4px' }}>{footerNote}</p>
             ) : null}
           </div>
         </aside>
@@ -290,6 +308,19 @@ export function AppShell({
                   <span>Search</span>
                 </button>
               ) : null}
+
+              <a
+                href="/help"
+                className="so-bell-btn cos-focusable"
+                aria-label="Help, notifications and knowledge base"
+              >
+                <Bell size={18} aria-hidden="true" />
+                <span
+                  className="so-bell-dot"
+                  aria-hidden="true"
+                  style={{ minWidth: 10, width: 10, height: 10, top: 8, right: 8, padding: 0 }}
+                />
+              </a>
 
               <a href="/security" className="cos-btn cos-btn-ghost" style={{ padding: '0 12px' }}>
                 <UserCircle2 size={18} aria-hidden="true" />
@@ -376,10 +407,14 @@ export function AppShell({
               aria-current={active ? 'page' : undefined}
               className="cos-btn cos-btn-ghost"
               style={{
-                padding: '0 10px',
-                fontSize: 12,
+                flexDirection: 'column',
+                gap: 2,
+                padding: '6px 6px',
+                fontSize: 11,
+                lineHeight: 1.1,
+                minWidth: 0,
                 color: active ? 'var(--cos-brand-700)' : 'var(--cos-text-primary)',
-                fontWeight: active ? 700 : 500,
+                fontWeight: active ? 800 : 600,
               }}
             >
               {item.icon ?? <Menu size={16} aria-hidden="true" />}

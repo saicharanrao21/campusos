@@ -10,6 +10,7 @@ import {
   EmptyState,
   ErrorRecoveryPanel,
   KpiStrip,
+  LiveBusMapSvg,
   LoadingDashboardSkeleton,
   PageHeader,
   PermissionDeniedPanel,
@@ -233,6 +234,18 @@ export default function TransportPage() {
       {tab === 'trips' && (
         <section style={{ marginTop: 20 }}>
           <PageHeader title="Pre-Trip Safety Checklist, GPS ETA & Student Boarding" />
+          <div style={{ marginBottom: 16 }}>
+            <LiveBusMapSvg
+              busLabel={firstRoute?.code ?? 'Bus 12'}
+              progress={activeTrip ? 0.52 : 0.18}
+              highlightStopId="st-2"
+              stops={[
+                { id: 'st-1', name: firstStop?.name ?? 'Jayanagar Stop 1', time: firstStop?.scheduledTime ?? '07:45', dx: 0.16, dy: 0.72 },
+                { id: 'st-2', name: 'Midtown Junction', time: '08:00', dx: 0.5, dy: 0.46 },
+                { id: 'st-3', name: 'Campus Main Gate', time: '08:15', dx: 0.84, dy: 0.24 },
+              ]}
+            />
+          </div>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
             <Button
               variant="primary"

@@ -101,14 +101,14 @@ export default function LoginPage() {
     <div style={{ minHeight: '100vh', background: 'var(--cos-canvas)' }}>
       <header
         style={{
-          background: 'linear-gradient(135deg, #101b35 0%, #142544 100%)',
+          background: 'var(--so-hero-gradient)',
           color: '#ffffff',
-          borderBottom: '1px solid rgba(255,255,255,0.1)',
+          boxShadow: '0 6px 20px rgba(79, 70, 229, 0.22)',
         }}
       >
         <div
           style={{
-            maxWidth: 720,
+            maxWidth: 740,
             margin: '0 auto',
             padding: '14px 20px',
             display: 'flex',
@@ -120,26 +120,26 @@ export default function LoginPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div
               style={{
-                width: 34,
-                height: 34,
-                borderRadius: 10,
-                background: 'linear-gradient(135deg, #2949a6, #4f46e5)',
+                width: 38,
+                height: 38,
+                borderRadius: 12,
+                background: '#ffffff',
                 display: 'grid',
                 placeItems: 'center',
               }}
             >
-              <ShieldCheck size={18} color="#ffffff" aria-hidden="true" />
+              <ShieldCheck size={20} color="#4f46e5" aria-hidden="true" />
             </div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 16 }}>CampusOS</div>
-              <div style={{ fontSize: 12, color: '#cbd5f5' }}>Multi-Tenant School Operating System</div>
+              <div style={{ fontWeight: 800, fontSize: 17 }}>CampusOS</div>
+              <div style={{ fontSize: 12, color: '#eef0ff' }}>Unified SchoolOne UI · Multi-Tenant RLS</div>
             </div>
           </div>
           <nav aria-label="Authentication navigation" style={{ display: 'flex', gap: 8 }}>
             <Link
               href="/site"
               className="cos-btn cos-btn-ghost"
-              style={{ color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.2)' }}
+              style={{ color: '#ffffff', border: '1px solid rgba(255,255,255,0.34)' }}
             >
               Public Microsite
             </Link>

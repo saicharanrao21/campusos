@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, BarChart3, Bot, FileText, Sparkles } from 'lucide-react';
 import {
+  AiCopilotPanel,
   AppShell,
   Button,
   ChartWithTable,
@@ -225,6 +226,18 @@ export default function AnalyticsPage() {
 
       {tab === 'dashboards' && data ? (
         <div style={{ display: 'grid', gap: 18 }}>
+          <AiCopilotPanel
+            title="Live BI Copilot (ADR-010 Grounded)"
+            greeting={`Live summary ready: ${data.attendanceSummary.attendanceRatePct}% attendance, ${data.feeAnalytics.collectionRatePct}% fee collection, ${data.dataQuality.completenessPct}% UDISE+ completeness.`}
+            quickPrompts={['Chronic absentees', 'Fee collection', 'Admissions funnel', 'Data quality']}
+            onAsk={(q) => {
+              const s = q.toLowerCase();
+              if (s.includes('fee')) return `Collected ${data.feeAnalytics.collectionRatePct}% (${data.feeAnalytics.overdueCount} overdue invoices).`;
+              if (s.includes('adm') || s.includes('funnel')) return `${data.admissionsFunnel.enquiries} enquiries → ${data.admissionsFunnel.applications} applications → ${data.admissionsFunnel.enrolled} enrolled (${data.admissionsFunnel.conversionRatePct}%).`;
+              if (s.includes('qual') || s.includes('apaar')) return `Data completeness is ${data.dataQuality.completenessPct}%. Missing APAAR: ${data.dataQuality.missingApaarCount}, Missing Health: ${data.dataQuality.missingHealthProfileCount}.`;
+              return `Attendance rate: ${data.attendanceSummary.attendanceRatePct}%. Chronic absentee alerts: ${data.attendanceSummary.chronicAbsentees.length}.`;
+            }}
+          />
           <ChartWithTable
             title="Admissions Funnel Breakdown"
             data={[

@@ -66,6 +66,21 @@
 - `output/ui_evidence/ui8_web/` — Multi-viewport Web screenshots (`1440px`, `768px`, `390px`, `9` PNGs)
 - `output/ui_evidence/ui8_native_android/` — Genuine native Android screenshots captured on `Pixel_9` (`1080x2424`, `9` PNGs across all 4 Flutter apps)
 - `output/schoolone_evidence/` — SchoolOne Material 3 redesign native Android screenshots on `Pixel_9` (`10` PNGs covering all `6` standalone APKs: Parent Home & Live Bus Map, Student Home, Teacher Home, Driver Home & Trip Map, Admin Home, Admin Drawer, 9-Role Picker, Company Platform Portal)
+- `output/schoolone_web_evidence/` — Unified CampusOS × SchoolOne Web ERP verification screenshots (`8` PNGs: Hub, Admin ERP desktop + `390x844` mobile, Super Admin Platform Console, Help/KB/Safe AI Center, Auth/Login, Family Portal w/ Bus Map SVG & QR Gate Pass, Design System full-page gallery)
+
+## SchoolOne Unified Web + Mobile Redesign & Full Verification
+
+- **Design System (`@campusos/ui` + Flutter `campusos_design`)**: 1:1 unified tokens (`#5B4BF5 → #4F46E5 → #3B6CF6` gradient hero/sidebar, `#F2F6F3` canvas, `11` pastel tile tones, lavender `DateBox` events, collision-free `LiveBusMapSvg` & `SchoolOneBusMap`, deterministic `QrBadgeMatrix`, `AlertCard`, `RuleNote`, `KbArticleList`, ADR-010 `AiCopilotPanel`).
+- **Web Routes (`28` Next.js static prerendered routes)**: Redesigned `/`, `/erp` (Admin Portal + Beyond-Market Radar), `/super-admin` (Company Console wired to `/super-admin/overview`, `/support-access`, `/support/tickets`, Integrations Matrix & 6-APK Apps Center), `/login`, `/portal` (Family Portal w/ Bus Map SVG, QR Gate Pass & Online Admissions), `/transport`, `/analytics`, `/students`, `/design-system`, and new non-duplicate `/help` route (KB + SLA Support Tickets + Safe AI). All remaining module routes inherit the SchoolOne theme & shell automatically via `@campusos/ui`.
+- **Backend & Mobile Endpoint Alignment**: Fixed `mobile/packages/campusos_core` `fetchPlatformOrganizations()` from `/saas/organizations` to the real `/super-admin/overview` endpoint (`campusos_core` tests `2/2` passed).
+- **Verified Checks**:
+  - `npm run typecheck`: `0` errors across `@campusos/contracts`, `@campusos/ui`, `@campusos/api`, `@campusos/web`
+  - `npm run lint`: `0` errors
+  - `npm run build`: `28/28` Next.js routes + all workspaces built cleanly
+  - `@campusos/contracts` Vitest: `3/3` passed
+  - `@campusos/api` Vitest (live PostgreSQL 18.6): **`18/18` test files (`29/29` tests) passed**
+  - Playwright + axe-core **WCAG 2.2 AA**: **`43/43` passed** across `phase0..phase18` + `responsive.spec.ts` (`1440x900`, `768x1024`, `390x844` on `/`, `/erp`, `/super-admin`, `/help`, `/login`, `/portal`, `/site`), plus `9/9` rerun green after visual polish fixes.
+  - Flutter workspace (`4` packages + `6` standalone apps): `flutter analyze` `0` issues, `flutter test` `12/12` passed, `6/6` Android debug APKs built, `10` native `Pixel_9` screenshots in `output/schoolone_evidence/`.
 
 ## SchoolOne 6-App Redesign Update (`SO-1`..`SO-8`)
 

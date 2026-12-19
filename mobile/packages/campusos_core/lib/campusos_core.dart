@@ -398,7 +398,7 @@ class CampusOsMobileRepository {
   }
 
   Future<List<Map<String, dynamic>>> fetchPlatformOrganizations() async {
-    final res = await dio.get<Map<String, dynamic>>('/saas/organizations');
+    final res = await dio.get<Map<String, dynamic>>('/super-admin/overview');
     final raw = res.data?['organizations'];
     if (raw is List) {
       return raw.cast<Map<String, dynamic>>();

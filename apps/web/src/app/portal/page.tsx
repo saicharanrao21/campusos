@@ -9,8 +9,11 @@ import {
   Button,
   ErrorRecoveryPanel,
   KpiStrip,
+  LiveBusMapSvg,
   PageHeader,
   PermissionDeniedPanel,
+  QrBadgeMatrix,
+  RuleNote,
   StatusBadge,
   TenantSwitcher,
   Timeline,
@@ -547,93 +550,130 @@ export default function PortalPage() {
       ) : null}
 
       {tab === 'family' || tab === 'fees' || tab === 'consents' ? (
-        <div className="cos-two-col">
-          <section className="cos-card" aria-label="Child summary and DPDP consent control">
-            <PageHeader title="DPDP Consent & Fee Ledger Summary" />
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
-              <span>Fee Ledger Balance</span>
-              <StatusBadge
-                label={
-                  childSummary.duePaise > 0 ? `Due ${formatInrFromPaise(childSummary.duePaise)}` : 'No dues'
-                }
-                tone={childSummary.duePaise > 0 ? 'warning' : 'success'}
-              />
-            </div>
-            {activeLiveChild ? (
-              <div style={{ display: 'grid', gap: 10 }}>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <Button
-                    variant="primary"
-                    onClick={() =>
-                      void (async () => {
-                        await apiFetch(`/students/${activeLiveChild.id}/consents/grant`, {
-                          method: 'POST',
-                          body: JSON.stringify({
-                            purpose: 'transport_alerts',
-                            noticeVersion: 'v1.0',
-                            evidenceMethod: 'portal_click',
-                          }),
-                        });
-                        notify('Granted transport_alerts consent');
-                        await loadFamilyPortal();
-                      })()
-                    }
-                  >
-                    Grant Transport Consent
-                  </Button>
-                  <Button
-                    variant="danger"
-                    onClick={() =>
-                      void (async () => {
-                        await apiFetch(`/students/${activeLiveChild.id}/consents/withdraw`, {
-                          method: 'POST',
-                          body: JSON.stringify({
-                            purpose: 'transport_alerts',
-                            reason: 'Guardian revoked consent from Portal',
-                          }),
-                        });
-                        notify('Withdrew transport_alerts consent');
-                        await loadFamilyPortal();
-                      })()
-                    }
-                  >
-                    Withdraw Transport Consent
-                  </Button>
-                </div>
-                {liveConsents.map((c) => (
-                  <StatusBadge
-                    key={c.id}
-                    label={`${c.purpose} (${c.noticeVersion}): ${c.status}`}
-                    tone={c.status === 'granted' ? 'success' : 'danger'}
-                  />
-                ))}
+        <div style={{ display: 'grid', gap: 16 }}>
+          <div className="cos-two-col">
+            <section className="cos-card" aria-label="Child summary and DPDP consent control">
+              <PageHeader title="DPDP Consent & Fee Ledger Summary" />
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
+                <span>Fee Ledger Balance</span>
+                <StatusBadge
+                  label={
+                    childSummary.duePaise > 0 ? `Due ${formatInrFromPaise(childSummary.duePaise)}` : 'No dues'
+                  }
+                  tone={childSummary.duePaise > 0 ? 'warning' : 'success'}
+                />
               </div>
-            ) : (
-              <p style={{ margin: 0, color: 'var(--cos-muted)' }}>
-                Sign in as a Parent/Guardian to manage live DPDP consent grants/withdrawals and view linked children. Wallet displays verified ledger entries only.
-              </p>
-            )}
-          </section>
+              {activeLiveChild ? (
+                <div style={{ display: 'grid', gap: 10 }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <Button
+                      variant="primary"
+                      onClick={() =>
+                        void (async () => {
+                          await apiFetch(`/students/${activeLiveChild.id}/consents/grant`, {
+                            method: 'POST',
+                            body: JSON.stringify({
+                              purpose: 'transport_alerts',
+                              noticeVersion: 'v1.0',
+                              evidenceMethod: 'portal_click',
+                            }),
+                          });
+                          notify('Granted transport_alerts consent');
+                          await loadFamilyPortal();
+                        })()
+                      }
+                    >
+                      Grant Transport Consent
+                    </Button>
+                    <Button
+                      variant="danger"
+                      onClick={() =>
+                        void (async () => {
+                          await apiFetch(`/students/${activeLiveChild.id}/consents/withdraw`, {
+                            method: 'POST',
+                            body: JSON.stringify({
+                              purpose: 'transport_alerts',
+                              reason: 'Guardian revoked consent from Portal',
+                            }),
+                          });
+                          notify('Withdrew transport_alerts consent');
+                          await loadFamilyPortal();
+                        })()
+                      }
+                    >
+                      Withdraw Transport Consent
+                    </Button>
+                  </div>
+                  {liveConsents.map((c) => (
+                    <StatusBadge
+                      key={c.id}
+                      label={`${c.purpose} (${c.noticeVersion}): ${c.status}`}
+                      tone={c.status === 'granted' ? 'success' : 'danger'}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p style={{ margin: 0, color: 'var(--cos-muted)' }}>
+                  Sign in as a Parent/Guardian to manage live DPDP consent grants/withdrawals and view linked children. Wallet displays verified ledger entries only.
+                </p>
+              )}
+            </section>
 
-          <section className="cos-card" aria-label="Timeline">
-            <PageHeader title="Recent Updates" />
-            <Timeline
-              entries={[
-                {
-                  id: 't1',
-                  timestamp: 'Today, 09:05 AM',
-                  title: 'Student 360 & DPDP consent registry active',
-                  detail: 'Live family access strictly isolated per verified guardian custody link',
-                },
-                {
-                  id: 't2',
-                  timestamp: 'Yesterday, 04:15 PM',
-                  title: 'Purpose-specific consent ledger initialized',
-                  detail: 'DPDP Consent Notice v1.0 · Immutable evidence hash recorded',
-                },
-              ]}
-            />
-          </section>
+            <section className="cos-card" aria-label="Timeline">
+              <PageHeader title="Recent Updates" />
+              <Timeline
+                entries={[
+                  {
+                    id: 't1',
+                    timestamp: 'Today, 09:05 AM',
+                    title: 'Student 360 & DPDP consent registry active',
+                    detail: 'Live family access strictly isolated per verified guardian custody link',
+                  },
+                  {
+                    id: 't2',
+                    timestamp: 'Yesterday, 04:15 PM',
+                    title: 'Purpose-specific consent ledger initialized',
+                    detail: 'DPDP Consent Notice v1.0 · Immutable evidence hash recorded',
+                  },
+                ]}
+              />
+            </section>
+          </div>
+
+          <div className="cos-two-col">
+            <section className="cos-card" aria-label="Live bus map preview">
+              <PageHeader title="Live Bus Position (SchoolOne Parity)" subtitle="Bus 12 · North Route · Stop: Rose Avenue" />
+              <LiveBusMapSvg
+                busLabel="Bus 12"
+                progress={0.34}
+                highlightStopId="ra"
+                stops={[
+                  { id: 'gp', name: 'Green Park', time: '07:05', dx: 0.14, dy: 0.78 },
+                  { id: 'ra', name: 'Rose Avenue', time: '07:15', dx: 0.34, dy: 0.56 },
+                  { id: 'cm', name: 'City Mall', time: '07:25', dx: 0.56, dy: 0.44 },
+                  { id: 'lv', name: 'Lake View', time: '07:35', dx: 0.74, dy: 0.3 },
+                  { id: 'sg', name: 'School Gate', time: '07:50', dx: 0.88, dy: 0.18 },
+                ]}
+              />
+              <div style={{ marginTop: 10 }}>
+                <RuleNote text="Live GPS telemetry connects once INT-006 Maps/GPS credentials are configured. Same vector map ships inside Parent & Driver Flutter apps." />
+              </div>
+            </section>
+
+            <section className="cos-card" aria-label="QR gate pass and fee receipt" style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+              <QrBadgeMatrix seed={`GATE-${childId.toUpperCase()}-2026`} size={104} label="QR Gate Pass" />
+              <div style={{ display: 'grid', gap: 6, flex: '1 1 200px' }}>
+                <h3 style={{ margin: 0, fontSize: 16 }}>Gate Pass, Receipts &amp; Canteen</h3>
+                <p style={{ margin: 0, fontSize: 13.5, color: 'var(--cos-text-secondary)' }}>
+                  Show signed QR verification for early pickups, GST receipts, and Bonafide certificates. Manage canteen wallet top-ups inside the Parent App.
+                </p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <StatusBadge label="Signed QR Ready" tone="success" />
+                  <Link href="/help" className="cos-btn cos-btn-secondary">Help &amp; Support</Link>
+                </div>
+              </div>
+            </section>
+          </div>
         </div>
       ) : null}
     </AppShell>

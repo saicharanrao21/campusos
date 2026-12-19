@@ -19,6 +19,7 @@ import {
   LoadingDashboardSkeleton,
   PageHeader,
   PermissionDeniedPanel,
+  QrBadgeMatrix,
   StatusBadge,
   ToastLiveRegion,
 } from '@campusos/ui';
@@ -234,7 +235,8 @@ export default function StudentsPage() {
             </Button>
           </div>
           {verifyResult ? (
-            <div style={{ marginTop: 12 }}>
+            <div style={{ marginTop: 12, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+              <QrBadgeMatrix seed={verifyResult.studentName} size={76} label="QR Verified" />
               <StatusBadge
                 label={`${verifyResult.studentName} (${verifyResult.schoolName}) · ${verifyResult.status}`}
                 tone={verifyResult.valid ? 'success' : 'danger'}

@@ -3,20 +3,27 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
+  AlertTriangle,
+  BarChart3,
   BookOpen,
+  Bus,
   CheckSquare,
   GraduationCap,
+  HelpCircle,
   Home,
   IndianRupee,
   Mail,
   Plus,
+  Search,
   ShieldCheck,
-  TrendingUp,
+  Sparkles,
   UserPlus,
   Users,
+  Wrench,
 } from 'lucide-react';
 import { formatInrFromPaise, type SupportedLocale } from '@campusos/contracts';
 import {
+  AlertCard,
   AppShell,
   BulkActionBar,
   Button,
@@ -24,6 +31,7 @@ import {
   CommandSearch,
   ConfirmDialog,
   DataTable,
+  EventsCard,
   FilterBar,
   HeroBanner,
   KpiStrip,
@@ -32,12 +40,15 @@ import {
   OfflineSyncIndicator,
   PageHeader,
   PermissionDeniedPanel,
+  QuickAccessGrid,
+  RuleNote,
   SideDrawer,
   StatusBadge,
   StepperWizard,
   TenantSwitcher,
   ToastLiveRegion,
   type DataColumn,
+  type QuickAccessTileItem,
   type SyncState,
 } from '@campusos/ui';
 import { apiFetch, getStoredTokens } from '../../lib/api-client';
@@ -72,6 +83,12 @@ const ATTENDANCE_ROSTER = [
   'Reyansh Nair',
 ];
 
+const ADMIN_EVENTS = [
+  { id: 'ev-1', monthShort: 'DEC', dayNumber: '20', weekdayShort: 'Sun', title: 'Governing Body Budget Review', timeLabel: '10:30 AM', venue: 'Board Room' },
+  { id: 'ev-2', monthShort: 'DEC', dayNumber: '22', weekdayShort: 'Tue', title: 'Parent-Teacher Meeting', timeLabel: '09:30 AM', venue: 'All Blocks' },
+  { id: 'ev-3', monthShort: 'DEC', dayNumber: '29', weekdayShort: 'Tue', title: 'Annual Sports Day', timeLabel: '08:00 AM', venue: 'School Playground' },
+];
+
 interface LiveDashboardState {
   schoolName: string;
   campuses: { id: string; code: string; name: string }[];
@@ -87,6 +104,8 @@ interface LiveDashboardState {
   admissionsApplications: number;
   admissionsEnrolled: number;
   overdueInvoicesCount: number;
+  chronicAbsenteesCount: number;
+  completenessPct: number | null;
   recentAudit: { id: string; action: string; entityType: string; occurredAt: string }[];
   restrictedFinance: boolean;
 }
@@ -146,20 +165,14 @@ export default function ErpDashboardPage() {
           invoices: { studentId: string; balanceDuePaise: number; status: string }[];
         }>('/finance/overview'),
         apiFetch<{
-          attendanceSummary: { attendanceRatePct: number; presentCount: number };
+          attendanceSummary: { attendanceRatePct: number; presentCount: number; chronicAbsentees?: { studentId: string }[] };
           admissionsFunnel: { enquiries: number; applications: number; enrolled: number };
           feeAnalytics: { collectedPaise: number; balanceDuePaise: number; overdueCount: number };
+          dataQuality?: { completenessPct: number };
         }>('/analytics/overview'),
-        apiFetch<{
-          enquiries: { id: string }[];
-          applications: { id: string }[];
-        }>('/admissions/overview'),
-        apiFetch<{
-          events: { id: string; action: string; entityType: string; occurredAt: string }[];
-        }>('/audit/events?limit=6'),
-        apiFetch<{
-          employees: { id: string }[];
-        }>('/hr/overview'),
+        apiFetch<{ enquiries: { id: string }[]; applications: { id: string }[] }>('/admissions/overview'),
+        apiFetch<{ events: { id: string; action: string; entityType: string; occurredAt: string }[] }>('/audit/events?limit=6'),
+        apiFetch<{ employees: { id: string }[] }>('/hr/overview'),
       ]);
 
       const setup = setupRes.status === 'fulfilled' ? setupRes.value : null;
@@ -205,6 +218,8 @@ export default function ErpDashboardPage() {
         admissionsApplications: adm?.applications.length ?? anl?.admissionsFunnel.applications ?? 0,
         admissionsEnrolled: anl?.admissionsFunnel.enrolled ?? mappedStudents.length,
         overdueInvoicesCount: anl?.feeAnalytics.overdueCount ?? 0,
+        chronicAbsenteesCount: anl?.attendanceSummary.chronicAbsentees?.length ?? 0,
+        completenessPct: anl?.dataQuality?.completenessPct ?? null,
         recentAudit: aud?.events ?? [],
         restrictedFinance: finRes.status === 'rejected',
       });
@@ -279,6 +294,22 @@ export default function ErpDashboardPage() {
       badge: hasToken && liveData ? String(liveData.admissionsApplications) : '23',
     },
     { id: 'communication', label: t.communication, icon: <Mail size={18} aria-hidden="true" /> },
+    { id: 'insights', label: 'Beyond-Market Radar', icon: <Sparkles size={18} aria-hidden="true" /> },
+  ];
+
+  const quickTiles: QuickAccessTileItem[] = [
+    { id: 'q-students', label: 'Students 360', subtitle: 'Directory & QR', tone: 'lavender', href: '/students', icon: <Users size={20} /> },
+    { id: 'q-att', label: 'Attendance', subtitle: 'Rapid roll-call', tone: 'mint', onClick: () => setSection('attendance'), icon: <CheckSquare size={20} /> },
+    { id: 'q-fees', label: 'Fees & Dues', subtitle: 'Ledger & Tally', tone: 'aqua', href: '/finance', icon: <IndianRupee size={20} /> },
+    { id: 'q-adm', label: 'Admissions', subtitle: 'CRM pipeline', tone: 'peach', href: '/admissions', icon: <UserPlus size={20} /> },
+    { id: 'q-exams', label: 'Exams & HPC', subtitle: 'CBT & NEP 2020', tone: 'yellow', href: '/exams', icon: <GraduationCap size={20} /> },
+    { id: 'q-trans', label: 'Transport', subtitle: 'Live bus map', tone: 'blue', href: '/transport', icon: <Bus size={20} /> },
+    { id: 'q-hr', label: 'HR & Payroll', subtitle: 'Staff & POCSO', tone: 'purple', href: '/hr', icon: <ShieldCheck size={20} /> },
+    { id: 'q-ops', label: 'Campus Ops', subtitle: 'Library & clinic', tone: 'lime', href: '/operations', icon: <Wrench size={20} /> },
+    { id: 'q-lms', label: 'LMS & Live', subtitle: 'Courses & quiz', tone: 'pink', href: '/lms', icon: <BookOpen size={20} /> },
+    { id: 'q-comm', label: 'Comm Hub', subtitle: 'DLT & failover', tone: 'sky', href: '/communications', icon: <Mail size={20} /> },
+    { id: 'q-anl', label: 'BI & Safe AI', subtitle: 'ADR-010 helper', tone: 'orange', href: '/analytics', icon: <BarChart3 size={20} /> },
+    { id: 'q-help', label: 'Help & Tickets', subtitle: 'KB & SLA desk', tone: 'lavender', href: '/help', icon: <HelpCircle size={20} /> },
   ];
 
   const activeCampusLabel =
@@ -291,7 +322,7 @@ export default function ErpDashboardPage() {
   return (
     <>
       <AppShell
-        workspaceLabel={hasToken ? 'SCHOOL ERP · LIVE DATA' : 'SCHOOL ERP WORKSPACE'}
+        workspaceLabel={hasToken ? 'ADMIN PORTAL · LIVE DB' : 'ADMIN PORTAL · SCHOOLONE'}
         contextBanner={`${hasToken && liveData ? liveData.schoolName.toUpperCase() : 'GREEN VALLEY SCHOOL'} · ${activeCampusLabel.toUpperCase()} · ${academicYear}`}
         breadcrumbs={[
           { label: 'Hub', href: '/' },
@@ -319,7 +350,7 @@ export default function ErpDashboardPage() {
               value={campus}
               onChange={(val) => {
                 setCampus(val);
-                showToast(`Switched campus context`);
+                showToast('Switched campus context');
               }}
               options={
                 hasToken && liveData && liveData.campuses.length > 0
@@ -357,8 +388,8 @@ export default function ErpDashboardPage() {
         }
         headerActions={
           <>
-            <Link href="/" className="cos-btn cos-btn-secondary">
-              All surfaces
+            <Link href="/super-admin" className="cos-btn cos-btn-secondary">
+              Super Admin
             </Link>
             {!hasToken ? (
               <Link href="/login" className="cos-btn cos-btn-secondary">
@@ -385,7 +416,7 @@ export default function ErpDashboardPage() {
         {loadingLive ? <LoadingDashboardSkeleton /> : null}
 
         {!loadingLive && section === 'overview' ? (
-          <div style={{ display: 'grid', gap: 16 }}>
+          <div style={{ display: 'grid', gap: 18 }}>
             <HeroBanner
               greeting={t.greetingPrincipal}
               subtitle={
@@ -395,7 +426,26 @@ export default function ErpDashboardPage() {
               }
               rightTitle="Academic Year"
               rightValue={`${academicYear} · ${hasToken ? 'Live DB' : 'Preview'}`}
-            />
+            >
+              <button
+                type="button"
+                className="so-hero-search cos-focusable"
+                onClick={() => setSearchOpen(true)}
+              >
+                <Search size={18} color="var(--cos-brand-600)" aria-hidden="true" />
+                <span>Jump to Attendance, Fees, Students, Exams, Reports...</span>
+              </button>
+            </HeroBanner>
+
+            <section aria-label="Quick access">
+              <div className="so-section-head">
+                <h2>Quick Access</h2>
+                <Link href="/" style={{ fontSize: 13, fontWeight: 700, color: 'var(--cos-brand-700)', textDecoration: 'none' }}>
+                  View All Modules
+                </Link>
+              </div>
+              <QuickAccessGrid items={quickTiles} />
+            </section>
 
             <KpiStrip
               items={[
@@ -416,8 +466,7 @@ export default function ErpDashboardPage() {
                         ? String(liveData.employeesCount)
                         : 'Role-Gated'
                       : '82',
-                  statusText:
-                    hasToken && liveData?.employeesCount === null ? 'Requires HR scope' : 'Verified staff',
+                  statusText: hasToken && liveData?.employeesCount === null ? 'Requires HR scope' : 'Verified staff',
                   tone: hasToken && liveData?.employeesCount === null ? 'neutral' : 'success',
                   icon: <ShieldCheck size={18} aria-hidden="true" />,
                 },
@@ -452,51 +501,55 @@ export default function ErpDashboardPage() {
                         ? `${liveData.overdueInvoicesCount} invoices due`
                         : 'Ledger reconciled'
                       : '₹2.1L overdue',
-                  tone:
-                    hasToken && liveData && liveData.overdueInvoicesCount === 0
-                      ? 'success'
-                      : 'warning',
+                  tone: hasToken && liveData && liveData.overdueInvoicesCount === 0 ? 'success' : 'warning',
                   icon: <IndianRupee size={18} aria-hidden="true" />,
                 },
               ]}
             />
 
-            <div className="cos-three-col">
-              <section className="cos-card" aria-label="Today's priorities">
-                <PageHeader
-                  title="Today's Overview"
-                  subtitle={hasToken ? 'Live database queues' : 'Prototype exception queue'}
-                />
-                <div style={{ display: 'grid', gap: 10 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottom: '1px solid var(--cos-border)' }}>
-                    <span>Daily class attendance</span>
-                    <Button variant="secondary" onClick={() => setSection('attendance')}>
-                      Open roster
-                    </Button>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 8, borderBottom: '1px solid var(--cos-border)' }}>
-                    <span>
-                      {hasToken && liveData
-                        ? `${liveData.admissionsApplications} active applications`
-                        : '12 admission applications awaiting review'}
-                    </span>
-                    <Button variant="secondary" onClick={() => setSection('admissions')}>
-                      Review pipeline
-                    </Button>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span>
-                      {hasToken && liveData
-                        ? `${liveData.overdueInvoicesCount} fee due items`
-                        : '3 payment reconciliation exceptions'}
-                    </span>
-                    <Button variant="secondary" onClick={() => setSection('fees')}>
-                      Inspect ledger
-                    </Button>
-                  </div>
-                </div>
-              </section>
+            <div className="cos-two-col">
+              <AlertCard
+                title="Needs attention"
+                items={[
+                  {
+                    id: 'al-att',
+                    title: 'Daily morning class attendance',
+                    subtitle: `${markedCount}/${ATTENDANCE_ROSTER.length} marked in rapid sandbox queue`,
+                    badgeLabel: 'Open roster',
+                    tone: 'neutral',
+                    icon: <CheckSquare size={18} />,
+                    onClick: () => setSection('attendance'),
+                  },
+                  {
+                    id: 'al-adm',
+                    title: hasToken && liveData ? `${liveData.admissionsApplications} active applications` : '12 admission applications awaiting review',
+                    subtitle: 'Convert accepted offers atomically into Student 360',
+                    badgeLabel: 'Review',
+                    tone: 'warning',
+                    icon: <UserPlus size={18} />,
+                    onClick: () => setSection('admissions'),
+                  },
+                  {
+                    id: 'al-fee',
+                    title: hasToken && liveData ? `${liveData.overdueInvoicesCount} overdue fee invoices` : '3 payment reconciliation exceptions',
+                    subtitle: 'Double-entry paise ledger & webhook idempotency verified',
+                    badgeLabel: 'Inspect',
+                    tone: hasToken && liveData && liveData.overdueInvoicesCount === 0 ? 'success' : 'danger',
+                    icon: <IndianRupee size={18} />,
+                    onClick: () => setSection('fees'),
+                  },
+                ]}
+              />
 
+              <EventsCard
+                title="Upcoming Events"
+                events={ADMIN_EVENTS}
+                actionLabel="Open Calendar"
+                actionHref="/attendance"
+              />
+            </div>
+
+            <div className="cos-two-col">
               <ChartWithTable
                 title="Admissions & Enrollment Funnel"
                 unitLabel={hasToken ? 'Live counts' : 'Sample preview'}
@@ -517,22 +570,6 @@ export default function ErpDashboardPage() {
                 }
               />
 
-              <section className="cos-card" aria-label="Quick Actions">
-                <PageHeader title="Quick Actions" subtitle="Direct module jump shortcuts" />
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-                  <Link href="/students" className="cos-btn cos-btn-secondary" style={{ fontSize: 13 }}>Add Student</Link>
-                  <Link href="/admissions" className="cos-btn cos-btn-secondary" style={{ fontSize: 13 }}>New Admission</Link>
-                  <Link href="/finance" className="cos-btn cos-btn-secondary" style={{ fontSize: 13 }}>Collect Fee</Link>
-                  <Link href="/attendance" className="cos-btn cos-btn-secondary" style={{ fontSize: 13 }}>Mark Attendance</Link>
-                  <Link href="/exams" className="cos-btn cos-btn-secondary" style={{ fontSize: 13 }}>Create Exam</Link>
-                  <Link href="/communications" className="cos-btn cos-btn-secondary" style={{ fontSize: 13 }}>Send Message</Link>
-                  <Link href="/analytics" className="cos-btn cos-btn-secondary" style={{ fontSize: 13 }}>Generate Report</Link>
-                  <Link href="/migration" className="cos-btn cos-btn-secondary" style={{ fontSize: 13 }}>Bulk Import</Link>
-                </div>
-              </section>
-            </div>
-
-            <div className="cos-two-col">
               <section className="cos-card" aria-label="Recent audit activities">
                 <PageHeader title="Recent Audit Activities" subtitle={hasToken ? 'Append-only audit trail' : 'Sign in for audit trail'} />
                 {hasToken && liveData && liveData.recentAudit.length > 0 ? (
@@ -547,38 +584,63 @@ export default function ErpDashboardPage() {
                     ))}
                   </div>
                 ) : (
-                  <p style={{ margin: 0, color: 'var(--cos-text-secondary)' }}>
-                    {hasToken ? 'No audit events recorded yet for this scope.' : 'Sample preview mode active; sign in to view live append-only tenant audit logs.'}
-                  </p>
+                  <RuleNote text="Sample preview mode active; sign in at /login to stream live immutable PostgreSQL audit events." />
                 )}
-              </section>
-
-              <section className="cos-card" aria-label="Module shortcuts">
-                <PageHeader title="Module Shortcuts" subtitle="Open dedicated ERP workflows" />
-                <div className="cos-shortcuts-grid">
-                  {[
-                    { href: '/setup', label: 'Setup' },
-                    { href: '/hr', label: 'HR & Payroll' },
-                    { href: '/transport', label: 'Transport' },
-                    { href: '/operations', label: 'Operations' },
-                    { href: '/lms', label: 'LMS' },
-                    { href: '/integrations', label: 'Integrations' },
-                    { href: '/compliance', label: 'Compliance' },
-                    { href: '/billing', label: 'Billing' },
-                  ].map((m) => (
-                    <Link
-                      key={m.href}
-                      href={m.href}
-                      className="cos-btn cos-btn-secondary"
-                      style={{ minHeight: 48, borderRadius: 12, fontSize: 13 }}
-                    >
-                      <TrendingUp size={15} aria-hidden="true" />
-                      <span>{m.label}</span>
-                    </Link>
-                  ))}
+                <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <Button variant="secondary" onClick={() => setSection('insights')}>Open Beyond-Market Radar</Button>
+                  <Link href="/compliance" className="cos-btn cos-btn-secondary">Compliance &amp; DR</Link>
                 </div>
               </section>
             </div>
+          </div>
+        ) : null}
+
+        {!loadingLive && section === 'insights' ? (
+          <div style={{ display: 'grid', gap: 16 }}>
+            <section className="cos-card" aria-label="Beyond-market early warning and compliance radar">
+              <PageHeader
+                title="Beyond-Market Intelligence & Readiness Radar"
+                subtitle="Differentiators beyond standard ERPs: early-warning risk signals, regulatory readiness & offline conflict visibility."
+                actions={<Link href="/analytics" className="cos-btn cos-btn-primary">Open BI &amp; Safe AI</Link>}
+              />
+              <KpiStrip
+                items={[
+                  {
+                    id: 'bm-att',
+                    label: 'Chronic Absentee Alerts',
+                    value: String(hasToken && liveData ? liveData.chronicAbsenteesCount : 3),
+                    statusText: 'Early intervention queue',
+                    tone: 'warning',
+                    icon: <AlertTriangle size={18} />,
+                  },
+                  {
+                    id: 'bm-dq',
+                    label: 'Data Completeness (UDISE+)',
+                    value: `${hasToken && liveData?.completenessPct !== null && liveData?.completenessPct !== undefined ? liveData.completenessPct : 92}%`,
+                    statusText: 'APAAR / Health / Guardian',
+                    tone: 'success',
+                    icon: <ShieldCheck size={18} />,
+                  },
+                  {
+                    id: 'bm-rls',
+                    label: 'Tenant Isolation',
+                    value: 'FORCE RLS',
+                    statusText: 'PostgreSQL 18.6 Verified',
+                    tone: 'success',
+                    icon: <ShieldCheck size={18} />,
+                  },
+                  {
+                    id: 'bm-sync',
+                    label: 'Offline Sync Queue',
+                    value: syncState === 'synced' ? 'Clean' : 'Pending',
+                    statusText: 'Zero silent overwrite',
+                    tone: syncState === 'synced' ? 'success' : 'warning',
+                    icon: <CheckSquare size={18} />,
+                  },
+                ]}
+              />
+            </section>
+            <RuleNote text="Live external providers (UPI/Razorpay, WhatsApp BSP, SMS DLT, RTSP CCTV/NVR, ZKTeco edge bridge, cloud LLM) stay honestly marked as config-required until customer credentials are supplied." />
           </div>
         ) : null}
 
@@ -685,19 +747,13 @@ export default function ErpDashboardPage() {
             <PageHeader
               title="Student Directory"
               subtitle={hasToken ? 'Live enrolled school students' : 'Sample student roster'}
-              actions={
-                <Link href="/students" className="cos-btn cos-btn-primary">
-                  Open Full Student 360
-                </Link>
-              }
+              actions={<Link href="/students" className="cos-btn cos-btn-primary">Open Full Student 360</Link>}
             />
             <FilterBar
               searchValue={studentFilter}
               onSearchChange={setStudentFilter}
               searchPlaceholder="Search student, class, admission ID, or guardian..."
-              chips={[
-                { id: 'dues', label: 'Has overdue fees', active: onlyDues },
-              ]}
+              chips={[{ id: 'dues', label: 'Has overdue fees', active: onlyDues }]}
               onToggleChip={() => setOnlyDues((prev) => !prev)}
             />
             <BulkActionBar
@@ -745,38 +801,22 @@ export default function ErpDashboardPage() {
                 <PageHeader
                   title="Fee Collection · 3-Step Flow"
                   subtitle="Integer paise calculations with gateway webhook idempotency (ADR-005 / ADR-007)"
-                  actions={
-                    <Link href="/finance" className="cos-btn cos-btn-primary">
-                      Open Full Finance Module
-                    </Link>
-                  }
+                  actions={<Link href="/finance" className="cos-btn cos-btn-primary">Open Full Finance Module</Link>}
                 />
-                <StepperWizard
-                  steps={['Review demand', 'Confirm mode & amount', 'Receipt & audit']}
-                  currentStepIndex={payStep}
-                />
+                <StepperWizard steps={['Review demand', 'Confirm mode & amount', 'Receipt & audit']} currentStepIndex={payStep} />
                 <div className="cos-card" style={{ marginBottom: 14 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                     <span>Aarav Rao · Term 2 Tuition</span>
                     <strong className="cos-tabular">{formatInrFromPaise(1250000)}</strong>
                   </div>
-                  <StatusBadge
-                    label={demoPaid ? 'Receipt Recorded (Preview)' : 'Due · 10 Jan 2027'}
-                    tone={demoPaid ? 'success' : 'warning'}
-                  />
+                  <StatusBadge label={demoPaid ? 'Receipt Recorded (Preview)' : 'Due · 10 Jan 2027'} tone={demoPaid ? 'success' : 'warning'} />
                 </div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  <Button variant="secondary" onClick={() => setPayStep((s) => Math.max(0, s - 1))} disabled={payStep === 0}>
-                    Previous step
-                  </Button>
+                  <Button variant="secondary" onClick={() => setPayStep((s) => Math.max(0, s - 1))} disabled={payStep === 0}>Previous step</Button>
                   {payStep < 2 ? (
-                    <Button variant="primary" onClick={() => setPayStep((s) => s + 1)}>
-                      Continue
-                    </Button>
+                    <Button variant="primary" onClick={() => setPayStep((s) => s + 1)}>Continue</Button>
                   ) : (
-                    <Button variant="gold" onClick={() => setConfirmPayOpen(true)}>
-                      Preview Payment Confirmation
-                    </Button>
+                    <Button variant="gold" onClick={() => setConfirmPayOpen(true)}>Preview Payment Confirmation</Button>
                   )}
                 </div>
               </>
@@ -789,11 +829,7 @@ export default function ErpDashboardPage() {
             <PageHeader
               title="Admissions CRM Pipeline"
               subtitle="Enquiry → Assessment → Offer → Enrolment conversion"
-              actions={
-                <Link href="/admissions" className="cos-btn cos-btn-primary">
-                  Open Full Admissions CRM
-                </Link>
-              }
+              actions={<Link href="/admissions" className="cos-btn cos-btn-primary">Open Full Admissions CRM</Link>}
             />
             <div style={{ display: 'grid', gap: 10 }}>
               {[
@@ -801,10 +837,7 @@ export default function ErpDashboardPage() {
                 ['Applications Submitted', String(hasToken && liveData ? liveData.admissionsApplications : 31), 'warning'],
                 ['Enrolled Students', String(hasToken && liveData ? liveData.admissionsEnrolled : 14), 'success'],
               ].map(([stage, count, tone]) => (
-                <div
-                  key={stage}
-                  style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 10, borderBottom: '1px solid var(--cos-border)' }}
-                >
+                <div key={stage} style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 10, borderBottom: '1px solid var(--cos-border)' }}>
                   <strong>{stage}</strong>
                   <StatusBadge label={count ?? '0'} tone={(tone ?? 'neutral') as 'neutral' | 'warning' | 'success'} />
                 </div>
@@ -818,11 +851,7 @@ export default function ErpDashboardPage() {
             <PageHeader
               title="Communication Centre"
               subtitle="SMS DLT, WhatsApp Business & Email failover policy"
-              actions={
-                <Link href="/communications" className="cos-btn cos-btn-primary">
-                  Open Full Communication Hub
-                </Link>
-              }
+              actions={<Link href="/communications" className="cos-btn cos-btn-primary">Open Full Communication Hub</Link>}
             />
             <div style={{ display: 'grid', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
