@@ -358,6 +358,12 @@ export class ExtensionsController {
     return this.ext.getInfraStatus();
   }
 
+  @RequireAnyPermissions('platform:tenants:manage', 'integrations:manage', 'org:manage')
+  @Post('adapters/:id/test')
+  testAdapter(@Param('id') id: string) {
+    return this.ext.testAdapterConnection(id);
+  }
+
   @RequireAnyPermissions('platform:tenants:manage', 'org:manage')
   @Post('outbox/relay-once')
   relayOnce() {

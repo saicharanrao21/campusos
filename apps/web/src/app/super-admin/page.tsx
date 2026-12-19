@@ -269,10 +269,28 @@ export default function SuperAdminPage() {
                     <strong>{i.provider}</strong>
                     <div style={{ fontSize: 12.5, color: 'var(--cos-text-secondary)' }}>{i.notes}</div>
                   </div>
-                  <StatusBadge
-                    label={i.status}
-                    tone={i.status === 'live_configured' || i.status === 'Active (Local)' ? 'success' : i.status === 'adapter_ready' ? 'neutral' : 'warning'}
-                  />
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <StatusBadge
+                      label={i.status}
+                      tone={i.status === 'live_configured' || i.status === 'Active (Local)' ? 'success' : i.status === 'adapter_ready' ? 'neutral' : 'warning'}
+                    />
+                    {hasToken && infra ? (
+                      <Button
+                        variant="secondary"
+                        onClick={async () => {
+                          try {
+                            const res = await apiFetch<{ provider: string; connectionVerified: boolean; message: string }>(`/extensions/adapters/${i.id}/test`, { method: 'POST' });
+                            setToast(`${res.provider}: ${res.connectionVerified ? 'Credentials present' : 'Config required'} — ${res.message}`);
+                            setTimeout(() => setToast(null), 5000);
+                          } catch (err) {
+                            setError(err instanceof Error ? err.message : 'Adapter test failed');
+                          }
+                        }}
+                      >
+                        Test Connection
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
               ))}
             </div>

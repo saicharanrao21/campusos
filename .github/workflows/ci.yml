@@ -85,6 +85,8 @@ jobs:
           dotnet-version: '10.0.x'
       - working-directory: apps/edge-agent
         run: dotnet build --configuration Release
+      - working-directory: apps/edge-agent.Tests
+        run: dotnet test --configuration Release
 
   security-audit:
     name: Dependency Vulnerability Audit

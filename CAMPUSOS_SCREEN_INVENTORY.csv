@@ -5,6 +5,7 @@ Web,/login,Public,Yes (3 calls),VERIFIED IMPLEMENTED,Org provisioning + email/pa
 Web,/security,Authenticated,Yes (13 calls),VERIFIED IMPLEMENTED,Sessions/MFA/scope/invitations/support grants
 Web,/super-admin,ROLE-001,Yes (6+ calls),VERIFIED IMPLEMENTED,Plans/Incidents/Infra readiness/Outbox relay/company_app archived here
 Web,/erp,Staff,Yes (8 calls),VERIFIED IMPLEMENTED,SchoolOne Admin cockpit
+Web,/workspaces,Staff/Role-scoped,Yes (1+ live KPI call),VERIFIED IMPLEMENTED,21 focused role-based dashboards (Owner..Support) reusing existing ERP modules
 Web,/extensions,Admin/Staff,Yes (10+ calls),VERIFIED IMPLEMENTED,School groups/34 roles/custom clone/PTM/surveys/recruitment/PR-PO-GRN
 Web,/setup,Staff,Yes (9 calls),VERIFIED IMPLEMENTED,AY/terms/grades/sections/rooms/subjects/policies
 Web,/admissions,Admissions/Admin,Yes (20 calls),VERIFIED IMPLEMENTED,Enquiry to enrolled student conversion

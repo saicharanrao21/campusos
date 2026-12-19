@@ -678,6 +678,143 @@ class SchoolOneRoleLoginScreen extends StatelessWidget {
   }
 }
 
+/// Live-only authentication gate rendered in release builds (!kDebugMode) before
+/// any school data is exposed. Never contains demo role shortcuts or mock data.
+class SchoolOneReleaseAuthGate extends StatefulWidget {
+  const SchoolOneReleaseAuthGate({
+    super.key,
+    required this.appTitle,
+    required this.subtitle,
+    required this.loading,
+    required this.onSignIn,
+    this.errorMessage,
+  });
+
+  final String appTitle;
+  final String subtitle;
+  final bool loading;
+  final String? errorMessage;
+  final Future<void> Function(String email, String password) onSignIn;
+
+  @override
+  State<SchoolOneReleaseAuthGate> createState() => _SchoolOneReleaseAuthGateState();
+}
+
+class _SchoolOneReleaseAuthGateState extends State<SchoolOneReleaseAuthGate> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  String? _validationError;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final e = _email.text.trim();
+    final p = _password.text;
+    if (e.isEmpty || !e.contains('@')) {
+      setState(() => _validationError = 'Enter your registered school email address.');
+      return;
+    }
+    if (p.length < 8) {
+      setState(() => _validationError = 'Enter your password (at least 8 characters).');
+      return;
+    }
+    setState(() => _validationError = null);
+    await widget.onSignIn(e, p);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final topPad = MediaQuery.of(context).padding.top;
+    final err = _validationError ?? widget.errorMessage;
+    return Scaffold(
+      backgroundColor: const Color(0xFFF2F3FB),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Container(
+            padding: EdgeInsets.fromLTRB(20, topPad + 36, 20, 32),
+            decoration: const BoxDecoration(
+              gradient: SchoolOneColors.heroGradient,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Icon(Icons.school_rounded, color: SchoolOneColors.brand, size: 34),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  widget.appTitle,
+                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  widget.subtitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70, fontSize: 13.5),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text('Sign in to your school account', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(labelText: 'Email address', border: OutlineInputBorder()),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _password,
+                      obscureText: true,
+                      decoration: const InputDecoration(labelText: 'Password', border: OutlineInputBorder()),
+                    ),
+                    if (err != null) ...[
+                      const SizedBox(height: 10),
+                      Text(err, style: const TextStyle(color: SchoolOneColors.redText, fontSize: 13)),
+                    ],
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: widget.loading ? null : _submit,
+                      icon: widget.loading
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          : const Icon(Icons.login_rounded),
+                      label: Text(widget.loading ? 'Signing in…' : 'Sign In'),
+                    ),
+                    const SizedBox(height: 12),
+                    const SchoolOneRuleNote(
+                      text: 'Protected by PostgreSQL RLS and encrypted device storage. Demo shortcuts are disabled in release builds.',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 Future<void> showSchoolOneAccountSheet({
   required BuildContext context,
   required String name,

@@ -1,6 +1,7 @@
 import 'package:campusos_design/campusos_design.dart';
 import 'package:campusos_l10n/campusos_l10n.dart';
 import 'package:campusos_offline/campusos_offline.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,7 +105,15 @@ class _TeacherAppState extends ConsumerState<TeacherApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       home: Builder(
-        builder: (innerCtx) => Scaffold(
+        builder: (innerCtx) => (!kDebugMode && !state.isLiveConnected)
+            ? SchoolOneReleaseAuthGate(
+                appTitle: 'CampusOS Teacher',
+                subtitle: 'Offline roll-call, conflict review, marks moderation & parent chat.',
+                loading: state.loading,
+                errorMessage: state.errorMessage,
+                onSignIn: ctrl.signInAndSync,
+              )
+            : Scaffold(
           key: _scaffoldKey,
           drawer: SchoolOneDrawer(
             userName: state.teacherName,

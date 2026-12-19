@@ -1,5 +1,6 @@
 import 'package:campusos_design/campusos_design.dart';
 import 'package:campusos_l10n/campusos_l10n.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,7 +69,15 @@ class _DriverAppState extends ConsumerState<DriverApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       home: Builder(
-        builder: (innerCtx) => Scaffold(
+        builder: (innerCtx) => (!kDebugMode && !state.isLiveConnected)
+            ? SchoolOneReleaseAuthGate(
+                appTitle: 'CampusOS Driver',
+                subtitle: 'Assigned route, pre-trip safety check, boarding & SOS dispatch.',
+                loading: state.loading,
+                errorMessage: state.errorMessage,
+                onSignIn: ctrl.signInAndSync,
+              )
+            : Scaffold(
           key: _scaffoldKey,
           drawer: SchoolOneDrawer(
             userName: state.driverName,

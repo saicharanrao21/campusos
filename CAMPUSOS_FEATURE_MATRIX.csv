@@ -20,9 +20,11 @@ ERP Modules,Procurement (PR -> Approve -> PO -> GRN),VERIFIED IMPLEMENTED,Migrat
 Support,DB-backed Knowledge Base (/extensions/kb -> /help),VERIFIED IMPLEMENTED,Migration 0020 + apps/web/src/app/help/page.tsx
 Super Admin,Interactive Plans/Incidents/Infra Matrix/Outbox Relay,VERIFIED IMPLEMENTED,apps/web/src/app/super-admin/page.tsx
 Compliance,Canteen Wallet renamed to Meal Ledger/Orders,VERIFIED IMPLEMENTED,Web & Flutter copy updated (no regulated wallet claims)
-Mobile,4 primary Android apps (Parent/Student/Teacher/Driver),PARTIAL,SchoolOne M3 UI & widget tests; full live-only API binding & iOS pending
+Mobile,4 primary Android apps (Parent/Student/Teacher/Driver),PARTIAL,SchoolOne M3 UI + refresh/logout + SchoolOneReleaseAuthGate (!kDebugMode) + FlutterSecureKvBackend; iOS pending macOS runner
 Mobile,company_app archived to Web Super Admin,VERIFIED IMPLEMENTED,mobile/apps/company_app/ARCHIVED.md (source preserved)
-Edge Agent,.NET 10 Windows Service + AES-256-GCM SQLite queue,PARTIAL,apps/edge-agent/* authored; compilation gated on Windows .NET 10 SDK runner
+Edge Agent,.NET 10 Windows Service + AES-256-GCM SQLite queue + xUnit tests,PARTIAL,apps/edge-agent/* + apps/edge-agent.Tests/* authored; compilation gated on Windows .NET 10 SDK runner
 iOS,iOS runners & App Store builds,NOT IMPLEMENTED,Requires macOS/Xcode runner (workstation is Windows 11)
 Integrations,Live external credentials (INT-001..INT-010),GATED / PROVIDER DEPENDENT,Adapters & honest status catalog ready; zero live vendor keys provisioned
-Localization,Full deep ERP screen coverage in Telugu & Hindi,PARTIAL,Core shell & hub localized (en/te/hi); deep module form strings ongoing
+Localization,Expanded en/te/hi web & mobile form/validation/error keys,PARTIAL,apps/web/src/lib/i18n.ts + campusos_l10n.dart expanded; deep sub-form copy ongoing
+Web Workspaces,21 dedicated role-based Web ERP dashboards (/workspaces),VERIFIED IMPLEMENTED,apps/web/src/app/workspaces/page.tsx + responsive WCAG 2.2 AA 1440/768/390
+Adapter Testing,POST /extensions/adapters/:id/test + /super-admin button,VERIFIED IMPLEMENTED,Honest readiness probe (zero fake live claims)

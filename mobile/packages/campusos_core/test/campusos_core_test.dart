@@ -20,7 +20,9 @@ class _StubHttpAdapter implements HttpClientAdapter {
     recordedPaths.add('${options.method} ${options.path}');
     final Map<String, Object?> payload;
     if (options.path == '/auth/login') {
-      payload = {'accessToken': 'jwt-live-mobile-token'};
+      payload = {'accessToken': 'jwt-live-mobile-token', 'refreshToken': 'refresh-live-1'};
+    } else if (options.path == '/auth/logout') {
+      payload = {'revoked': true};
     } else if (options.path == '/students/family/children') {
       payload = {
         'children': [
@@ -62,6 +64,7 @@ void main() {
     final token = await repo.login(email: 'parent@school.test', password: 'Password#2026');
     expect(token, 'jwt-live-mobile-token');
     expect(await vault.readAccessToken(), 'jwt-live-mobile-token');
+    expect(await vault.readRefreshToken(), 'refresh-live-1');
 
     final children = await repo.fetchParentChildren();
     expect(children.length, 2);
@@ -70,5 +73,10 @@ void main() {
       resolveCampusOsDeepLinkPath(Uri.parse('campusos://parent/child/stu-2')),
       '/parent/child/stu-2',
     );
+
+    await repo.logout();
+    expect(adapter.recordedPaths, contains('POST /auth/logout'));
+    expect(await vault.readAccessToken(), isNull);
+    expect(await vault.readRefreshToken(), isNull);
   });
 }

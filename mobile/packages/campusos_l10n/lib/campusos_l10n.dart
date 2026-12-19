@@ -35,6 +35,20 @@ class CampusOsStrings {
     required this.signInLabel,
     required this.payNowLabel,
     required this.attendanceLabel,
+    this.loadingLabel = 'Loading records…',
+    this.retryLabel = 'Retry',
+    this.emptyLabel = 'No records yet.',
+    this.offlineNoticeLabel = 'Offline — changes will sync automatically.',
+    this.requiredFieldLabel = 'Required field',
+    this.settingsLabel = 'Settings',
+    this.saveLabel = 'Save',
+    this.cancelLabel = 'Cancel',
+    this.logoutLabel = 'Sign Out',
+    this.errorLabel = 'Something went wrong',
+    this.ptmLabel = 'PTM Appointments',
+    this.surveysLabel = 'Surveys',
+    this.kbLabel = 'Knowledge Base',
+    this.ticketsLabel = 'Support Tickets',
   });
 
   final String localeCode;
@@ -70,6 +84,20 @@ class CampusOsStrings {
   final String signInLabel;
   final String payNowLabel;
   final String attendanceLabel;
+  final String loadingLabel;
+  final String retryLabel;
+  final String emptyLabel;
+  final String offlineNoticeLabel;
+  final String requiredFieldLabel;
+  final String settingsLabel;
+  final String saveLabel;
+  final String cancelLabel;
+  final String logoutLabel;
+  final String errorLabel;
+  final String ptmLabel;
+  final String surveysLabel;
+  final String kbLabel;
+  final String ticketsLabel;
 
   static const supportedLocales = <Locale>[
     Locale('en'),
@@ -147,6 +175,20 @@ class CampusOsStrings {
       signInLabel: 'సైన్ ఇన్',
       payNowLabel: 'ఫీజు చెల్లించండి',
       attendanceLabel: 'హాజరు',
+      loadingLabel: 'రికార్డులు లోడ్ అవుతున్నాయి…',
+      retryLabel: 'మళ్లీ ప్రయత్నించండి',
+      emptyLabel: 'ఇంకా రికార్డులు లేవు.',
+      offlineNoticeLabel: 'ఆఫ్‌లైన్ — మార్పులు స్వయంచాలకంగా సింక్ అవుతాయి.',
+      requiredFieldLabel: 'తప్పనిసరి ఫీల్డ్',
+      settingsLabel: 'సెట్టింగ్‌లు',
+      saveLabel: 'సేవ్ చేయండి',
+      cancelLabel: 'రద్దు చేయండి',
+      logoutLabel: 'సైన్ అవుట్',
+      errorLabel: 'లోపం జరిగింది',
+      ptmLabel: 'PTM అపాయింట్‌మెంట్లు',
+      surveysLabel: 'సర్వేలు',
+      kbLabel: 'నాలెడ్జ్ బేస్',
+      ticketsLabel: 'సపోర్ట్ టికెట్లు',
     ),
     'hi': CampusOsStrings(
       localeCode: 'hi',
@@ -182,6 +224,20 @@ class CampusOsStrings {
       signInLabel: 'साइन इन',
       payNowLabel: 'शुल्क भुगतान करें',
       attendanceLabel: 'उपस्थिति',
+      loadingLabel: 'रिकॉर्ड लोड हो रहे हैं…',
+      retryLabel: 'पुनः प्रयास करें',
+      emptyLabel: 'अभी कोई रिकॉर्ड नहीं है।',
+      offlineNoticeLabel: 'ऑफ़लाइन — कनेक्ट होने पर परिवर्तन सिंक होंगे।',
+      requiredFieldLabel: 'अनिवार्य फ़ील्ड',
+      settingsLabel: 'सेटिंग्स',
+      saveLabel: 'सहेजें',
+      cancelLabel: 'रद्द करें',
+      logoutLabel: 'साइन आउट',
+      errorLabel: 'कुछ गलत हो गया',
+      ptmLabel: 'PTM अपॉइंटमेंट',
+      surveysLabel: 'सर्वेक्षण',
+      kbLabel: 'नॉलेज बेस',
+      ticketsLabel: 'सपोर्ट टिकट',
     ),
   };
 

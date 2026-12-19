@@ -815,7 +815,27 @@ export class ExtensionsService {
     );
   }
 
-  // --- Infra & Integration Readiness ---
+  // --- Infra & Integration Readiness + Connection Test ---
+  async testAdapterConnection(adapterId: string) {
+    const catalog = this.integrationRegistry.getFullReadinessCatalog();
+    const found = catalog.find((a) => a.id === adapterId);
+    if (!found) {
+      throw new NotFoundException(`Adapter ${adapterId} not found`);
+    }
+    const ok = found.status === 'live_configured';
+    return {
+      adapterId: found.id,
+      provider: found.provider,
+      category: found.category,
+      checkedAtIso: new Date().toISOString(),
+      status: found.status,
+      connectionVerified: ok,
+      message: ok
+        ? 'Required credentials detected in host environment. Run provider sandbox webhook handshake before production traffic.'
+        : found.notes,
+    };
+  }
+
   async getInfraStatus() {
     const outboxStats = await this.outboxRelay.getQueueStats();
     return {

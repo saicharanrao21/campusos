@@ -388,6 +388,12 @@ export default function ErpDashboardPage() {
         }
         headerActions={
           <>
+            <Link href="/workspaces" className="cos-btn cos-btn-secondary">
+              21 Role Workspaces
+            </Link>
+            <Link href="/extensions" className="cos-btn cos-btn-secondary">
+              Groups &amp; Roles
+            </Link>
             <Link href="/super-admin" className="cos-btn cos-btn-secondary">
               Super Admin
             </Link>

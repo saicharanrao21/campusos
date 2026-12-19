@@ -18,6 +18,14 @@ class CampusOsApiConfig {
 abstract interface class TokenVault {
   Future<String?> readAccessToken();
   Future<void> writeAccessToken(String token);
+  Future<String?> readRefreshToken() async => null;
+  Future<void> writeRefreshToken(String token) async {}
+  Future<void> writeTokens({required String accessToken, String? refreshToken}) async {
+    await writeAccessToken(accessToken);
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      await writeRefreshToken(refreshToken);
+    }
+  }
   Future<void> clear();
 }
 
@@ -27,6 +35,7 @@ class SecureTokenVault implements TokenVault {
 
   final FlutterSecureStorage _storage;
   static const _accessKey = 'campusos_access_token';
+  static const _refreshKey = 'campusos_refresh_token';
 
   @override
   Future<String?> readAccessToken() => _storage.read(key: _accessKey);
@@ -36,11 +45,43 @@ class SecureTokenVault implements TokenVault {
       _storage.write(key: _accessKey, value: token);
 
   @override
-  Future<void> clear() => _storage.delete(key: _accessKey);
+  Future<String?> readRefreshToken() => _storage.read(key: _refreshKey);
+
+  @override
+  Future<void> writeRefreshToken(String token) =>
+      _storage.write(key: _refreshKey, value: token);
+
+  @override
+  Future<void> writeTokens({required String accessToken, String? refreshToken}) async {
+    await _storage.write(key: _accessKey, value: accessToken);
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      await _storage.write(key: _refreshKey, value: refreshToken);
+    }
+  }
+
+  @override
+  Future<void> clear() async {
+    await _storage.delete(key: _accessKey);
+    await _storage.delete(key: _refreshKey);
+  }
+}
+
+/// Hardware-keystore-backed secret KV adapter compatible with campusos_offline's
+/// EncryptedKeyValueQueueStore (Android Keystore / iOS Keychain).
+class FlutterSecureKvBackend {
+  FlutterSecureKvBackend({FlutterSecureStorage? storage})
+      : _storage = storage ?? const FlutterSecureStorage();
+
+  final FlutterSecureStorage _storage;
+
+  Future<String?> read(String key) => _storage.read(key: key);
+  Future<void> write(String key, String value) => _storage.write(key: key, value: value);
+  Future<void> delete(String key) => _storage.delete(key: key);
 }
 
 class MemoryTokenVault implements TokenVault {
   String? _token;
+  String? _refreshToken;
 
   @override
   Future<String?> readAccessToken() async => _token;
@@ -51,8 +92,25 @@ class MemoryTokenVault implements TokenVault {
   }
 
   @override
+  Future<String?> readRefreshToken() async => _refreshToken;
+
+  @override
+  Future<void> writeRefreshToken(String token) async {
+    _refreshToken = token;
+  }
+
+  @override
+  Future<void> writeTokens({required String accessToken, String? refreshToken}) async {
+    _token = accessToken;
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      _refreshToken = refreshToken;
+    }
+  }
+
+  @override
   Future<void> clear() async {
     _token = null;
+    _refreshToken = null;
   }
 }
 
@@ -66,6 +124,7 @@ String generateCorrelationId() {
 Dio createCampusOsDio({
   required CampusOsApiConfig config,
   required TokenVault tokenVault,
+  void Function()? onSessionExpired,
 }) {
   final dio = Dio(
     BaseOptions(
@@ -78,6 +137,8 @@ Dio createCampusOsDio({
     ),
   );
 
+  bool refreshing = false;
+
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
@@ -87,6 +148,51 @@ Dio createCampusOsDio({
           options.headers['authorization'] = 'Bearer $token';
         }
         handler.next(options);
+      },
+      onError: (err, handler) async {
+        final status = err.response?.statusCode;
+        final path = err.requestOptions.path;
+        final canRefresh = status == 401 &&
+            !refreshing &&
+            !path.contains('/auth/login') &&
+            !path.contains('/auth/refresh');
+        if (!canRefresh) {
+          handler.next(err);
+          return;
+        }
+        final refresh = await tokenVault.readRefreshToken();
+        if (refresh == null || refresh.isEmpty) {
+          await tokenVault.clear();
+          onSessionExpired?.call();
+          handler.next(err);
+          return;
+        }
+        refreshing = true;
+        try {
+          final refreshRes = await Dio(BaseOptions(baseUrl: config.baseUrl)).post<Map<String, dynamic>>(
+            '/auth/refresh',
+            data: <String, dynamic>{'refreshToken': refresh},
+          );
+          final newAccess = refreshRes.data?['accessToken'] as String?;
+          final newRefresh = refreshRes.data?['refreshToken'] as String?;
+          if (newAccess == null || newAccess.isEmpty) {
+            await tokenVault.clear();
+            onSessionExpired?.call();
+            handler.next(err);
+            return;
+          }
+          await tokenVault.writeTokens(accessToken: newAccess, refreshToken: newRefresh ?? refresh);
+          final retryOpts = err.requestOptions;
+          retryOpts.headers['authorization'] = 'Bearer $newAccess';
+          final retried = await dio.fetch<dynamic>(retryOpts);
+          handler.resolve(retried);
+        } catch (_) {
+          await tokenVault.clear();
+          onSessionExpired?.call();
+          handler.next(err);
+        } finally {
+          refreshing = false;
+        }
       },
     ),
   );
@@ -183,8 +289,9 @@ class CampusOsMobileRepository {
       data: <String, Object?>{'email': email, 'password': password},
     );
     final token = (res.data?['accessToken'] as String?) ?? '';
+    final refresh = res.data?['refreshToken'] as String?;
     if (token.isNotEmpty) {
-      await tokenVault.writeAccessToken(token);
+      await tokenVault.writeTokens(accessToken: token, refreshToken: refresh);
     }
     return token;
   }
@@ -404,6 +511,61 @@ class CampusOsMobileRepository {
       return raw.cast<Map<String, dynamic>>();
     }
     return const <Map<String, dynamic>>[];
+  }
+
+  Future<void> logout() async {
+    try {
+      await dio.post<void>('/auth/logout');
+    } catch (_) {
+      // Clear local session regardless of network state.
+    }
+    await tokenVault.clear();
+  }
+
+  Future<List<Map<String, dynamic>>> fetchKnowledgeBase({String locale = 'en'}) async {
+    final res = await dio.get<List<dynamic>>(
+      '/extensions/kb',
+      queryParameters: <String, Object?>{'locale': locale},
+    );
+    return (res.data ?? const <dynamic>[]).cast<Map<String, dynamic>>();
+  }
+
+  Future<List<Map<String, dynamic>>> fetchPtmAppointments() async {
+    final res = await dio.get<List<dynamic>>('/extensions/ptm');
+    return (res.data ?? const <dynamic>[]).cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> fetchSurveys() async {
+    final res = await dio.get<Map<String, dynamic>>('/extensions/surveys');
+    return res.data ?? const <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> submitSurveyResponse(
+    String surveyId,
+    Map<String, Object?> answers,
+  ) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/extensions/surveys/$surveyId/responses',
+      data: <String, dynamic>{'answers': answers},
+    );
+    return res.data ?? const <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> createSupportTicket({
+    required String subject,
+    required String description,
+    String severity = 'P3',
+  }) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/support/tickets',
+      data: <String, dynamic>{
+        'subject': subject,
+        'description': description,
+        'severity': severity,
+        'workflowArea': 'mobile',
+      },
+    );
+    return res.data ?? const <String, dynamic>{};
   }
 }
 
