@@ -3,6 +3,41 @@ import { TenantScopeSchema } from './roles.js';
 
 export const EventNamePattern = /^[a-z_]+\.[a-z_]+\.[a-z_]+\.v\d+$/;
 
+export const CANONICAL_OUTBOX_EVENT_TYPES = [
+  'tenancy.organization.provisioned.v1',
+  'admissions.enquiry.created.v1',
+  'admissions.application.submitted.v1',
+  'admissions.offer.issued.v1',
+  'admissions.payment.captured.v1',
+  'admissions.student.converted.v1',
+  'academics.attendance.recorded.v1',
+  'academics.substitution.assigned.v1',
+  'academics.leave.approved.v1',
+  'academics.leave.rejected.v1',
+  'communication.absent_alert.requested.v1',
+  'communication.message.dispatched.v1',
+  'communication.message.fallback_sms.v1',
+  'communication.dlr.fallback_sms.v1',
+  'exams.results.published.v1',
+  'fee.invoice.created.v1',
+  'finance.payment.captured.v1',
+  'finance.refund.executed.v1',
+  'hr.leave.approved.v1',
+  'hr.payroll.completed.v1',
+  'operations.library.loan_issued.v1',
+  'transport.trip.started.v1',
+  'transport.student.boarded.v1',
+  'transport.student.dropped.v1',
+  'transport.sos_alert.triggered.v1',
+  'privacy.consent.granted.v1',
+  'privacy.consent.withdrawn.v1',
+  'compliance.legal_hold.placed.v1',
+  'compliance.erasure.completed.v1',
+  'analytics.saved_report.created.v1',
+  'analytics.ai_draft.approved.v1',
+  'migration.job.committed.v1',
+] as const;
+
 export const DomainEventEnvelopeSchema = z.object({
   event_id: z.string().uuid(),
   event_type: z.string().regex(EventNamePattern),

@@ -9,8 +9,8 @@ import {
 } from '../src/index.js';
 
 describe('@campusos/contracts', () => {
-  it('defines all 34 system roles from ROLE-001 to ROLE-034 and matches SchoolOne hero tokens', () => {
-    expect(RoleIdSchema.options).toHaveLength(34);
+  it('defines all 39 system roles from ROLE-001 to ROLE-039 and matches SchoolOne hero tokens', () => {
+    expect(RoleIdSchema.options).toHaveLength(39);
     for (const roleId of RoleIdSchema.options) {
       expect(ROLE_PERMISSION_MAP[roleId]).toBeDefined();
     }

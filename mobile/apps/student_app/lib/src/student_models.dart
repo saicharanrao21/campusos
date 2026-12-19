@@ -208,6 +208,7 @@ class StudentPortalState {
     String? localeCode,
     List<StudentAssignment>? assignments,
     List<StudentQuizItem>? quizzes,
+    List<(String, String, String, bool)>? publishedResults,
     List<SchoolOneNotificationItem>? notifications,
     bool? offlineMode,
     bool? loading,
@@ -238,7 +239,7 @@ class StudentPortalState {
       courses: courses,
       liveClasses: liveClasses,
       syllabus: syllabus,
-      publishedResults: publishedResults,
+      publishedResults: publishedResults ?? this.publishedResults,
       hpcTags: hpcTags,
       libraryLoans: libraryLoans,
       notices: notices,
@@ -574,11 +575,37 @@ class StudentController extends StateNotifier<StudentPortalState> {
     state = state.copyWith(loading: true, clearError: true);
     try {
       final lms = await _repository.fetchLmsOverview();
+      List<(String, String, String, bool)> liveResults = const [];
+      List<SchoolOneNotificationItem> liveNotifs = const [];
       try {
-        await _repository.fetchExamsOverview();
+        final exams = await _repository.fetchExamsOverview();
+        final rawCards = (exams['reportCards'] as List<dynamic>?) ?? const [];
+        liveResults = rawCards.take(8).map((raw) {
+          final rc = raw as Map<String, dynamic>;
+          return (
+            rc['examName']?.toString() ?? 'Term Assessment',
+            rc['overallGrade']?.toString() ?? 'Published',
+            rc['status']?.toString() ?? 'verified',
+            rc['published'] == true,
+          );
+        }).toList(growable: false);
+      } catch (_) {}
+      try {
         await _repository.fetchAcademicsOverview();
         await _repository.fetchTransportOverview();
-        await _repository.fetchCommunicationInbox();
+        final comm = await _repository.fetchCommunicationInbox();
+        final rawMsgs = (comm['messages'] as List<dynamic>?) ?? const [];
+        liveNotifs = rawMsgs.take(10).map((raw) {
+          final m = raw as Map<String, dynamic>;
+          return SchoolOneNotificationItem(
+            id: m['id']?.toString() ?? 'ntf-live',
+            title: m['subject']?.toString() ?? 'Notice',
+            body: m['renderedBody']?.toString() ?? '',
+            timeLabel: 'Recent',
+            icon: Icons.campaign_rounded,
+            unread: m['readAt'] == null,
+          );
+        }).toList(growable: false);
         await _repository.fetchKnowledgeBase(locale: state.localeCode);
         await _repository.fetchSurveys();
       } catch (_) {}
@@ -602,6 +629,8 @@ class StudentController extends StateNotifier<StudentPortalState> {
         isLiveConnected: true,
         connectedEmail: email ?? state.connectedEmail ?? 'student@campusos.local',
         assignments: mergedAssignments,
+        publishedResults: liveResults.isEmpty ? state.publishedResults : liveResults,
+        notifications: liveNotifs.isEmpty ? state.notifications : liveNotifs,
       );
     } catch (e) {
       state = state.copyWith(

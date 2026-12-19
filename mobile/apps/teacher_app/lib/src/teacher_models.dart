@@ -437,8 +437,11 @@ class TeacherController extends StateNotifier<TeacherPortalState> {
     await _refreshQueueCounts(nextRoster: nextRoster);
   }
 
+  String _activeSectionId = 'sec-6b';
+
   Future<void> syncOfflineQueue() async {
     state = state.copyWith(queueState: OfflineQueueVisualState.syncing);
+    String? syncErr;
     await _syncEngine.flush((item) async {
       final studentName = item.payload['studentName']?.toString() ?? '';
       if (studentName == 'Diya Sharma') {
@@ -451,14 +454,20 @@ class TeacherController extends StateNotifier<TeacherPortalState> {
       if (state.isLiveConnected) {
         try {
           await _repository.syncTeacherAttendance(
-            sectionId: 'sec-6b',
+            sectionId: _activeSectionId,
             date: DateTime.now().toIso8601String().substring(0, 10),
             records: [item.payload],
           );
-        } catch (_) {}
+        } catch (e) {
+          syncErr = 'Attendance sync deferred: $e';
+          rethrow;
+        }
       }
       return const SyncResult(SyncUploadOutcome.applied);
     });
+    if (syncErr != null) {
+      state = state.copyWith(errorMessage: syncErr);
+    }
     await _refreshQueueCounts();
   }
 
@@ -573,7 +582,12 @@ class TeacherController extends StateNotifier<TeacherPortalState> {
     state = state.copyWith(loading: true, clearError: true);
     try {
       await _repository.login(email: email.trim(), password: password);
-      await _repository.fetchAcademicsOverview();
+      final academics = await _repository.fetchAcademicsOverview();
+      final rawSections = (academics['sections'] as List<dynamic>?) ?? const [];
+      if (rawSections.isNotEmpty) {
+        final sId = (rawSections.first as Map<String, dynamic>)['id']?.toString();
+        if (sId != null && sId.isNotEmpty) _activeSectionId = sId;
+      }
       List<Map<String, dynamic>> liveTickets = const [];
       try {
         liveTickets = await _repository.fetchSupportTickets();

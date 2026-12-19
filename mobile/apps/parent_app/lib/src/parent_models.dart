@@ -750,20 +750,43 @@ class ParentController extends StateNotifier<ParentPortalState> {
     );
   }
 
-  void submitSurveyRating(int stars) => state = state.copyWith(surveyRating: stars);
+  String? _activeSurveyId;
+
+  Future<void> submitSurveyRating(int stars) async {
+    state = state.copyWith(surveyRating: stars);
+    if (state.isLiveConnected && _activeSurveyId != null) {
+      try {
+        await _repository.submitSurveyResponse(_activeSurveyId!, {'rating': stars});
+      } catch (_) {}
+    }
+  }
 
   void toggleConsent(String key, bool value) {
     state = state.copyWith(consents: Map<String, bool>.from(state.consents)..[key] = value);
   }
 
-  void createTicket(String subject, String category) {
+  Future<void> createTicket(String subject, String category) async {
+    var createdId = 'TKT-${105 + state.tickets.length}';
+    var status = state.offlineMode ? 'Queued' : 'Open';
+    if (state.isLiveConnected && !state.offlineMode) {
+      try {
+        final res = await _repository.createSupportTicket(
+          subject: subject,
+          description: 'Category: $category · Submitted from CampusOS Parent App',
+        );
+        createdId = res['ticketNumber']?.toString() ?? res['id']?.toString() ?? createdId;
+        status = res['status']?.toString() ?? 'open';
+      } catch (_) {
+        status = 'Pending Retry';
+      }
+    }
     state = state.copyWith(
       tickets: [
         SchoolOneTicketItem(
-          id: 'TKT-${105 + state.tickets.length}',
+          id: createdId,
           subject: subject,
           category: category,
-          status: state.offlineMode ? 'Queued' : 'Open',
+          status: status,
           slaLabel: '24h SLA',
         ),
         ...state.tickets,
@@ -798,15 +821,53 @@ class ParentController extends StateNotifier<ParentPortalState> {
       await _repository.login(email: email.trim(), password: password);
       final liveKids = await _repository.fetchParentChildren();
       List<Map<String, dynamic>> liveTickets = const [];
+      List<CircularMessage> liveMessages = const [];
+      List<FeeInvoice> liveInvoices = const [];
       try {
         liveTickets = await _repository.fetchSupportTickets();
       } catch (_) {}
       try {
-        await _repository.fetchCommunicationInbox();
+        final comm = await _repository.fetchCommunicationInbox();
+        final rawMsgs = (comm['messages'] as List<dynamic>?) ?? const [];
+        liveMessages = rawMsgs.take(12).map((raw) {
+          final m = raw as Map<String, dynamic>;
+          return CircularMessage(
+            id: m['id']?.toString() ?? 'msg-live',
+            category: m['channel']?.toString() ?? 'notice',
+            title: m['subject']?.toString() ?? 'School Notice',
+            body: m['renderedBody']?.toString() ?? '',
+            sentAt: m['createdAt']?.toString() ?? 'Recent',
+            acknowledged: m['acknowledgedAt'] != null,
+          );
+        }).toList(growable: false);
+      } catch (_) {}
+      try {
+        final fin = await _repository.fetchFinanceOverview();
+        final rawInv = (fin['invoices'] as List<dynamic>?) ?? const [];
+        liveInvoices = rawInv.take(12).map((raw) {
+          final inv = raw as Map<String, dynamic>;
+          final st = inv['status']?.toString() ?? 'issued';
+          final netPaise = (inv['netAmountPaise'] as num?)?.toInt() ?? 0;
+          return FeeInvoice(
+            id: inv['id']?.toString() ?? 'inv-live',
+            childId: inv['studentId']?.toString() ??
+                (liveKids.isNotEmpty ? liveKids.first['id']?.toString() ?? 'aarav' : 'aarav'),
+            title: inv['invoiceNumber']?.toString() ?? 'Fee Invoice',
+            dueDate: inv['dueDate']?.toString() ?? 'Due',
+            amountInr: netPaise ~/ 100,
+            paid: st == 'paid',
+            overdue: st == 'overdue',
+          );
+        }).toList(growable: false);
+      } catch (_) {}
+      try {
         await _repository.fetchKnowledgeBase(locale: state.localeCode);
-        await _repository.fetchFinanceOverview();
         await _repository.fetchPtmAppointments();
-        await _repository.fetchSurveys();
+        final srv = await _repository.fetchSurveys();
+        final rawSurveys = (srv['surveys'] as List<dynamic>?) ?? const [];
+        if (rawSurveys.isNotEmpty) {
+          _activeSurveyId = (rawSurveys.first as Map<String, dynamic>)['id']?.toString();
+        }
         if (liveKids.isNotEmpty) {
           final firstId = liveKids.first['id']?.toString();
           if (firstId != null && firstId.isNotEmpty) {
@@ -818,6 +879,8 @@ class ParentController extends StateNotifier<ParentPortalState> {
         loading: false,
         isLiveConnected: true,
         connectedEmail: email.trim(),
+        messages: liveMessages.isEmpty ? state.messages : liveMessages,
+        invoices: liveInvoices.isEmpty ? state.invoices : liveInvoices,
         tickets: liveTickets.isEmpty
             ? state.tickets
             : liveTickets

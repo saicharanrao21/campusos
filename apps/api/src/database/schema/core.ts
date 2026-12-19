@@ -36,6 +36,7 @@ export const schools = pgTable(
       .references(() => organizations.id, { onDelete: 'restrict' }),
     code: text('code').notNull(),
     name: text('name').notNull(),
+    // FK fk_schools_school_group -> school_groups(id) enforced at DB level (migration 0022); kept untyped here to avoid core <-> extensions import cycle.
     schoolGroupId: uuid('school_group_id'),
     boardAffiliation: text('board_affiliation').notNull().default('CBSE'),
     status: text('status').notNull().default('active'),

@@ -1058,6 +1058,105 @@ export class ExtensionsService {
     );
   }
 
+  // --- Permission-Filtered Live Actionable Workspace Queues ---
+  async getWorkspaceQueues(actor: AuthenticatedActor) {
+    const has = (...perms: string[]) =>
+      perms.some((p) => actor.permissions.includes(p as (typeof actor.permissions)[number]));
+    const orgId = actor.scope.organizationId;
+
+    return this.dbService.withTenant(
+      {
+        organizationId: orgId,
+        schoolId: actor.scope.schoolId,
+        campusId: actor.scope.campusId,
+        userId: actor.userId,
+        isPlatformAdmin: actor.isPlatformAdmin,
+      },
+      async (tx) => {
+        const queues: { key: string; title: string; href: string; items: { id: string; label: string; meta: string; status: string }[] }[] = [];
+
+        if (has('admissions:manage', 'admissions:report:read', 'org:manage')) {
+          const rows = await tx.execute<{ id: string; student_name: string; stage: string }>(sql`
+            SELECT id, COALESCE(child_name, 'Applicant') AS student_name, COALESCE(stage, 'new') AS stage
+            FROM enquiries WHERE organization_id = ${orgId}
+            ORDER BY created_at DESC LIMIT 5
+          `).catch(() => []);
+          if (rows.length) {
+            queues.push({
+              key: 'enquiries',
+              title: 'Recent Admissions Enquiries',
+              href: '/admissions',
+              items: rows.map((r) => ({ id: r.id, label: r.student_name, meta: 'Enquiry', status: r.stage })),
+            });
+          }
+        }
+        if (has('finance:ledger:read', 'finance:collection:record', 'org:manage')) {
+          const rows = await tx.execute<{ id: string; invoice_number: string; status: string; net_amount_paise: number }>(sql`
+            SELECT id, invoice_number, status, net_amount_paise
+            FROM fee_invoices WHERE organization_id = ${orgId} AND status IN ('issued','partially_paid','overdue')
+            ORDER BY created_at DESC LIMIT 5
+          `);
+          if (rows.length) {
+            queues.push({
+              key: 'invoices',
+              title: 'Pending Fee Invoices',
+              href: '/finance',
+              items: rows.map((r) => ({ id: r.id, label: r.invoice_number, meta: `₹${Math.round(Number(r.net_amount_paise) / 100)}`, status: r.status })),
+            });
+          }
+        }
+        if (has('hr:leave:approve', 'hr:staff:manage', 'org:manage')) {
+          const rows = await tx.execute<{ id: string; month_key: string; status: string; days_count: number }>(sql`
+            SELECT id, month_key, status, days_count
+            FROM staff_leave_requests WHERE organization_id = ${orgId} AND status = 'pending'
+            ORDER BY created_at DESC LIMIT 5
+          `);
+          if (rows.length) {
+            queues.push({
+              key: 'staffLeaves',
+              title: 'Pending Staff Leave Approvals',
+              href: '/hr',
+              items: rows.map((r) => ({ id: r.id, label: `Leave (${r.month_key})`, meta: `${r.days_count} days`, status: r.status })),
+            });
+          }
+        }
+        if (has('operations:manage', 'org:manage')) {
+          const reqs = await tx
+            .select()
+            .from(purchaseRequisitions)
+            .where(and(eq(purchaseRequisitions.organizationId, orgId), eq(purchaseRequisitions.status, 'pending')))
+            .orderBy(desc(purchaseRequisitions.createdAt))
+            .limit(5);
+          if (reqs.length) {
+            queues.push({
+              key: 'requisitions',
+              title: 'Pending Purchase Requisitions',
+              href: '/extensions',
+              items: reqs.map((r) => ({ id: r.id, label: r.requisitionNumber, meta: r.department, status: r.status })),
+            });
+          }
+        }
+        if (has('communication:inbox:read', 'communication:send', 'family:children:read')) {
+          const ptms = await tx
+            .select()
+            .from(ptmAppointments)
+            .where(and(eq(ptmAppointments.organizationId, orgId), eq(ptmAppointments.status, 'scheduled')))
+            .orderBy(asc(ptmAppointments.slotStart))
+            .limit(5);
+          if (ptms.length) {
+            queues.push({
+              key: 'ptm',
+              title: 'Upcoming PTM Appointments',
+              href: '/extensions',
+              items: ptms.map((p) => ({ id: p.id, label: p.mode, meta: p.slotStart.toISOString().slice(0, 16).replace('T', ' '), status: p.status })),
+            });
+          }
+        }
+        return { roleId: actor.roleId, queues, generatedAt: new Date().toISOString() };
+      },
+    );
+  }
+
   subscribeTenantEvents(organizationId: string, listener: (evt: Record<string, unknown>) => void) {
     return this.outboxRelay.subscribeOrganization(organizationId, listener);
   }

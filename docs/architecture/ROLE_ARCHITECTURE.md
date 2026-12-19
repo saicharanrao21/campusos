@@ -70,7 +70,7 @@ flowchart TD
 
 > [!WARNING]
 > **Findings in Live `campusos_dev` & Contracts:**
-> 1. **5 Prompt-Requested Roles Missing as System Roles:** `Purchase / Procurement Manager`, `Reception Supervisor`, `Hostel Manager`, `Activity Coordinator`, and `Sports Coordinator` are not seeded in `roles` (`ROLE-001..034`). Use custom roles or add `ROLE-035..039` via additive migration.
+> 1. **All 5 Previously Missing Operational Profiles Seeded (Migration `0022`):** `ROLE-035` Purchase/Procurement Manager, `ROLE-036` Reception Supervisor, `ROLE-037` Hostel Manager, `ROLE-038` Activity Coordinator, and `ROLE-039` Sports Coordinator are now seeded in `roles` (`is_system = true`), `role_profiles` (`39` rows), and `packages/contracts/src/roles.ts` (`39` roles total).
 > 2. **4 Custom Role Test Remnants in `campusos_dev`:** `CUST-15E765-6BD829`, `CUST-2BCC12-C188AA`, `CUST-608989-36CC86`, `CUST-EF1CB0-703E99` remain from earlier automated tests (`Senior Girls Warden`, `Lab Safety Officer`).
 > 3. **Duplicate Permission Strings in `roles.ts`:** `ROLE-002` lists `'migration:manage'` and `'tenant:export:run'` twice (`packages/contracts/src/roles.ts:208-209` and `217-218`).
 > 4. **1 Synthetic `ROLE-001` Test User in `campusos_dev`:** `super-c102fa3c@campusos.test` exists from automated testing (not a human production operator); use `bootstrap-super-admin.ts` with mandatory MFA for real environments.

@@ -395,17 +395,23 @@ class DriverController extends StateNotifier<DriverPortalState> {
     );
   }
 
+  String _activeRouteId = 'route-4';
+
   Future<void> startMorningTrip() async {
     if (!state.precheckPassed) return;
     state = state.copyWith(tripActive: true, tripCompleted: false);
     if (state.isLiveConnected) {
       try {
-        await _repository.startDriverTrip(
-          routeId: 'route-4',
+        final started = await _repository.startDriverTrip(
+          routeId: _activeRouteId,
           tripDate: DateTime.now().toIso8601String().substring(0, 10),
           precheckPassed: state.precheckPassed,
         );
-      } catch (_) {}
+        final tripId = started['id']?.toString() ?? (started['trip'] as Map<String, dynamic>?)?['id']?.toString();
+        if (tripId != null && tripId.isNotEmpty) _activeTripId = tripId;
+      } catch (e) {
+        state = state.copyWith(errorMessage: 'Start trip sync pending: $e');
+      }
     }
   }
 
@@ -542,6 +548,12 @@ class DriverController extends StateNotifier<DriverPortalState> {
       final overview = await _repository.fetchTransportOverview();
       final rawRoutes = (overview['routes'] as List<dynamic>?) ?? const [];
       final rawTrips = (overview['trips'] as List<dynamic>?) ?? const [];
+      final rawStops = (overview['stops'] as List<dynamic>?) ?? const [];
+      final rawAssignments = (overview['assignments'] as List<dynamic>?) ?? const [];
+      if (rawRoutes.isNotEmpty) {
+        final rId = (rawRoutes.first as Map<String, dynamic>)['id']?.toString();
+        if (rId != null && rId.isNotEmpty) _activeRouteId = rId;
+      }
       if (rawTrips.isNotEmpty) {
         final tId = (rawTrips.first as Map<String, dynamic>)['id']?.toString();
         if (tId != null && tId.isNotEmpty) _activeTripId = tId;
@@ -549,11 +561,27 @@ class DriverController extends StateNotifier<DriverPortalState> {
       final routeTitle = rawRoutes.isNotEmpty
           ? ((rawRoutes.first as Map<String, dynamic>)['name']?.toString() ?? state.routeTitle)
           : state.routeTitle;
+      final liveStops = rawStops.isEmpty
+          ? state.stops
+          : rawStops.take(8).toList().asMap().entries.map((entry) {
+              final i = entry.key;
+              final st = entry.value as Map<String, dynamic>;
+              return DriverStopInfo(
+                sequence: (st['stopOrder'] as num?)?.toInt() ?? (i + 1),
+                id: st['id']?.toString() ?? 'stop-$i',
+                stopName: st['name']?.toString() ?? 'Stop ${i + 1}',
+                scheduledTime: st['scheduledTime']?.toString() ?? '07:30',
+                ridersCount: rawAssignments.where((a) => (a as Map<String, dynamic>)['stopId'] == st['id']).length,
+                dx: (0.14 + i * 0.14).clamp(0.1, 0.9),
+                dy: (0.72 - i * 0.1).clamp(0.15, 0.8),
+              );
+            }).toList(growable: false);
       state = state.copyWith(
         loading: false,
         isLiveConnected: true,
         connectedEmail: email.trim(),
         routeTitle: routeTitle,
+        stops: liveStops,
       );
     } catch (e) {
       state = state.copyWith(

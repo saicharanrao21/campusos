@@ -432,6 +432,101 @@ const ROLE_WORKSPACES: RoleWorkspaceSpec[] = [
       { label: 'Public Status', href: '/status' },
     ],
   },
+  {
+    id: 'procurement',
+    roleId: 'ROLE-035',
+    label: 'Purchase / Procurement Manager',
+    summary: 'Purchase requisitions, vendor approvals, purchase orders, GRN verification & spend analytics.',
+    tone: 'mint',
+    modules: [
+      { label: 'Procurement (PR / PO / GRN)', href: '/extensions' },
+      { label: 'Inventory & Assets', href: '/operations' },
+      { label: 'Finance Ledger', href: '/finance' },
+    ],
+    tasks: ['Review pending purchase requisitions', 'Reconcile issued POs against GRNs'],
+    approvals: ['Purchase requisitions', 'Vendor PO release'],
+    reports: ['Procurement spend summary', 'Vendor delivery tracking'],
+    quickActions: [
+      { label: 'Open Procurement', href: '/extensions' },
+      { label: 'Stock & Assets', href: '/operations' },
+    ],
+  },
+  {
+    id: 'reception-sup',
+    roleId: 'ROLE-036',
+    label: 'Reception Supervisor',
+    summary: 'Front office supervision, visitor passes, admissions enquiry routing & pickup escalations.',
+    tone: 'peach',
+    modules: [
+      { label: 'Visitors & Front Office', href: '/operations' },
+      { label: 'Gate Passes', href: '/students' },
+      { label: 'Admissions CRM', href: '/admissions' },
+    ],
+    tasks: ['Audit daily visitor check-out logs', 'Escalate delayed pickups'],
+    approvals: ['Visitor badge overrides', 'Early pickup gate passes'],
+    reports: ['Daily front-office log', 'Admission enquiry SLA'],
+    quickActions: [
+      { label: 'Visitors Desk', href: '/operations' },
+      { label: 'Enquiries', href: '/admissions' },
+    ],
+  },
+  {
+    id: 'hostel-mgr',
+    roleId: 'ROLE-037',
+    label: 'Hostel Manager',
+    summary: 'Multi-building residential governance, capacity planning, warden oversight & outpass policy.',
+    tone: 'lavender',
+    modules: [
+      { label: 'Hostel Operations', href: '/operations' },
+      { label: 'Students 360', href: '/students' },
+      { label: 'Analytics', href: '/analytics' },
+    ],
+    tasks: ['Review bed occupancy across blocks', 'Audit overnight outpasses'],
+    approvals: ['Hostel room transfers', 'Extended outpasses'],
+    reports: ['Occupancy & mess roster', 'Residential incident log'],
+    quickActions: [
+      { label: 'Hostel Rooms', href: '/operations' },
+      { label: 'Students', href: '/students' },
+    ],
+  },
+  {
+    id: 'activity-coord',
+    roleId: 'ROLE-038',
+    label: 'Activity Coordinator',
+    summary: 'Clubs, cultural events, inter-school competitions, notices & facility reservations.',
+    tone: 'yellow',
+    modules: [
+      { label: 'Facilities Booking', href: '/operations' },
+      { label: 'LMS & Notices', href: '/lms' },
+      { label: 'Communication', href: '/communications' },
+    ],
+    tasks: ['Schedule auditorium & club slots', 'Publish event circulars'],
+    approvals: ['Club room reservations'],
+    reports: ['Event participation summary'],
+    quickActions: [
+      { label: 'Book Facility', href: '/operations' },
+      { label: 'Send Notice', href: '/communications' },
+    ],
+  },
+  {
+    id: 'sports-coord',
+    roleId: 'ROLE-039',
+    label: 'Sports Coordinator',
+    summary: 'Houses, coaching schedules, sports fixtures, ground bookings & athletic achievements.',
+    tone: 'sky',
+    modules: [
+      { label: 'Grounds & Facilities', href: '/operations' },
+      { label: 'Attendance & Timetable', href: '/attendance' },
+      { label: 'Communication', href: '/communications' },
+    ],
+    tasks: ['Allocate sports fields & equipment', 'Coordinate house competitions'],
+    approvals: ['Outdoor facility bookings'],
+    reports: ['House points & fixture schedule'],
+    quickActions: [
+      { label: 'Grounds Desk', href: '/operations' },
+      { label: 'Students', href: '/students' },
+    ],
+  },
 ];
 
 function iconForWorkspace(id: string) {
@@ -474,6 +569,9 @@ export default function RoleWorkspacesPage() {
     metrics: Record<string, number>;
     generatedAt: string;
   } | null>(null);
+  const [wsQueues, setWsQueues] = useState<
+    { key: string; title: string; href: string; items: { id: string; label: string; meta: string; status: string }[] }[]
+  >([]);
   const t = WEB_TRANSLATIONS[locale];
 
   useEffect(() => {
@@ -486,6 +584,13 @@ export default function RoleWorkspacesPage() {
       .then((res) => setWsSummary(res))
       .catch(() => {
         // Unauthenticated or expired session — stay cleanly scoped
+      });
+    void apiFetch<{
+      queues: { key: string; title: string; href: string; items: { id: string; label: string; meta: string; status: string }[] }[];
+    }>('/extensions/workspace-queues')
+      .then((res) => setWsQueues(res.queues ?? []))
+      .catch(() => {
+        // Stay cleanly scoped on auth/expiry
       });
     void apiFetch<{
       attendanceSummary: { attendanceRatePct: number };
@@ -520,9 +625,9 @@ export default function RoleWorkspacesPage() {
   }));
 
   return (
-    <AppShell
+        <AppShell
       workspaceLabel="ROLE-BASED WORKSPACES"
-      contextBanner="21 FOCUSED STAFF & OPERATIONS DASHBOARDS · ZERO DUPLICATE MODULES"
+      contextBanner="26 FOCUSED STAFF & OPERATIONS DASHBOARDS · ZERO DUPLICATE MODULES"
       breadcrumbs={[
         { label: 'Hub', href: '/' },
         { label: 'Role Workspaces' },
@@ -658,9 +763,38 @@ export default function RoleWorkspacesPage() {
           </div>
         </section>
 
-        <section className="cos-card" aria-label="All 21 role workspaces switcher">
-          <PageHeader title="All 21 Role-Based Workspaces" subtitle="Switch view to preview each staff, operations, audit, and support dashboard." />
-          <QuickAccessGrid items={tiles} ariaLabel="21 role workspaces grid" />
+        {wsQueues.length > 0 ? (
+          <section className="cos-card" aria-label="Live actionable workspace queues">
+            <PageHeader
+              title={t.liveQueuesTitle}
+              subtitle="Real pending records fetched from GET /api/v1/extensions/workspace-queues (RLS & permission scoped)."
+            />
+            <div className="cos-three-col">
+              {wsQueues.map((q) => (
+                <article key={q.key} style={{ border: '1px solid var(--cos-border)', borderRadius: 14, padding: 14, background: 'var(--cos-canvas)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <strong>{q.title}</strong>
+                    <Link href={q.href} style={{ color: 'var(--cos-brand-700)', fontSize: 12.5, fontWeight: 600 }}>
+                      {t.openQueueLabel} →
+                    </Link>
+                  </div>
+                  <div style={{ display: 'grid', gap: 6, fontSize: 13 }}>
+                    {q.items.map((it) => (
+                      <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
+                        <span><strong>{it.label}</strong> · {it.meta}</span>
+                        <StatusBadge label={it.status} tone="neutral" />
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <section className="cos-card" aria-label="All 26 role workspaces switcher">
+          <PageHeader title="All 26 Role-Based Workspaces" subtitle="Switch view to preview each staff, operations, audit, and support dashboard (ROLE-002..ROLE-039)." />
+          <QuickAccessGrid items={tiles} ariaLabel="26 role workspaces grid" />
         </section>
       </div>
     </AppShell>

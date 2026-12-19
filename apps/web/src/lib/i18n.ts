@@ -36,6 +36,12 @@ export interface WebDictionary {
   permissionDenied: string;
   offlineNotice: string;
   prototypeBanner: string;
+  liveQueuesTitle: string;
+  openQueueLabel: string;
+  deadLetterTitle: string;
+  replayEventLabel: string;
+  procurementTitle: string;
+  recruitmentTitle: string;
 }
 
 export const WEB_TRANSLATIONS: Record<SupportedLocale, WebDictionary> = {
@@ -75,6 +81,12 @@ export const WEB_TRANSLATIONS: Record<SupportedLocale, WebDictionary> = {
     permissionDenied: 'You do not have permission to view this resource.',
     offlineNotice: 'You appear to be offline. Changes will sync when reconnected.',
     prototypeBanner: 'Multi-tenant PostgreSQL RLS + REST API live · External gateways remain Config Required until keys are provisioned',
+    liveQueuesTitle: 'Live Actionable Queues',
+    openQueueLabel: 'Open module',
+    deadLetterTitle: 'Outbox Dead-Letter Queue',
+    replayEventLabel: 'Replay Event',
+    procurementTitle: 'Procurement (PR / PO / GRN)',
+    recruitmentTitle: 'HR Recruitment Pipeline',
   },
   te: {
     appName: 'CampusOS',
@@ -112,6 +124,12 @@ export const WEB_TRANSLATIONS: Record<SupportedLocale, WebDictionary> = {
     permissionDenied: 'ఈ వనరును చూడటానికి మీకు అనుమతి లేదు.',
     offlineNotice: 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. నెట్‌వర్క్ వచ్చినప్పుడు మార్పులు సింక్ అవుతాయి.',
     prototypeBanner: 'మల్టీ-టెనెంట్ PostgreSQL RLS + REST API లైవ్ · బాహ్య గేట్‌వే కీలు ఇంకా కాన్ఫిగర్ చేయబడలేదు',
+    liveQueuesTitle: 'లైవ్ కార్యనిర్వాహక క్యూలు',
+    openQueueLabel: 'మాడ్యూల్ తెరవండి',
+    deadLetterTitle: 'అవుట్‌బాక్స్ డెడ్-లెటర్ క్యూ',
+    replayEventLabel: 'ఈవెంట్ మళ్లీ పంపండి',
+    procurementTitle: 'కొనుగోళ్లు (PR / PO / GRN)',
+    recruitmentTitle: 'HR నియామక పైప్‌లైన్',
   },
   hi: {
     appName: 'CampusOS',
@@ -149,5 +167,11 @@ export const WEB_TRANSLATIONS: Record<SupportedLocale, WebDictionary> = {
     permissionDenied: 'इस संसाधन को देखने की अनुमति आपके पास नहीं है।',
     offlineNotice: 'आप ऑफ़लाइन हैं। कनेक्ट होने पर परिवर्तन सिंक हो जाएँगे।',
     prototypeBanner: 'मल्टी-टेनेंट PostgreSQL RLS + REST API लाइव · बाहरी गेटवे कुंजियाँ अभी कॉन्फ़िगर नहीं की गई हैं',
+    liveQueuesTitle: 'लाइव कार्य कतारें',
+    openQueueLabel: 'मॉड्यूल खोलें',
+    deadLetterTitle: 'आउटबॉक्स डेड-लेटर कतार',
+    replayEventLabel: 'इवेंट रीप्ले करें',
+    procurementTitle: 'खरीद (PR / PO / GRN)',
+    recruitmentTitle: 'HR भर्ती पाइपलाइन',
   },
 };

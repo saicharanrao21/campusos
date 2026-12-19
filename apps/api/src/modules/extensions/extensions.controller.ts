@@ -383,11 +383,17 @@ export class ExtensionsController {
     return this.ext.replayDeadLetterEvent(req.actor!, id, req.correlationId ?? 'corr-dlq-replay');
   }
 
-  // --- Permission-Filtered Live Workspace Summary ---
+  // --- Permission-Filtered Live Workspace Summary & Queues ---
   @AuthenticatedSelf()
   @Get('workspace-summary')
   workspaceSummary(@Req() req: RequestWithActor) {
     return this.ext.getWorkspaceSummary(req.actor!);
+  }
+
+  @AuthenticatedSelf()
+  @Get('workspace-queues')
+  workspaceQueues(@Req() req: RequestWithActor) {
+    return this.ext.getWorkspaceQueues(req.actor!);
   }
 
   // --- Membership Role Assignment ---
