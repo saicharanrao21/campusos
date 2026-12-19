@@ -19,7 +19,27 @@ class DriverApp extends ConsumerStatefulWidget {
 }
 
 class _DriverAppState extends ConsumerState<DriverApp> {
-  int _tabIndex = 0;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  String _screen = 'dashboard';
+  String _searchQuery = '';
+
+  static const _titles = <String, (String, String)>{
+    'profile': ('Driver Profile', 'Vehicle & permit info'),
+    'transport': ('Transport Trip', 'Live map, stops & SOS'),
+    'calendar': ('Safety Calendar', 'Upcoming route drills'),
+    'notifications': ('Route Alerts', 'Dispatch updates'),
+    'kb': ('Knowledge Base', 'Safety & PIN guides'),
+    'ai': ('AI Assistant', 'Route helper'),
+    'search': ('Search', 'Find modules & events'),
+  };
+
+  static const _drawerEntries = <SchoolOneDrawerEntry>[
+    SchoolOneDrawerEntry(id: 'transport', label: 'Transport', icon: Icons.directions_bus_outlined),
+    SchoolOneDrawerEntry(id: 'calendar', label: 'Events', icon: Icons.event_outlined),
+    SchoolOneDrawerEntry(id: 'profile', label: 'Profile', icon: Icons.person_outline),
+    SchoolOneDrawerEntry(id: 'kb', label: 'Knowledge Base', icon: Icons.help_outline),
+    SchoolOneDrawerEntry(id: 'ai', label: 'AI Assistant', icon: Icons.auto_awesome_outlined),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -27,10 +47,19 @@ class _DriverAppState extends ConsumerState<DriverApp> {
     final ctrl = ref.read(driverControllerProvider.notifier);
     final locale = Locale(state.localeCode);
     final strings = CampusOsStrings.of(locale);
+    final first = state.driverName.split(' ').first;
+    final activeTab = _screen == 'dashboard'
+        ? 0
+        : _screen == 'calendar'
+            ? 1
+            : _screen == 'notifications'
+                ? 2
+                : 3;
+    final hdr = _titles[_screen] ?? ('Driver Portal', state.schoolName);
 
     return MaterialApp(
       title: 'CampusOS · Driver',
-      theme: CampusOsTheme.light(),
+      theme: SchoolOneTheme.light(),
       locale: locale,
       supportedLocales: CampusOsStrings.supportedLocales,
       localizationsDelegates: const [
@@ -40,100 +69,185 @@ class _DriverAppState extends ConsumerState<DriverApp> {
       ],
       home: Builder(
         builder: (innerCtx) => Scaffold(
-          appBar: AppBar(
-            title: const Text('CampusOS · Driver'),
-            actions: [
-              IconButton(
-                tooltip: 'Language',
-                onPressed: () {
-                  final next = state.localeCode == 'en'
-                      ? 'te'
-                      : state.localeCode == 'te'
-                          ? 'hi'
-                          : 'en';
-                  ctrl.setLocale(next);
-                },
-                icon: const Icon(Icons.translate_outlined),
-              ),
-            ],
+          key: _scaffoldKey,
+          drawer: SchoolOneDrawer(
+            userName: state.driverName,
+            userTitle: '${state.busLabel} · ${state.routeTitle}',
+            roleLabel: 'Driver Portal',
+            activeId: _screen,
+            sectionTitle: 'My route',
+            entries: _drawerEntries,
+            syncStatus: state.isLiveConnected ? 'Connected' : 'Local preview',
+            onSelect: (id) {
+              _scaffoldKey.currentState?.closeDrawer();
+              setState(() => _screen = id);
+            },
+            onSwitchAccount: () {
+              _scaffoldKey.currentState?.closeDrawer();
+              _openAccount(innerCtx, state, ctrl);
+            },
+            onSecondaryAction: () {
+              final next = state.localeCode == 'en'
+                  ? 'te'
+                  : state.localeCode == 'te'
+                      ? 'hi'
+                      : 'en';
+              ctrl.setLocale(next);
+            },
+            secondaryActionLabel: state.localeCode.toUpperCase(),
           ),
           body: Column(
             children: [
+              if (_screen == 'dashboard')
+                SchoolOneHeroHeader(
+                  portalTitle: 'Driver Portal',
+                  greetingName: first,
+                  subtitle: '${state.busLabel} · ${state.routeTitle}',
+                  userName: state.driverName,
+                  unreadCount: state.unreadCount,
+                  onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
+                  onOpenNotifications: () => setState(() => _screen = 'notifications'),
+                  onOpenAccount: () => _openAccount(innerCtx, state, ctrl),
+                  onSearchSubmitted: (q) => setState(() {
+                    _searchQuery = q;
+                    _screen = 'search';
+                  }),
+                  onSearchChanged: (q) {
+                    if (q.trim().length >= 2) {
+                      setState(() {
+                        _searchQuery = q;
+                        _screen = 'search';
+                      });
+                    }
+                  },
+                )
+              else
+                SchoolOneInnerAppBar(
+                  title: hdr.$1,
+                  subtitle: hdr.$2,
+                  userName: state.driverName,
+                  unreadCount: state.unreadCount,
+                  onBack: () => setState(() => _screen = 'dashboard'),
+                  onOpenNotifications: () => setState(() => _screen = 'notifications'),
+                  onOpenAccount: () => _openAccount(innerCtx, state, ctrl),
+                ),
               if (state.offlineMode)
                 const CampusOsOfflineBanner(
                   message: 'Dead-zone mode active · GPS pings & boarding logs queued locally.',
                 ),
               if (state.errorMessage != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
                   child: CampusOsErrorPanel(message: state.errorMessage!),
                 ),
               Expanded(
                 child: state.loading
                     ? const Center(child: CircularProgressIndicator())
-                    : switch (_tabIndex) {
-                        0 => DriverTripTab(
-                            state: state,
-                            strings: strings,
-                            onTogglePrecheck: ctrl.togglePrecheck,
-                            onStartTrip: ctrl.startMorningTrip,
-                            onQueueGpsPing: ctrl.queueGpsTelemetryPing,
-                            onToggleStop: ctrl.markStopReached,
-                            onFinishReconciliation: ctrl.finishTripReconciliation,
-                          ),
-                        1 => DriverStudentsTab(
-                            state: state,
-                            onVerifyRider: (id) => ctrl.verifyRider(id),
-                            onDropoffRider: (id) => ctrl.verifyRider(
-                              id,
-                              target: RiderBoardingState.droppedOff,
-                            ),
-                          ),
-                        2 => DriverAlertsTab(
-                            state: state,
-                            onToggleSos: ctrl.toggleSosAlert,
-                            onOpenIncidentDialog: () => _openIncidentDialog(innerCtx, ctrl),
-                          ),
-                        _ => DriverProfileTab(
-                            state: state,
-                            strings: strings,
-                            onLocaleChange: ctrl.setLocale,
-                            onToggleGps: ctrl.toggleGpsUnavailable,
-                            onToggleOffline: ctrl.toggleOfflineMode,
-                            onOpenSignIn: () => _openSignInDialog(innerCtx, ctrl),
-                          ),
-                      },
+                    : _buildBody(innerCtx, state, ctrl, strings),
               ),
             ],
           ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _tabIndex,
-            onDestinationSelected: (i) => setState(() => _tabIndex = i),
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.directions_bus_outlined),
-                selectedIcon: const Icon(Icons.directions_bus),
-                label: strings.tripLabel,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.qr_code_scanner_outlined),
-                selectedIcon: const Icon(Icons.qr_code_scanner),
-                label: strings.studentsLabel,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.checklist_rtl_outlined),
-                selectedIcon: const Icon(Icons.checklist_rtl),
-                label: strings.alertsLabel,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.person_outline),
-                selectedIcon: const Icon(Icons.person),
-                label: strings.profileLabel,
-              ),
-            ],
+          bottomNavigationBar: SchoolOneBottomNav(
+            activeTab: activeTab,
+            unreadCount: state.unreadCount,
+            homeLabel: strings.tripLabel,
+            messagesLabel: strings.alertsLabel,
+            moreLabel: strings.moreLabel,
+            onHome: () => setState(() => _screen = 'dashboard'),
+            onCalendar: () => setState(() => _screen = 'calendar'),
+            onMessages: () => setState(() => _screen = 'notifications'),
+            onMore: () => _scaffoldKey.currentState?.openDrawer(),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext ctx,
+    DriverPortalState state,
+    DriverController ctrl,
+    CampusOsStrings strings,
+  ) {
+    return switch (_screen) {
+      'dashboard' => SingleChildScrollView(
+          child: DriverDashboardBody(
+            state: state,
+            onTapTile: (id) => setState(() => _screen = id),
+            onOpenShift: (mode) {
+              ctrl.setShiftMode(mode);
+              setState(() => _screen = 'transport');
+            },
+            onViewAllEvents: () => setState(() => _screen = 'calendar'),
+            onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
+          ),
+        ),
+      'transport' => DriverTransportScreen(
+          state: state,
+          strings: strings,
+          onShiftChanged: ctrl.setShiftMode,
+          onTogglePrecheck: ctrl.togglePrecheck,
+          onStartTrip: ctrl.startMorningTrip,
+          onMoveNextStop: ctrl.moveToNextStop,
+          onQueueGpsPing: ctrl.queueGpsTelemetryPing,
+          onToggleStop: ctrl.markStopReached,
+          onVerifyRider: (id) => ctrl.verifyRider(id),
+          onDropoffRider: (id) => ctrl.verifyRider(id, target: RiderBoardingState.droppedOff),
+          onFinishReconciliation: ctrl.finishTripReconciliation,
+          onToggleSos: ctrl.toggleSosAlert,
+          onOpenIncidentDialog: () => _openIncidentDialog(ctx, ctrl),
+        ),
+      'calendar' => ListView(
+          padding: const EdgeInsets.all(14),
+          children: [
+            const SchoolOneSectionHead(title: 'Upcoming Safety Drills & Events'),
+            const SizedBox(height: 8),
+            SchoolOneEventsCard(events: state.events, onViewAll: () {}),
+          ],
+        ),
+      'notifications' => SchoolOneNotificationsView(
+          items: state.notifications,
+          onMarkAllRead: ctrl.markAllNotificationsRead,
+          onTapItem: (n) {
+            ctrl.markNotificationRead(n.id);
+            if (n.targetScreen != null) setState(() => _screen = n.targetScreen!);
+          },
+        ),
+      'search' => SchoolOneSearchView(
+          initialQuery: _searchQuery,
+          tiles: driverQuickTiles,
+          events: state.events,
+          onSelectTile: (t) => setState(() => _screen = t.id),
+        ),
+      'ai' => SchoolOneAiAssistantView(
+          greeting: 'Hello ${state.driverName.split(' ').first}! Ask about your next stop, riders boarded, or safety check.',
+          quickPrompts: const ['Next stop', 'Riders', 'Safety check'],
+          answerBuilder: ctrl.aiAnswer,
+        ),
+      'kb' => const SchoolOneKbView(articles: DriverPortalState.kbArticles),
+      _ => DriverProfileScreen(
+          state: state,
+          strings: strings,
+          onToggleGps: ctrl.toggleGpsUnavailable,
+          onToggleOffline: ctrl.toggleOfflineMode,
+          onOpenSignIn: () => _openSignInDialog(ctx, ctrl),
+        ),
+    };
+  }
+
+  void _openAccount(BuildContext ctx, DriverPortalState state, DriverController ctrl) {
+    showSchoolOneAccountSheet(
+      context: ctx,
+      name: state.driverName,
+      title: '${state.busLabel} · ${state.routeTitle}',
+      roleLabel: 'Driver Portal',
+      schoolName: state.schoolName,
+      syncStatus: state.isLiveConnected ? 'Connected' : 'Local preview',
+      localeCode: state.localeCode,
+      offlineMode: state.offlineMode,
+      onToggleOffline: ctrl.toggleOfflineMode,
+      onLocaleChange: ctrl.setLocale,
+      onConnectApi: () => _openSignInDialog(ctx, ctrl),
     );
   }
 
@@ -160,10 +274,7 @@ class _DriverAppState extends ConsumerState<DriverApp> {
                 },
               ),
               const SizedBox(height: 10),
-              TextField(
-                controller: notesCtrl,
-                decoration: const InputDecoration(labelText: 'Notes'),
-              ),
+              TextField(controller: notesCtrl, decoration: const InputDecoration(labelText: 'Notes')),
             ],
           ),
           actions: [
@@ -193,11 +304,7 @@ class _DriverAppState extends ConsumerState<DriverApp> {
           children: [
             TextField(controller: emailCtrl, decoration: const InputDecoration(labelText: 'Email')),
             const SizedBox(height: 10),
-            TextField(
-              controller: passCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password'),
-            ),
+            TextField(controller: passCtrl, obscureText: true, decoration: const InputDecoration(labelText: 'Password')),
           ],
         ),
         actions: [

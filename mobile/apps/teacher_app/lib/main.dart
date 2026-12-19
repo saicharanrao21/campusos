@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'src/teacher_extra_screens.dart';
 import 'src/teacher_models.dart';
 import 'src/teacher_screens.dart';
 
@@ -22,8 +23,58 @@ class TeacherApp extends ConsumerStatefulWidget {
 }
 
 class _TeacherAppState extends ConsumerState<TeacherApp> {
-  // Open directly onto rapid morning Attendance roll-call (Tab 2)
-  int _tabIndex = 2;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  String _screen = 'dashboard';
+  String _searchQuery = '';
+
+  static const _titles = <String, (String, String)>{
+    'profile': ('Faculty Profile', 'Class 6B Coordinator'),
+    'attendance': ('Attendance', 'Rapid 40-student roll-call'),
+    'exams': ('Exams', 'Invigilation & duties'),
+    'assignments': ('Assignments', 'Homework & lesson plans'),
+    'lessons': ('Lesson Planner', 'Unit pacing & review'),
+    'timetable': ('Timetable', 'Periods & substitutions'),
+    'students': ('Students', 'Assigned sections'),
+    'notices': ('Notices & Events', 'Circulars & DLT templates'),
+    'calendar': ('Events & Calendar', 'Upcoming dates'),
+    'behaviour': ('Behaviour', 'Merit & remarks'),
+    'results': ('Marks Entry', 'Moderation gate'),
+    'courses': ('Online Courses (LMS)', 'Assigned classes'),
+    'cbt': ('Online Exams (CBT)', 'Question bank'),
+    'liveclasses': ('Live Classes', 'Class room links'),
+    'syllabus': ('Syllabus & Study', 'Completion scope'),
+    'evaluation': ('Digital Evaluation', 'Pending scripts'),
+    'assessments': ('Assessments', 'Rubrics & marks'),
+    'labs': ('Labs', 'Lab bookings'),
+    'rooms': ('Rooms', 'Room allocations'),
+    'chat': ('Parent Chat', 'Direct messaging'),
+    'leaves': ('My Leaves', 'Leave requests & balance'),
+    'tickets': ('Support Tickets', 'Facilities & IT help'),
+    'ai': ('AI Assistant', 'Grounded faculty helper'),
+    'kb': ('Knowledge Base', 'Guides & policies'),
+    'search': ('Search', 'Find modules & events'),
+    'notifications': ('Messages & Alerts', 'Faculty updates'),
+  };
+
+  static const _drawerEntries = <SchoolOneDrawerEntry>[
+    SchoolOneDrawerEntry(id: 'attendance', label: 'Attendance', icon: Icons.fact_check_outlined),
+    SchoolOneDrawerEntry(id: 'results', label: 'Marks Entry', icon: Icons.grading_outlined),
+    SchoolOneDrawerEntry(id: 'assignments', label: 'Assignments', icon: Icons.edit_note_outlined),
+    SchoolOneDrawerEntry(id: 'lessons', label: 'Lesson Planner', icon: Icons.menu_book_outlined),
+    SchoolOneDrawerEntry(id: 'timetable', label: 'Timetable', icon: Icons.schedule_outlined),
+    SchoolOneDrawerEntry(id: 'students', label: 'Students', icon: Icons.groups_outlined),
+    SchoolOneDrawerEntry(id: 'liveclasses', label: 'Live Classes', icon: Icons.videocam_outlined),
+    SchoolOneDrawerEntry(id: 'syllabus', label: 'Syllabus & Study', icon: Icons.auto_stories_outlined),
+    SchoolOneDrawerEntry(id: 'evaluation', label: 'Digital Evaluation', icon: Icons.rate_review_outlined),
+    SchoolOneDrawerEntry(id: 'assessments', label: 'Assessments', icon: Icons.checklist_outlined),
+    SchoolOneDrawerEntry(id: 'labs', label: 'Labs', icon: Icons.science_outlined),
+    SchoolOneDrawerEntry(id: 'rooms', label: 'Rooms', icon: Icons.meeting_room_outlined),
+    SchoolOneDrawerEntry(id: 'chat', label: 'Parent Chat', icon: Icons.chat_outlined),
+    SchoolOneDrawerEntry(id: 'leaves', label: 'My Leaves', icon: Icons.event_busy_outlined),
+    SchoolOneDrawerEntry(id: 'tickets', label: 'Tickets', icon: Icons.confirmation_number_outlined),
+    SchoolOneDrawerEntry(id: 'kb', label: 'Knowledge Base', icon: Icons.help_outline),
+    SchoolOneDrawerEntry(id: 'ai', label: 'AI Assistant', icon: Icons.auto_awesome_outlined),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -32,10 +83,19 @@ class _TeacherAppState extends ConsumerState<TeacherApp> {
     final ctrl = ref.read(provider.notifier);
     final locale = Locale(state.localeCode);
     final strings = CampusOsStrings.of(locale);
+    final first = state.teacherName.split(' ').first;
+    final activeTab = _screen == 'dashboard'
+        ? 0
+        : (_screen == 'calendar' || _screen == 'notices')
+            ? 1
+            : (_screen == 'notifications' || _screen == 'chat')
+                ? 2
+                : 3;
+    final hdr = _titles[_screen] ?? ('Teacher Portal', state.schoolName);
 
     return MaterialApp(
       title: 'CampusOS · Teacher',
-      theme: CampusOsTheme.light(),
+      theme: SchoolOneTheme.light(),
       locale: locale,
       supportedLocales: CampusOsStrings.supportedLocales,
       localizationsDelegates: const [
@@ -45,53 +105,101 @@ class _TeacherAppState extends ConsumerState<TeacherApp> {
       ],
       home: Builder(
         builder: (innerCtx) => Scaffold(
-          appBar: AppBar(
-            title: const Text('CampusOS · Teacher'),
-            actions: [
-              IconButton(
-                tooltip: 'Language',
-                onPressed: () {
-                  final next = state.localeCode == 'en'
-                      ? 'te'
-                      : state.localeCode == 'te'
-                          ? 'hi'
-                          : 'en';
-                  ctrl.setLocale(next);
-                },
-                icon: const Icon(Icons.translate_outlined),
-              ),
-            ],
+          key: _scaffoldKey,
+          drawer: SchoolOneDrawer(
+            userName: state.teacherName,
+            userTitle: 'Class 6B Coordinator · Mathematics',
+            roleLabel: 'Teacher Portal',
+            activeId: _screen,
+            sectionTitle: 'My classroom',
+            entries: _drawerEntries,
+            syncStatus: state.isLiveConnected ? 'Connected' : 'Local preview',
+            onSelect: (id) {
+              _scaffoldKey.currentState?.closeDrawer();
+              setState(() => _screen = id);
+            },
+            onSwitchAccount: () {
+              _scaffoldKey.currentState?.closeDrawer();
+              _openAccount(innerCtx, state, ctrl);
+            },
+            onSecondaryAction: () {
+              final next = state.localeCode == 'en'
+                  ? 'te'
+                  : state.localeCode == 'te'
+                      ? 'hi'
+                      : 'en';
+              ctrl.setLocale(next);
+            },
+            secondaryActionLabel: state.localeCode.toUpperCase(),
           ),
           body: Column(
             children: [
+              if (_screen == 'dashboard')
+                SchoolOneHeroHeader(
+                  portalTitle: 'Teacher Portal',
+                  greetingName: first,
+                  subtitle: 'Class 6B Coordinator · 4 periods today',
+                  userName: state.teacherName,
+                  unreadCount: state.unreadCount,
+                  onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
+                  onOpenNotifications: () => setState(() => _screen = 'notifications'),
+                  onOpenAccount: () => _openAccount(innerCtx, state, ctrl),
+                  onSearchSubmitted: (q) => setState(() {
+                    _searchQuery = q;
+                    _screen = 'search';
+                  }),
+                  onSearchChanged: (q) {
+                    if (q.trim().length >= 2) {
+                      setState(() {
+                        _searchQuery = q;
+                        _screen = 'search';
+                      });
+                    }
+                  },
+                )
+              else
+                SchoolOneInnerAppBar(
+                  title: hdr.$1,
+                  subtitle: hdr.$2,
+                  userName: state.teacherName,
+                  unreadCount: state.unreadCount,
+                  onBack: () => setState(() => _screen = 'dashboard'),
+                  onOpenNotifications: () => setState(() => _screen = 'notifications'),
+                  onOpenAccount: () => _openAccount(innerCtx, state, ctrl),
+                ),
               if (state.offlineMode)
                 const CampusOsOfflineBanner(
                   message: 'Offline mode · Attendance marks queue deterministically until synced.',
                 ),
               if (state.errorMessage != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: CampusOsErrorPanel(
-                    message: state.errorMessage!,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                  child: CampusOsErrorPanel(message: state.errorMessage!),
                 ),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                 decoration: const BoxDecoration(
-                  color: CampusOsColors.surface,
-                  border: Border(bottom: BorderSide(color: CampusOsColors.border)),
+                  color: SchoolOneColors.surface,
+                  border: Border(bottom: BorderSide(color: SchoolOneColors.line)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      state.sectionName,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    Expanded(
+                      child: Text(
+                        state.sectionName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                      ),
                     ),
-                    CampusOsOfflineIndicator(
-                      state: state.queueState,
-                      queuedCount: state.indicatorCount,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: CampusOsOfflineIndicator(
+                        state: state.queueState,
+                        queuedCount: state.indicatorCount,
+                      ),
                     ),
                   ],
                 ),
@@ -99,70 +207,99 @@ class _TeacherAppState extends ConsumerState<TeacherApp> {
               Expanded(
                 child: state.loading
                     ? const Center(child: CircularProgressIndicator())
-                    : switch (_tabIndex) {
-                        0 => TeacherTodayTab(
-                            state: state,
-                            onJumpTab: (i) => setState(() => _tabIndex = i),
-                          ),
-                        1 => TeacherClassesTab(state: state),
-                        2 => TeacherAttendanceTab(
-                            state: state,
-                            strings: strings,
-                            onMarkAllPresent: () => ctrl.markAllPresent(),
-                            onCycleStudent: (id) => ctrl.cycleStudentMark(id),
-                            onSyncQueue: () => ctrl.syncOfflineQueue(),
-                            onResolveConflicts: () => ctrl.resolveConflictKeepServer(),
-                          ),
-                        3 => TeacherTasksTab(
-                            state: state,
-                            onAddTask: ctrl.addTask,
-                            onAdjustScore: ctrl.adjustStudentScore,
-                            onSubmitModeration: ctrl.submitModerationGate,
-                          ),
-                        _ => TeacherMoreTab(
-                            state: state,
-                            strings: strings,
-                            onLocaleChange: ctrl.setLocale,
-                            onOfflineToggle: ctrl.toggleOfflineMode,
-                            onOpenSignIn: () => _openSignInDialog(innerCtx, ctrl),
-                          ),
-                      },
+                    : _buildBody(innerCtx, state, ctrl, strings),
               ),
             ],
           ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _tabIndex,
-            onDestinationSelected: (i) => setState(() => _tabIndex = i),
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.today_outlined),
-                selectedIcon: const Icon(Icons.today),
-                label: strings.todayLabel,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.groups_outlined),
-                selectedIcon: const Icon(Icons.groups),
-                label: strings.classesLabel,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.fact_check_outlined),
-                selectedIcon: const Icon(Icons.fact_check),
-                label: strings.attendanceLabel,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.assignment_turned_in_outlined),
-                selectedIcon: const Icon(Icons.assignment_turned_in),
-                label: strings.tasksLabel,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.menu_outlined),
-                selectedIcon: const Icon(Icons.menu),
-                label: strings.moreLabel,
-              ),
-            ],
+          bottomNavigationBar: SchoolOneBottomNav(
+            activeTab: activeTab,
+            unreadCount: state.unreadCount,
+            homeLabel: strings.todayLabel,
+            messagesLabel: strings.messagesLabel,
+            moreLabel: strings.moreLabel,
+            onHome: () => setState(() => _screen = 'dashboard'),
+            onCalendar: () => setState(() => _screen = 'calendar'),
+            onMessages: () => setState(() => _screen = 'notifications'),
+            onMore: () => _scaffoldKey.currentState?.openDrawer(),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext ctx,
+    TeacherPortalState state,
+    TeacherController ctrl,
+    CampusOsStrings strings,
+  ) {
+    return switch (_screen) {
+      'dashboard' => SingleChildScrollView(
+          child: TeacherDashboardBody(
+            state: state,
+            onTapTile: (id) => setState(() => _screen = id),
+            onViewAllEvents: () => setState(() => _screen = 'calendar'),
+            onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
+          ),
+        ),
+      'attendance' => TeacherAttendanceScreen(
+          state: state,
+          strings: strings,
+          onMarkAllPresent: () => ctrl.markAllPresent(),
+          onCycleStudent: (id) => ctrl.cycleStudentMark(id),
+          onSyncQueue: () => ctrl.syncOfflineQueue(),
+          onResolveConflicts: () => ctrl.resolveConflictKeepServer(),
+        ),
+      'results' => TeacherMarksScreen(
+          state: state,
+          onAdjustScore: ctrl.adjustStudentScore,
+          onSubmitModeration: ctrl.submitModerationGate,
+        ),
+      'chat' => TeacherChatScreen(state: state, onSend: ctrl.sendChat),
+      'notifications' => SchoolOneNotificationsView(
+          items: state.notifications,
+          onMarkAllRead: ctrl.markAllNotificationsRead,
+          onTapItem: (n) {
+            ctrl.markNotificationRead(n.id);
+            if (n.targetScreen != null) setState(() => _screen = n.targetScreen!);
+          },
+        ),
+      'search' => SchoolOneSearchView(
+          initialQuery: _searchQuery,
+          tiles: teacherQuickTiles,
+          events: state.events,
+          onSelectTile: (t) => setState(() => _screen = t.id),
+        ),
+      'ai' => SchoolOneAiAssistantView(
+          greeting: 'Hello ${state.teacherName.split(' ').first}! Ask about attendance, marks moderation, or leave balance.',
+          quickPrompts: const ['Attendance', 'Marks moderation', 'Leave balance'],
+          answerBuilder: ctrl.aiAnswer,
+        ),
+      'kb' => const SchoolOneKbView(articles: TeacherPortalState.kbArticles),
+      'tickets' => SchoolOneTicketsView(tickets: state.tickets, onCreateTicket: ctrl.createTicket),
+      _ => TeacherModuleScreen(
+          screenId: _screen,
+          state: state,
+          onAddTask: ctrl.addTask,
+          onApplyLeave: ctrl.applyLeave,
+          onOpenSignIn: () => _openSignInDialog(ctx, ctrl),
+        ),
+    };
+  }
+
+  void _openAccount(BuildContext ctx, TeacherPortalState state, TeacherController ctrl) {
+    showSchoolOneAccountSheet(
+      context: ctx,
+      name: state.teacherName,
+      title: 'Class 6B Coordinator · Mathematics',
+      roleLabel: 'Teacher Portal',
+      schoolName: state.schoolName,
+      syncStatus: state.isLiveConnected ? 'Connected' : 'Local preview',
+      localeCode: state.localeCode,
+      offlineMode: state.offlineMode,
+      onToggleOffline: ctrl.toggleOfflineMode,
+      onLocaleChange: ctrl.setLocale,
+      onConnectApi: () => _openSignInDialog(ctx, ctrl),
     );
   }
 
@@ -178,11 +315,7 @@ class _TeacherAppState extends ConsumerState<TeacherApp> {
           children: [
             TextField(controller: emailCtrl, decoration: const InputDecoration(labelText: 'Email')),
             const SizedBox(height: 10),
-            TextField(
-              controller: passCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password'),
-            ),
+            TextField(controller: passCtrl, obscureText: true, decoration: const InputDecoration(labelText: 'Password')),
           ],
         ),
         actions: [

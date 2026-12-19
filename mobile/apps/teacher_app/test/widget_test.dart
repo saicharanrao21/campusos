@@ -8,12 +8,27 @@ void main() {
   testWidgets(
       'Teacher 40-student attendance rapid flow completes well under 30s UX benchmark, reconciles offline queue & preserves server conflict (TST-021)',
       (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final handle = tester.ensureSemantics();
     try {
       final engine = OfflineSyncEngine(MemoryDurableQueueStore());
 
       await tester.pumpWidget(ProviderScope(child: TeacherApp(syncEngine: engine)));
+      await tester.pumpAndSettle();
+
+      // SchoolOne Hero Header
+      expect(find.text('Teacher Portal'), findsOneWidget);
+      expect(find.text('Hello, Vikram 👋'), findsOneWidget);
       expect(find.text('Synced with server'), findsOneWidget);
+
+      // Navigate into rapid morning attendance via Quick Access tile
+      await tester.ensureVisible(find.text('Attendance'));
+      await tester.tap(find.text('Attendance'));
+      await tester.pumpAndSettle();
 
       final stopwatch = Stopwatch()..start();
       await tester.tap(find.text('Mark all present'));
@@ -27,11 +42,10 @@ void main() {
       expect(stopwatch.elapsedMilliseconds, lessThan(30000));
       expect(find.text('Queued offline (40)'), findsOneWidget);
 
-      // Verify all 40 queued deterministically
       final pending = await engine.pendingOrConflict();
       expect(pending.length, 40);
 
-      // Flush offline queue against simulated server conflict on Diya Sharma (medical leave)
+      // Flush offline queue against simulated server conflict on Diya Sharma
       await tester.tap(find.text('Sync Offline Queue'));
       await tester.pumpAndSettle();
       expect(find.text('Conflict needs review (1)'), findsOneWidget);
@@ -50,36 +64,27 @@ void main() {
     }
   });
 
-  testWidgets('Teacher navigates all 5 tabs, submits moderation marks, and switches to Telugu',
+  testWidgets('Teacher opens Marks Entry moderation gate, Parent Chat, and switches to Telugu',
       (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(const ProviderScope(child: TeacherApp()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.today_outlined));
+    await tester.ensureVisible(find.text('Results'));
+    await tester.tap(find.text('Results'));
     await tester.pumpAndSettle();
-    expect(find.text('Good morning, Teacher'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.groups_outlined));
-    await tester.pumpAndSettle();
-    expect(find.text('Assigned Classes & Syllabus Scope'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.assignment_turned_in_outlined));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Marks Entry'));
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable), const Offset(0, -300));
-    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Submit to Moderation Gate'));
     await tester.tap(find.text('Submit to Moderation Gate'));
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable), const Offset(0, 300));
     await tester.pumpAndSettle();
     expect(find.text('Moderation Locked'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.menu_outlined));
+    await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable), const Offset(0, -300));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('తెలుగు'));
+    await tester.tap(find.text('EN'));
     await tester.pumpAndSettle();
     expect(find.text('నేడు'), findsOneWidget);
   });

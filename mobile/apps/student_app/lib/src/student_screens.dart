@@ -1,240 +1,209 @@
 import 'package:campusos_design/campusos_design.dart';
-import 'package:campusos_l10n/campusos_l10n.dart';
 import 'package:flutter/material.dart';
 
 import 'student_models.dart';
 
-class StudentHomeTab extends StatelessWidget {
-  const StudentHomeTab({
+const studentQuickTiles = <SchoolOneQuickTile>[
+  SchoolOneQuickTile(id: 'profile', label: 'Profile', subtitle: 'Student ID', icon: Icons.person_outline, tone: SchoolOneTone.lavender),
+  SchoolOneQuickTile(id: 'calendar', label: 'Events', subtitle: 'School calendar', icon: Icons.event_outlined, tone: SchoolOneTone.peach),
+  SchoolOneQuickTile(id: 'attendance', label: 'Attendance', subtitle: 'Daily record', icon: Icons.calendar_today_outlined, tone: SchoolOneTone.mint),
+  SchoolOneQuickTile(id: 'exams', label: 'Exams', subtitle: 'Datesheet & CBT', icon: Icons.menu_book_outlined, tone: SchoolOneTone.lime),
+  SchoolOneQuickTile(id: 'results', label: 'Results', subtitle: 'Grade & HPC', icon: Icons.workspace_premium_outlined, tone: SchoolOneTone.yellow),
+  SchoolOneQuickTile(id: 'timetable', label: 'Timetable', subtitle: 'Class schedule', icon: Icons.schedule_outlined, tone: SchoolOneTone.sky),
+  SchoolOneQuickTile(id: 'homework', label: 'Assignments', subtitle: 'Tasks & quizzes', icon: Icons.edit_note_outlined, tone: SchoolOneTone.peach),
+  SchoolOneQuickTile(id: 'transport', label: 'Transport', subtitle: 'Live bus map', icon: Icons.directions_bus_outlined, tone: SchoolOneTone.blue),
+  SchoolOneQuickTile(id: 'library', label: 'Library', subtitle: 'Issued books', icon: Icons.local_library_outlined, tone: SchoolOneTone.aqua),
+  SchoolOneQuickTile(id: 'canteen', label: 'Canteen', subtitle: 'Wallet & menu', icon: Icons.coffee_outlined, tone: SchoolOneTone.pink),
+  SchoolOneQuickTile(id: 'health', label: 'Health', subtitle: 'Wellness record', icon: Icons.favorite_outline, tone: SchoolOneTone.orange),
+  SchoolOneQuickTile(id: 'notices', label: 'Notices', subtitle: 'School updates', icon: Icons.campaign_outlined, tone: SchoolOneTone.purple),
+];
+
+class StudentDashboardBody extends StatelessWidget {
+  const StudentDashboardBody({
     super.key,
     required this.state,
-    required this.strings,
-    required this.onJumpTab,
+    required this.onTapTile,
+    required this.onViewAllEvents,
+    required this.onOpenDrawer,
   });
 
   final StudentPortalState state;
-  final CampusOsStrings strings;
-  final ValueChanged<int> onJumpTab;
+  final ValueChanged<String> onTapTile;
+  final VoidCallback onViewAllEvents;
+  final VoidCallback onOpenDrawer;
 
   @override
   Widget build(BuildContext context) {
     final todaySlots = state.timetable.where((t) => t.day == 'Today').toList(growable: false);
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        CampusOsHeroCard(
-          title: 'Welcome back, ${state.studentName}',
-          subtitle: "Today's Timetable · ${state.classSection} · ${state.admissionNo}",
-          trailingChip: CampusOsStatusBadge(
-            label: '${state.attendancePct.toStringAsFixed(1)}% Present',
-            tone: CampusOsBadgeTone.success,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SchoolOneSectionHead(
+            title: 'Quick Access',
+            actionLabel: 'View All',
+            onAction: onOpenDrawer,
           ),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: CampusOsKpiCard(
-                title: 'Open Tasks',
+          const SizedBox(height: 8),
+          SchoolOneQuickGrid(
+            tiles: studentQuickTiles,
+            onTapTile: (t) => onTapTile(t.id),
+          ),
+          const SizedBox(height: 18),
+          SchoolOneSectionHead(
+            title: 'Upcoming Events',
+            actionLabel: 'View Calendar',
+            onAction: onViewAllEvents,
+          ),
+          const SizedBox(height: 8),
+          SchoolOneEventsCard(events: state.events, onViewAll: onViewAllEvents),
+          const SchoolOneSubSectionLabel('My snapshot'),
+          SchoolOneStatGrid(
+            items: [
+              SchoolOneStatItem(
+                label: 'Attendance',
+                value: '${state.attendancePct.toStringAsFixed(1)}%',
+                icon: Icons.event_available_outlined,
+                color: SchoolOneColors.green,
+                bgColor: SchoolOneColors.greenSoft,
+              ),
+              SchoolOneStatItem(
+                label: 'Open Tasks',
                 value: '${state.pendingAssignmentsCount}',
-                semanticsLabel: '${state.pendingAssignmentsCount} open tasks due',
+                icon: Icons.assignment_outlined,
+                color: SchoolOneColors.amberText,
+                bgColor: SchoolOneColors.amberSoft,
               ),
-            ),
-            const SizedBox(width: 8),
-            const Expanded(
-              child: CampusOsKpiCard(
-                title: 'Overall Score',
+              const SchoolOneStatItem(
+                label: 'Overall Score',
                 value: '91.5%',
-                semanticsLabel: 'Published average 91.5 percent',
+                icon: Icons.workspace_premium_outlined,
+                color: SchoolOneColors.brand,
+                bgColor: SchoolOneColors.brandSoft,
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: CampusOsKpiCard(
-                title: 'Library',
-                value: '${state.libraryLoans.length} books',
-                semanticsLabel: '${state.libraryLoans.length} library records',
+              SchoolOneStatItem(
+                label: 'Canteen Wallet',
+                value: '₹${state.canteenBalance}',
+                icon: Icons.account_balance_wallet_outlined,
+                color: SchoolOneColors.blue,
+                bgColor: SchoolOneColors.blueSoft,
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        CampusOsSectionHeader(
-          title: "Today's Timetable · ${state.classSection}",
-          trailing: TextButton(
-            onPressed: () => onJumpTab(1),
-            child: const Text('Full Schedule'),
+            ],
           ),
-        ),
-        const SizedBox(height: 8),
-        ...todaySlots.map(
-          (slot) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 100,
-                      child: Text(
-                        slot.timeRange,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(slot.subject, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          Text('${slot.room} · ${slot.teacher}'),
-                        ],
-                      ),
-                    ),
-                    if (slot.isSubstitution)
-                      const CampusOsStatusBadge(label: 'Sub', tone: CampusOsBadgeTone.warning),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        CampusOsSectionHeader(
-          title: 'Upcoming Homework & Quizzes',
-          trailing: TextButton(
-            onPressed: () => onJumpTab(2),
-            child: Text(strings.tasksLabel),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
+          const SchoolOneSubSectionLabel("Today's Timetable · Class 6B"),
+          Card(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  state.assignments.first.title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Text('${state.assignments.first.subject} · ${state.assignments.first.dueLabel}'),
-                const SizedBox(height: 10),
-                FilledButton.icon(
-                  onPressed: () => onJumpTab(2),
-                  icon: const Icon(Icons.arrow_forward),
-                  label: Text('Open ${strings.tasksLabel}'),
-                ),
-              ],
+              children: todaySlots
+                  .map(
+                    (slot) => ListTile(
+                      leading: SchoolOneBadge(
+                        label: slot.timeRange.split(' ').first,
+                        bgColor: slot.isSubstitution ? SchoolOneColors.amberSoft : SchoolOneColors.brandSoft,
+                        fgColor: slot.isSubstitution ? SchoolOneColors.amberText : SchoolOneColors.brand,
+                      ),
+                      title: Text(slot.subject, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text('${slot.room} · ${slot.teacher}'),
+                      trailing: slot.isSubstitution ? SchoolOneBadge.warning('Sub') : null,
+                    ),
+                  )
+                  .toList(growable: false),
             ),
           ),
-        ),
-      ],
+          const SchoolOneSubSectionLabel('Live Bus Summary'),
+          Card(
+            child: ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: SchoolOneColors.blueSoft,
+                child: Icon(Icons.directions_bus_outlined, color: SchoolOneColors.blue),
+              ),
+              title: Text('${state.busLabel} · ${state.busRoute}', style: const TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text('Stop: ${state.busStop} · ${(state.busProgress * 100).round()}% progress'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => onTapTile('transport'),
+            ),
+          ),
+          const SchoolOneSubSectionLabel('Homework Due Soon'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(state.assignments.first.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${state.assignments.first.subject} · ${state.assignments.first.dueLabel}',
+                    style: const TextStyle(color: SchoolOneColors.muted, fontSize: 12.5),
+                  ),
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    onPressed: () => onTapTile('homework'),
+                    icon: const Icon(Icons.arrow_forward),
+                    label: const Text('Open Assignments & Quizzes'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class StudentClassesTab extends StatefulWidget {
-  const StudentClassesTab({super.key, required this.state});
-
+class StudentTimetableScreen extends StatelessWidget {
+  const StudentTimetableScreen({super.key, required this.state});
   final StudentPortalState state;
-
-  @override
-  State<StudentClassesTab> createState() => _StudentClassesTabState();
-}
-
-class _StudentClassesTabState extends State<StudentClassesTab> {
-  int _segment = 0;
 
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       children: [
-        SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 0, label: Text('Weekly Schedule')),
-            ButtonSegment(value: 1, label: Text('Courses & Live')),
-          ],
-          selected: {_segment},
-          onSelectionChanged: (v) => setState(() => _segment = v.first),
-        ),
-        const SizedBox(height: 16),
-        if (_segment == 0)
-          ...widget.state.timetable.map(
-            (s) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Card(
-                child: ListTile(
-                  leading: CampusOsStatusBadge(
-                    label: s.day,
-                    tone: s.isSubstitution ? CampusOsBadgeTone.warning : CampusOsBadgeTone.neutral,
-                  ),
-                  title: Text(s.subject),
-                  subtitle: Text('${s.timeRange} · ${s.room} · ${s.teacher}'),
+        const SchoolOneSectionHead(title: 'Weekly Schedule'),
+        const SizedBox(height: 8),
+        ...state.timetable.map(
+          (s) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Card(
+              child: ListTile(
+                leading: SchoolOneBadge(
+                  label: s.day,
+                  bgColor: s.isSubstitution ? SchoolOneColors.amberSoft : SchoolOneColors.brandSoft,
+                  fgColor: s.isSubstitution ? SchoolOneColors.amberText : SchoolOneColors.brand,
                 ),
-              ),
-            ),
-          )
-        else
-          ...widget.state.courses.map(
-            (c) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(c.$1, style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 4),
-                      Text('${c.$2} · ${c.$3}'),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Opened learning unit for ${c.$1}')),
-                          );
-                        },
-                        icon: const Icon(Icons.play_circle_outline),
-                        label: const Text('Open Resources & Live Room'),
-                      ),
-                    ],
-                  ),
-                ),
+                title: Text(s.subject, style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text('${s.timeRange} · ${s.room} · ${s.teacher}'),
               ),
             ),
           ),
+        ),
       ],
     );
   }
 }
 
-class StudentTasksTab extends StatelessWidget {
-  const StudentTasksTab({
+class StudentTasksScreen extends StatelessWidget {
+  const StudentTasksScreen({
     super.key,
     required this.state,
-    required this.strings,
     required this.onSubmitAssignment,
     required this.onLaunchQuiz,
   });
 
   final StudentPortalState state;
-  final CampusOsStrings strings;
   final ValueChanged<String> onSubmitAssignment;
   final ValueChanged<StudentQuizItem> onLaunchQuiz;
 
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       children: [
-        const CampusOsSectionHeader(
-          title: 'Assignments & Window Locks',
-          subtitle: 'Closed submission windows lock automatically at deadline.',
-        ),
+        const SchoolOneSectionHead(title: 'Assignments & Window Locks'),
+        const SizedBox(height: 6),
+        const SchoolOneRuleNote(text: 'Closed submission windows lock automatically at deadline.'),
         const SizedBox(height: 10),
         ...state.assignments.map(
           (a) => Padding(
@@ -248,26 +217,17 @@ class StudentTasksTab extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        CampusOsStatusBadge(
-                          label: a.subject,
-                          tone: CampusOsBadgeTone.neutral,
-                        ),
+                        SchoolOneBadge.info(a.subject),
                         if (a.submitted)
-                          const CampusOsStatusBadge(
-                            label: 'Submitted',
-                            tone: CampusOsBadgeTone.success,
-                          )
+                          SchoolOneBadge.success('Submitted')
                         else if (a.windowLocked)
-                          const CampusOsStatusBadge(
-                            label: 'Locked',
-                            tone: CampusOsBadgeTone.danger,
-                          ),
+                          SchoolOneBadge.danger('Locked'),
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text(a.title, style: Theme.of(context).textTheme.titleMedium),
+                    Text(a.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                     const SizedBox(height: 4),
-                    Text(a.dueLabel),
+                    Text(a.dueLabel, style: const TextStyle(color: SchoolOneColors.muted, fontSize: 12.5)),
                     const SizedBox(height: 10),
                     if (a.windowLocked)
                       const FilledButton(
@@ -283,7 +243,7 @@ class StudentTasksTab extends StatelessWidget {
                     else
                       Text(
                         a.submissionNote ?? 'Verified & queued',
-                        style: const TextStyle(color: CampusOsColors.successText, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: SchoolOneColors.greenText, fontWeight: FontWeight.w700),
                       ),
                   ],
                 ),
@@ -291,12 +251,7 @@ class StudentTasksTab extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 14),
-        const CampusOsSectionHeader(
-          title: 'CBT Practice & Timed Quizzes',
-          subtitle: 'Pre-flight rule check and proctored window isolation.',
-        ),
-        const SizedBox(height: 10),
+        const SchoolOneSubSectionLabel('CBT Practice & Timed Quizzes'),
         ...state.quizzes.map(
           (q) => Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -309,13 +264,16 @@ class StudentTasksTab extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(q.title, style: Theme.of(context).textTheme.titleMedium),
+                          Text(q.title, style: const TextStyle(fontWeight: FontWeight.w800)),
                           const SizedBox(height: 4),
-                          Text('${q.subject} · ${q.questionCount} Qs · ${q.durationMinutes} mins'),
+                          Text('${q.subject} · ${q.questionCount} Qs · ${q.durationMinutes} mins', style: const TextStyle(color: SchoolOneColors.muted, fontSize: 12.5)),
                           if (q.lastScorePct != null)
-                            Text(
-                              'Last Attempt Score: ${q.lastScorePct}%',
-                              style: const TextStyle(color: CampusOsColors.successText, fontWeight: FontWeight.w700),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                'Last Attempt Score: ${q.lastScorePct}%',
+                                style: const TextStyle(color: SchoolOneColors.greenText, fontWeight: FontWeight.w700),
+                              ),
                             ),
                         ],
                       ),
@@ -335,41 +293,45 @@ class StudentTasksTab extends StatelessWidget {
   }
 }
 
-class StudentResultsTab extends StatelessWidget {
-  const StudentResultsTab({super.key, required this.state});
-
+class StudentResultsScreen extends StatelessWidget {
+  const StudentResultsScreen({super.key, required this.state});
   final StudentPortalState state;
 
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       children: [
-        const CampusOsHeroCard(
-          title: 'Published Exam Results & NEP HPC',
-          subtitle: 'Only moderation-approved report cards appear here.',
-          trailingChip: CampusOsStatusBadge(
-            label: '91.5% · Distinction',
-            tone: CampusOsBadgeTone.success,
-          ),
-        ),
-        const SizedBox(height: 14),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Subject-Wise Scores', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Published Exam Results & NEP HPC', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                          Text('${state.studentName} · ${state.classSection}', style: const TextStyle(color: SchoolOneColors.muted, fontSize: 12.5)),
+                        ],
+                      ),
+                    ),
+                    SchoolOneBadge.success('91.5% · Distinction'),
+                  ],
+                ),
+                const Divider(height: 22),
                 ...state.publishedResults.map(
                   (r) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(child: Text(r.$1)),
-                        Text('${r.$2} · ${r.$3}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        Expanded(child: Text(r.$1, style: const TextStyle(fontWeight: FontWeight.w600))),
+                        Text(r.$2, style: const TextStyle(fontWeight: FontWeight.w800)),
+                        const SizedBox(width: 8),
+                        SchoolOneBadge.info(r.$3),
                       ],
                     ),
                   ),
@@ -385,127 +347,16 @@ class StudentResultsTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('NEP 2020 Holistic Progress Competencies', style: Theme.of(context).textTheme.titleMedium),
+                const Text('NEP 2020 Holistic Progress Competencies', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: state.hpcTags
-                      .map((t) => CampusOsStatusBadge(label: t, tone: CampusOsBadgeTone.success))
-                      .toList(growable: false),
+                  children: state.hpcTags.map(SchoolOneBadge.success).toList(growable: false),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Self-Reflection: Enjoyed solving algebraic geometry problems cleanly in group labs.',
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class StudentProfileTab extends StatelessWidget {
-  const StudentProfileTab({
-    super.key,
-    required this.state,
-    required this.strings,
-    required this.onLocaleChange,
-    required this.onOfflineToggle,
-    required this.onOpenSignIn,
-  });
-
-  final StudentPortalState state;
-  final CampusOsStrings strings;
-  final ValueChanged<String> onLocaleChange;
-  final ValueChanged<bool> onOfflineToggle;
-  final VoidCallback onOpenSignIn;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('${state.studentName} · ${state.classSection}', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text('Admission No: ${state.admissionNo} · Attendance: ${state.attendancePct}%'),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: onOpenSignIn,
-                  icon: const Icon(Icons.login_outlined),
-                  label: Text(strings.signInLabel),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Library Loans & Returns', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                ...state.libraryLoans.map(
-                  (l) => ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l.$1),
-                    subtitle: Text(l.$2),
-                    trailing: CampusOsStatusBadge(
-                      label: l.$3,
-                      tone: l.$3 == 'Issued' ? CampusOsBadgeTone.warning : CampusOsBadgeTone.success,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Language / భాష / भाषा', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: const Text('English'),
-                      selected: state.localeCode == 'en',
-                      onSelected: (_) => onLocaleChange('en'),
-                    ),
-                    ChoiceChip(
-                      label: const Text('తెలుగు'),
-                      selected: state.localeCode == 'te',
-                      onSelected: (_) => onLocaleChange('te'),
-                    ),
-                    ChoiceChip(
-                      label: const Text('हिन्दी'),
-                      selected: state.localeCode == 'hi',
-                      onSelected: (_) => onLocaleChange('hi'),
-                    ),
-                  ],
-                ),
-                const Divider(),
-                SwitchListTile(
-                  title: const Text('Offline Study Preview'),
-                  subtitle: const Text('Simulates cached timetable & materials'),
-                  value: state.offlineMode,
-                  onChanged: onOfflineToggle,
+                const SchoolOneRuleNote(
+                  text: 'Only moderation-approved report cards appear here.',
                 ),
               ],
             ),

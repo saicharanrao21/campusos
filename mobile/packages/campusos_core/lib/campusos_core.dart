@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-enum CampusOsAppRole { parent, student, teacher, driver }
+enum CampusOsAppRole { parent, student, teacher, driver, admin, company }
 
 class CampusOsApiConfig {
   const CampusOsApiConfig({
@@ -334,6 +334,76 @@ class CampusOsMobileRepository {
       },
     );
     return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchSetupOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/setup/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchStudentsOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/students/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchAdmissionsOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/admissions/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchHrOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/hr/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchOperationsOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/operations/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchAnalyticsOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/analytics/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchIntegrationsOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/integrations/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> fetchComplianceOverview() async {
+    final res = await dio.get<Map<String, dynamic>>('/compliance/overview');
+    return res.data ?? <String, dynamic>{};
+  }
+
+  Future<List<Map<String, dynamic>>> fetchAuditEvents({int limit = 20}) async {
+    final res = await dio.get<Map<String, dynamic>>(
+      '/audit/events',
+      queryParameters: <String, Object?>{'limit': limit},
+    );
+    final raw = res.data?['events'];
+    if (raw is List) {
+      return raw.cast<Map<String, dynamic>>();
+    }
+    return const <Map<String, dynamic>>[];
+  }
+
+  Future<List<Map<String, dynamic>>> fetchSupportTickets() async {
+    final res = await dio.get<Map<String, dynamic>>('/support/tickets');
+    final raw = res.data?['tickets'];
+    if (raw is List) {
+      return raw.cast<Map<String, dynamic>>();
+    }
+    return const <Map<String, dynamic>>[];
+  }
+
+  Future<List<Map<String, dynamic>>> fetchPlatformOrganizations() async {
+    final res = await dio.get<Map<String, dynamic>>('/saas/organizations');
+    final raw = res.data?['organizations'];
+    if (raw is List) {
+      return raw.cast<Map<String, dynamic>>();
+    }
+    return const <Map<String, dynamic>>[];
   }
 }
 

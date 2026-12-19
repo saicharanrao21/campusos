@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'src/parent_extra_screens.dart';
 import 'src/parent_models.dart';
 import 'src/parent_screens.dart';
 
@@ -19,7 +20,58 @@ class ParentApp extends ConsumerStatefulWidget {
 }
 
 class _ParentAppState extends ConsumerState<ParentApp> {
-  int _tabIndex = 0;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  String _screen = 'dashboard';
+  String _searchQuery = '';
+
+  static const _titles = <String, (String, String)>{
+    'profile': ('Student Profile', 'Child 360 summary'),
+    'attendance': ('Attendance', 'Daily record & leave requests'),
+    'fees': ('Fees Details', 'Invoices, payments & QR receipts'),
+    'exams': ('Exams', 'Datesheet & hall ticket'),
+    'results': ('Results', 'Grade sheet & NEP HPC'),
+    'timetable': ('Timetable', 'Class schedule'),
+    'homework': ('Assignments', 'Homework tracker'),
+    'transport': ('Transport', 'Live bus position and ETA'),
+    'notices': ('Notices & Events', 'Circulars & PTM'),
+    'calendar': ('Notices & Events', 'Upcoming calendar & circulars'),
+    'library': ('Library', 'Books & dues'),
+    'canteen': ('Canteen', 'Wallet & meals'),
+    'chat': ('Parent Chat', 'Direct teacher messages'),
+    'health': ('Health', 'Medical records'),
+    'behaviour': ('Behaviour', 'Teacher remarks'),
+    'gatepass': ('Gate Pass', 'Outpass & QR pickup'),
+    'certificates': ('Certificates', 'Bonafide & QR verification'),
+    'surveys': ('Surveys', 'Feedback & NPS'),
+    'consents': ('DPDP Consents', 'Privacy controls'),
+    'ai': ('AI Assistant', 'Grounded family assistant'),
+    'kb': ('Knowledge Base', 'Help articles'),
+    'tickets': ('Support Tickets', 'Help & SLA'),
+    'search': ('Search', 'Find modules & events'),
+    'notifications': ('Messages & Alerts', 'Unread school updates'),
+  };
+
+  static const _drawerEntries = <SchoolOneDrawerEntry>[
+    SchoolOneDrawerEntry(id: 'attendance', label: 'Attendance', icon: Icons.calendar_today_outlined),
+    SchoolOneDrawerEntry(id: 'fees', label: 'Fees Details', icon: Icons.account_balance_wallet_outlined),
+    SchoolOneDrawerEntry(id: 'exams', label: 'Exams', icon: Icons.menu_book_outlined),
+    SchoolOneDrawerEntry(id: 'results', label: 'Results', icon: Icons.workspace_premium_outlined),
+    SchoolOneDrawerEntry(id: 'timetable', label: 'Timetable', icon: Icons.schedule_outlined),
+    SchoolOneDrawerEntry(id: 'homework', label: 'Assignments', icon: Icons.edit_note_outlined),
+    SchoolOneDrawerEntry(id: 'transport', label: 'Transport', icon: Icons.directions_bus_outlined),
+    SchoolOneDrawerEntry(id: 'library', label: 'Library', icon: Icons.local_library_outlined),
+    SchoolOneDrawerEntry(id: 'canteen', label: 'Canteen', icon: Icons.coffee_outlined),
+    SchoolOneDrawerEntry(id: 'chat', label: 'Parent Chat', icon: Icons.chat_outlined),
+    SchoolOneDrawerEntry(id: 'health', label: 'Health', icon: Icons.favorite_outline),
+    SchoolOneDrawerEntry(id: 'behaviour', label: 'Behaviour', icon: Icons.star_outline_rounded),
+    SchoolOneDrawerEntry(id: 'gatepass', label: 'Gate Pass', icon: Icons.qr_code_outlined),
+    SchoolOneDrawerEntry(id: 'certificates', label: 'Certificates', icon: Icons.description_outlined),
+    SchoolOneDrawerEntry(id: 'surveys', label: 'Surveys', icon: Icons.rate_review_outlined),
+    SchoolOneDrawerEntry(id: 'consents', label: 'DPDP Consents', icon: Icons.shield_outlined),
+    SchoolOneDrawerEntry(id: 'tickets', label: 'Support Tickets', icon: Icons.confirmation_number_outlined),
+    SchoolOneDrawerEntry(id: 'kb', label: 'Knowledge Base', icon: Icons.help_outline),
+    SchoolOneDrawerEntry(id: 'ai', label: 'AI Assistant', icon: Icons.auto_awesome_outlined),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -27,10 +79,19 @@ class _ParentAppState extends ConsumerState<ParentApp> {
     final ctrl = ref.read(parentControllerProvider.notifier);
     final locale = Locale(state.localeCode);
     final strings = CampusOsStrings.of(locale);
+    final first = state.parentName.replaceAll(RegExp(r'^(Mr\.|Mrs\.|Ms\.)\s+'), '').split(' ').first;
+    final activeTab = _screen == 'dashboard'
+        ? 0
+        : (_screen == 'calendar' || _screen == 'notices')
+            ? 1
+            : (_screen == 'notifications' || _screen == 'chat')
+                ? 2
+                : 3;
+    final hdr = _titles[_screen] ?? ('Parent Portal', state.schoolName);
 
     return MaterialApp(
       title: 'CampusOS · Parent',
-      theme: CampusOsTheme.light(),
+      theme: SchoolOneTheme.light(),
       locale: locale,
       supportedLocales: CampusOsStrings.supportedLocales,
       localizationsDelegates: const [
@@ -40,211 +101,226 @@ class _ParentAppState extends ConsumerState<ParentApp> {
       ],
       home: Builder(
         builder: (innerCtx) => Scaffold(
-          appBar: AppBar(
-            title: Text('CampusOS · ${strings.homeLabel}'),
-            actions: [
-              IconButton(
-                tooltip: strings.messagesLabel,
-                onPressed: () => setState(() => _tabIndex = 2),
-                icon: Badge(
-                  isLabelVisible: state.unacknowledgedCount > 0,
-                  label: Text('${state.unacknowledgedCount}'),
-                  child: const Icon(Icons.notifications_outlined),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Language',
-                onPressed: () {
-                  final next = state.localeCode == 'en'
-                      ? 'te'
-                      : state.localeCode == 'te'
-                          ? 'hi'
-                          : 'en';
-                  ctrl.setLocale(next);
-                },
-                icon: const Icon(Icons.translate_outlined),
-              ),
-            ],
+          key: _scaffoldKey,
+          drawer: SchoolOneDrawer(
+            userName: state.parentName,
+            userTitle: '${state.children.length} enrolled children · ${state.schoolName}',
+            roleLabel: 'Parent Portal',
+            activeId: _screen,
+            sectionTitle: 'My school',
+            entries: _drawerEntries,
+            syncStatus: state.isLiveConnected ? 'Connected' : 'Local preview',
+            onSelect: (id) {
+              _scaffoldKey.currentState?.closeDrawer();
+              setState(() => _screen = id);
+            },
+            onSwitchAccount: () {
+              _scaffoldKey.currentState?.closeDrawer();
+              _openAccount(innerCtx, state, ctrl);
+            },
+            onSecondaryAction: () {
+              final next = state.localeCode == 'en'
+                  ? 'te'
+                  : state.localeCode == 'te'
+                      ? 'hi'
+                      : 'en';
+              ctrl.setLocale(next);
+            },
+            secondaryActionLabel: state.localeCode.toUpperCase(),
           ),
           body: Column(
             children: [
+              if (_screen == 'dashboard')
+                SchoolOneHeroHeader(
+                  portalTitle: 'Parent Portal',
+                  greetingName: first,
+                  subtitle: 'Have a great day ahead!',
+                  userName: state.parentName,
+                  unreadCount: state.unreadCount,
+                  onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
+                  onOpenNotifications: () => setState(() => _screen = 'notifications'),
+                  onOpenAccount: () => _openAccount(innerCtx, state, ctrl),
+                  onSearchSubmitted: (q) => setState(() {
+                    _searchQuery = q;
+                    _screen = 'search';
+                  }),
+                  onSearchChanged: (q) {
+                    if (q.trim().length >= 2) {
+                      setState(() {
+                        _searchQuery = q;
+                        _screen = 'search';
+                      });
+                    }
+                  },
+                )
+              else
+                SchoolOneInnerAppBar(
+                  title: hdr.$1,
+                  subtitle: hdr.$2,
+                  userName: state.parentName,
+                  unreadCount: state.unreadCount,
+                  onBack: () => setState(() => _screen = 'dashboard'),
+                  onOpenNotifications: () => setState(() => _screen = 'notifications'),
+                  onOpenAccount: () => _openAccount(innerCtx, state, ctrl),
+                ),
               if (state.offlineMode)
                 const CampusOsOfflineBanner(
-                  message: 'Offline mode active · Leave & service requests will queue locally.',
+                  message: 'Offline mode · Requests queue locally until reconnected.',
                 ),
               if (state.errorMessage != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: CampusOsErrorPanel(
-                    message: state.errorMessage!,
-                    onRetry: ctrl.refreshFromApi,
-                  ),
-                ),
-              if (_tabIndex != 4)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: const BoxDecoration(
-                    color: CampusOsColors.surface,
-                    border: Border(bottom: BorderSide(color: CampusOsColors.border)),
-                  ),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        const Text(
-                          'Child: ',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                            color: CampusOsColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        ...state.children.map(
-                          (c) => Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: Semantics(
-                              selected: c.id == state.selectedChild.id,
-                              button: true,
-                              child: ChoiceChip(
-                                label: Text('${c.name} (${c.gradeSection})'),
-                                selected: c.id == state.selectedChild.id,
-                                onSelected: (_) => ctrl.selectChild(c.id),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                  child: CampusOsErrorPanel(message: state.errorMessage!),
                 ),
               Expanded(
                 child: state.loading
                     ? const Center(child: CircularProgressIndicator())
-                    : IndexedStack(
-                        index: _tabIndex,
-                        children: [
-                          ParentHomeTab(
-                            state: state,
-                            strings: strings,
-                            onJumpTab: (i) => setState(() => _tabIndex = i),
-                            onOpenLeaveDialog: () => _showLeaveDialog(innerCtx, ctrl),
-                            onPayInvoice: (inv) => _showPaySheet(innerCtx, ctrl, inv),
-                          ),
-                          ParentChildrenTab(
-                            state: state,
-                            strings: strings,
-                            onToggleHomework: ctrl.toggleHomework,
-                            onOpenLeaveDialog: () => _showLeaveDialog(innerCtx, ctrl),
-                          ),
-                          ParentMessagesTab(
-                            messages: state.messages,
-                            strings: strings,
-                            onAcknowledge: (id) async {
-                              await ctrl.acknowledgeMessage(id);
-                              if (innerCtx.mounted) {
-                                ScaffoldMessenger.of(innerCtx).showSnackBar(
-                                  const SnackBar(content: Text('Circular acknowledged')),
-                                );
-                              }
-                            },
-                          ),
-                          ParentPaymentsTab(
-                            state: state,
-                            strings: strings,
-                            onPayInvoice: (inv) => _showPaySheet(innerCtx, ctrl, inv),
-                          ),
-                          ParentMoreTab(
-                            state: state,
-                            strings: strings,
-                            onToggleConsent: ctrl.toggleConsent,
-                            onLocaleChange: ctrl.setLocale,
-                            onOfflineToggle: ctrl.toggleOfflineMode,
-                            onOpenServiceDialog: () => _showServiceDialog(innerCtx, ctrl),
-                            onOpenSignInDialog: () => _showSignInDialog(innerCtx, ctrl),
-                          ),
-                        ],
-                      ),
+                    : _buildBody(innerCtx, state, ctrl),
               ),
             ],
           ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _tabIndex,
-            onDestinationSelected: (i) => setState(() => _tabIndex = i),
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
-                label: strings.homeLabel,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.family_restroom_outlined),
-                selectedIcon: const Icon(Icons.family_restroom),
-                label: strings.childrenLabel,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.chat_bubble_outline),
-                selectedIcon: const Icon(Icons.chat_bubble),
-                label: strings.messagesLabel,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.payments_outlined),
-                selectedIcon: const Icon(Icons.payments),
-                label: strings.paymentsLabel,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.menu_outlined),
-                selectedIcon: const Icon(Icons.menu),
-                label: strings.moreLabel,
-              ),
-            ],
+          bottomNavigationBar: SchoolOneBottomNav(
+            activeTab: activeTab,
+            unreadCount: state.unreadCount,
+            homeLabel: strings.homeLabel,
+            messagesLabel: strings.messagesLabel,
+            moreLabel: strings.moreLabel,
+            onHome: () => setState(() => _screen = 'dashboard'),
+            onCalendar: () => setState(() => _screen = 'calendar'),
+            onMessages: () => setState(() => _screen = 'notifications'),
+            onMore: () => _scaffoldKey.currentState?.openDrawer(),
           ),
         ),
       ),
     );
   }
 
-  Future<void> _showPaySheet(BuildContext context, ParentController ctrl, FeeInvoice inv) async {
+  Widget _buildBody(BuildContext ctx, ParentPortalState state, ParentController ctrl) {
+    return switch (_screen) {
+      'dashboard' => SingleChildScrollView(
+          child: ParentDashboardBody(
+            state: state,
+            onTapTile: (id) => setState(() => _screen = id),
+            onSelectChild: ctrl.selectChild,
+            onViewAllEvents: () => setState(() => _screen = 'calendar'),
+            onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
+          ),
+        ),
+      'transport' => ParentTransportScreen(state: state, onSelectChild: ctrl.selectChild),
+      'fees' => ParentFeesScreen(
+          state: state,
+          onSelectChild: ctrl.selectChild,
+          onPayInvoice: (inv) => _showPaySheet(ctx, ctrl, inv),
+        ),
+      'attendance' => ParentAttendanceScreen(
+          state: state,
+          onSelectChild: ctrl.selectChild,
+          onOpenLeaveDialog: () => _showLeaveDialog(ctx, ctrl),
+        ),
+      'results' => ParentResultsScreen(state: state, onSelectChild: ctrl.selectChild),
+      'timetable' => ParentTimetableScreen(state: state, onSelectChild: ctrl.selectChild),
+      'homework' => ParentHomeworkScreen(
+          state: state,
+          onSelectChild: ctrl.selectChild,
+          onToggle: ctrl.toggleHomework,
+        ),
+      'calendar' || 'notices' => ParentNoticesScreen(
+          state: state,
+          onAcknowledge: (id) async {
+            await ctrl.acknowledgeMessage(id);
+            if (ctx.mounted) {
+              ScaffoldMessenger.of(ctx).showSnackBar(
+                const SnackBar(content: Text('Circular acknowledged')),
+              );
+            }
+          },
+        ),
+      'chat' => ParentChatScreen(state: state, onSend: ctrl.sendChat),
+      'notifications' => SchoolOneNotificationsView(
+          items: state.notifications,
+          onMarkAllRead: ctrl.markAllNotificationsRead,
+          onTapItem: (n) {
+            ctrl.markNotificationRead(n.id);
+            if (n.targetScreen != null) setState(() => _screen = n.targetScreen!);
+          },
+        ),
+      'search' => SchoolOneSearchView(
+          initialQuery: _searchQuery,
+          tiles: parentQuickTiles,
+          events: state.events,
+          onSelectTile: (t) => setState(() => _screen = t.id),
+        ),
+      'ai' => SchoolOneAiAssistantView(
+          greeting: 'Hello ${state.parentName.split(' ').last}! Ask about fees due, attendance, bus status, results, or canteen wallet.',
+          quickPrompts: const ['Fees due', 'Attendance', 'Bus status', 'Results', 'Canteen wallet'],
+          answerBuilder: ctrl.aiAnswer,
+        ),
+      'kb' => const SchoolOneKbView(articles: ParentPortalState.kbArticles),
+      'tickets' => SchoolOneTicketsView(
+          tickets: state.tickets,
+          onCreateTicket: ctrl.createTicket,
+        ),
+      _ => ParentCampusModuleScreen(
+          screenId: _screen,
+          state: state,
+          onSelectChild: ctrl.selectChild,
+          onTopUpCanteen: ctrl.topUpCanteen,
+          onRequestGatePass: ctrl.requestGatePass,
+          onToggleConsent: ctrl.toggleConsent,
+          onSurveyRate: ctrl.submitSurveyRating,
+        ),
+    };
+  }
+
+  void _openAccount(BuildContext ctx, ParentPortalState state, ParentController ctrl) {
+    showSchoolOneAccountSheet(
+      context: ctx,
+      name: state.parentName,
+      title: 'Parent & Guardian · ${state.children.length} children',
+      roleLabel: 'Parent Portal',
+      schoolName: state.schoolName,
+      syncStatus: state.isLiveConnected ? 'Connected' : 'Local preview',
+      localeCode: state.localeCode,
+      offlineMode: state.offlineMode,
+      onToggleOffline: ctrl.toggleOfflineMode,
+      onLocaleChange: ctrl.setLocale,
+      onConnectApi: () => _showSignIn(ctx, ctrl),
+    );
+  }
+
+  Future<void> _showPaySheet(BuildContext ctx, ParentController ctrl, FeeInvoice inv) async {
     String method = 'UPI';
     await showModalBottomSheet<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => Padding(
+      context: ctx,
+      builder: (sCtx) => StatefulBuilder(
+        builder: (sCtx, setS) => Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Pay ${inv.title}', style: Theme.of(ctx).textTheme.titleLarge),
-              const SizedBox(height: 6),
-              Text('${inv.id} · Amount: ₹${inv.amountInr}'),
+              Text('Pay ${inv.title}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Text('${inv.id} · ₹${inv.amountInr}'),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
-                children: ['UPI', 'RuPay / Card', 'NetBanking']
-                    .map(
-                      (m) => ChoiceChip(
-                        label: Text(m),
-                        selected: method == m,
-                        onSelected: (_) => setSheetState(() => method = m),
-                      ),
-                    )
+                children: ['UPI', 'Card', 'NetBanking']
+                    .map((m) => ChoiceChip(label: Text(m), selected: method == m, onSelected: (_) => setS(() => method = m)))
                     .toList(growable: false),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton.icon(
+                child: FilledButton(
                   onPressed: () {
                     ctrl.payInvoice(inv.id, method: method);
-                    Navigator.of(ctx).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Payment confirmed via $method · Receipt ready')),
+                    Navigator.of(sCtx).pop();
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      SnackBar(content: Text('Payment confirmed via $method · QR receipt ready')),
                     );
                   },
-                  icon: const Icon(Icons.check_circle_outline),
-                  label: Text('Confirm ₹${inv.amountInr} Payment'),
+                  child: Text('Confirm ₹${inv.amountInr} Payment'),
                 ),
               ),
             ],
@@ -254,116 +330,56 @@ class _ParentAppState extends ConsumerState<ParentApp> {
     );
   }
 
-  Future<void> _showLeaveDialog(BuildContext context, ParentController ctrl) async {
+  Future<void> _showLeaveDialog(BuildContext ctx, ParentController ctrl) async {
     final dateCtrl = TextEditingController(text: '20 Dec 2026');
-    final reasonCtrl = TextEditingController(text: 'Medical appointment');
+    final reasonCtrl = TextEditingController(text: 'Family event');
     await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
+      context: ctx,
+      builder: (dCtx) => AlertDialog(
         title: const Text('Submit Leave Request'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: dateCtrl,
-              decoration: const InputDecoration(labelText: 'Date / Duration'),
-            ),
+            TextField(controller: dateCtrl, decoration: const InputDecoration(labelText: 'Date / Duration')),
             const SizedBox(height: 10),
-            TextField(
-              controller: reasonCtrl,
-              decoration: const InputDecoration(labelText: 'Reason'),
-            ),
+            TextField(controller: reasonCtrl, decoration: const InputDecoration(labelText: 'Reason')),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(dCtx).pop(), child: const Text('Cancel')),
           FilledButton(
             onPressed: () {
               ctrl.submitLeave(dateCtrl.text, reasonCtrl.text);
-              Navigator.of(ctx).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Leave request logged')),
-              );
+              Navigator.of(dCtx).pop();
             },
-            child: const Text('Submit Leave'),
+            child: const Text('Submit'),
           ),
         ],
       ),
     );
   }
 
-  Future<void> _showServiceDialog(BuildContext context, ParentController ctrl) async {
-    String selectedType = 'Bonafide Certificate';
-    final notesCtrl = TextEditingController(text: 'For scholarship verification');
+  Future<void> _showSignIn(BuildContext ctx, ParentController ctrl) async {
+    final e = TextEditingController();
+    final p = TextEditingController();
     await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDlgState) => AlertDialog(
-          title: const Text('New Family Service Request'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<String>(
-                initialValue: selectedType,
-                items: const [
-                  DropdownMenuItem(value: 'Bonafide Certificate', child: Text('Bonafide Certificate')),
-                  DropdownMenuItem(value: 'Parent Gate Pass', child: Text('Parent Gate Pass')),
-                  DropdownMenuItem(value: 'Transport Route Change', child: Text('Transport Route Change')),
-                ],
-                onChanged: (v) {
-                  if (v != null) setDlgState(() => selectedType = v);
-                },
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: notesCtrl,
-                decoration: const InputDecoration(labelText: 'Request Notes'),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () {
-                ctrl.submitServiceRequest(selectedType, notesCtrl.text);
-                Navigator.of(ctx).pop();
-              },
-              child: const Text('Submit Request'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showSignInDialog(BuildContext context, ParentController ctrl) async {
-    final emailCtrl = TextEditingController();
-    final passCtrl = TextEditingController();
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Sign in to CampusOS API'),
+      context: ctx,
+      builder: (dCtx) => AlertDialog(
+        title: const Text('Connect CampusOS Server'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: emailCtrl,
-              decoration: const InputDecoration(labelText: 'Parent Email'),
-            ),
+            TextField(controller: e, decoration: const InputDecoration(labelText: 'Email')),
             const SizedBox(height: 10),
-            TextField(
-              controller: passCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password'),
-            ),
+            TextField(controller: p, obscureText: true, decoration: const InputDecoration(labelText: 'Password')),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(dCtx).pop(), child: const Text('Cancel')),
           FilledButton(
             onPressed: () async {
-              Navigator.of(ctx).pop();
-              await ctrl.signInAndSync(emailCtrl.text, passCtrl.text);
+              Navigator.of(dCtx).pop();
+              await ctrl.signInAndSync(e.text, p.text);
             },
             child: const Text('Connect'),
           ),

@@ -1,7 +1,7 @@
 import 'package:campusos_core/campusos_core.dart';
 import 'package:campusos_design/campusos_design.dart';
 import 'package:campusos_offline/campusos_offline.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum AttendanceMark { unmarked, present, absent, late }
@@ -73,10 +73,17 @@ class TeacherTaskItem {
 class TeacherPortalState {
   const TeacherPortalState({
     required this.localeCode,
+    required this.teacherName,
+    required this.schoolName,
     required this.sectionName,
     required this.roster,
     required this.sections,
     required this.tasks,
+    required this.events,
+    required this.notifications,
+    required this.chatLog,
+    required this.tickets,
+    required this.leaveRequests,
     required this.queueState,
     required this.queuedCount,
     required this.conflictCount,
@@ -90,10 +97,17 @@ class TeacherPortalState {
   });
 
   final String localeCode;
+  final String teacherName;
+  final String schoolName;
   final String sectionName;
   final List<TeacherStudentRow> roster;
   final List<TeacherClassSection> sections;
   final List<TeacherTaskItem> tasks;
+  final List<SchoolOneEventItem> events;
+  final List<SchoolOneNotificationItem> notifications;
+  final List<({bool isMe, String text, String time})> chatLog;
+  final List<SchoolOneTicketItem> tickets;
+  final List<(String range, String type, String status)> leaveRequests;
   final OfflineQueueVisualState queueState;
   final int queuedCount;
   final int conflictCount;
@@ -113,10 +127,37 @@ class TeacherPortalState {
   int get absentCount =>
       roster.where((r) => r.mark == AttendanceMark.absent).length;
 
+  int get unreadCount => notifications.where((n) => n.unread).length;
+
+  static const kbArticles = <SchoolOneKbArticle>[
+    SchoolOneKbArticle(
+      id: 'tkb-1',
+      category: 'Attendance',
+      title: 'Offline 40-student roll-call & conflicts',
+      body: 'Mark all present queues locally. When syncing, server-approved leaves raise an explicit conflict instead of silently overwriting.',
+    ),
+    SchoolOneKbArticle(
+      id: 'tkb-2',
+      category: 'Marks & Moderation',
+      title: 'Submitting marks to the moderation gate',
+      body: 'Once submitted, marks lock against edits until the exam coordinator reviews or returns the sheet.',
+    ),
+    SchoolOneKbArticle(
+      id: 'tkb-3',
+      category: 'Communication',
+      title: 'DLT templates & quiet hours',
+      body: 'Parent messages respect 9 PM–7 AM quiet hours and log delivery receipts.',
+    ),
+  ];
+
   TeacherPortalState copyWith({
     String? localeCode,
     List<TeacherStudentRow>? roster,
     List<TeacherTaskItem>? tasks,
+    List<SchoolOneNotificationItem>? notifications,
+    List<({bool isMe, String text, String time})>? chatLog,
+    List<SchoolOneTicketItem>? tickets,
+    List<(String range, String type, String status)>? leaveRequests,
     OfflineQueueVisualState? queueState,
     int? queuedCount,
     int? conflictCount,
@@ -131,10 +172,17 @@ class TeacherPortalState {
   }) {
     return TeacherPortalState(
       localeCode: localeCode ?? this.localeCode,
+      teacherName: teacherName,
+      schoolName: schoolName,
       sectionName: sectionName,
       roster: roster ?? this.roster,
       sections: sections,
       tasks: tasks ?? this.tasks,
+      events: events,
+      notifications: notifications ?? this.notifications,
+      chatLog: chatLog ?? this.chatLog,
+      tickets: tickets ?? this.tickets,
+      leaveRequests: leaveRequests ?? this.leaveRequests,
       queueState: queueState ?? this.queueState,
       queuedCount: queuedCount ?? this.queuedCount,
       conflictCount: conflictCount ?? this.conflictCount,
@@ -162,7 +210,7 @@ class TeacherPortalState {
     final roster = List<TeacherStudentRow>.generate(40, (idx) {
       final base = idx < firstNames.length
           ? firstNames[idx]
-          : 'Student ${idx + 1} (${6}B)';
+          : 'Student ${idx + 1} (6B)';
       return TeacherStudentRow(
         id: 'stu-${idx + 1}',
         rollNumber: idx + 1,
@@ -173,6 +221,8 @@ class TeacherPortalState {
     });
     return TeacherPortalState(
       localeCode: 'en',
+      teacherName: 'Vikram Deshmukh',
+      schoolName: 'Sunrise Public School',
       sectionName: 'Class 6B',
       roster: roster,
       sections: const [
@@ -206,6 +256,78 @@ class TeacherPortalState {
           section: 'Class 6B',
           status: 'Assigned · 34/40 done',
         ),
+      ],
+      events: const [
+        SchoolOneEventItem(
+          monthShort: 'DEC',
+          dayNumber: '20',
+          weekdayShort: 'Sun',
+          title: 'Department Moderation Review',
+          timeLabel: '11:00 AM',
+          venue: 'Staff Room 2',
+        ),
+        SchoolOneEventItem(
+          monthShort: 'DEC',
+          dayNumber: '22',
+          weekdayShort: 'Tue',
+          title: 'Parent-Teacher Meeting',
+          timeLabel: '09:30 AM',
+          venue: 'Class 6B',
+        ),
+        SchoolOneEventItem(
+          monthShort: 'DEC',
+          dayNumber: '26',
+          weekdayShort: 'Sat',
+          title: 'Unit Test 2 Invigilation',
+          timeLabel: '09:00 AM',
+          venue: 'Hall A',
+        ),
+      ],
+      notifications: const [
+        SchoolOneNotificationItem(
+          id: 'tn-1',
+          title: 'Medical leave approved for Diya Sharma',
+          body: 'Coordinator finalized leave on server before morning roll-call.',
+          timeLabel: '10m ago',
+          icon: Icons.event_busy_outlined,
+          unread: true,
+          targetScreen: 'attendance',
+        ),
+        SchoolOneNotificationItem(
+          id: 'tn-2',
+          title: 'Term 2 marks moderation due Friday',
+          body: 'Submit Class 6B Mathematics sheet to lock scores for review.',
+          timeLabel: '2h ago',
+          icon: Icons.grading_outlined,
+          unread: true,
+          targetScreen: 'results',
+        ),
+        SchoolOneNotificationItem(
+          id: 'tn-3',
+          title: 'Substitution assigned: Class 7A (10:15 AM)',
+          body: 'Covering for Mr. Verma · Linear Equations Drill.',
+          timeLabel: '3h ago',
+          icon: Icons.swap_horiz_outlined,
+          unread: false,
+          targetScreen: 'timetable',
+        ),
+      ],
+      chatLog: const [
+        (isMe: true, text: 'Namaste Rajesh ji, Aarav performed wonderfully in today’s Algebra lab.', time: '09:40 AM'),
+        (isMe: false, text: 'Thank you sir! We will review the Ex 4.2 worksheet this evening.', time: '09:52 AM'),
+      ],
+      tickets: const [
+        SchoolOneTicketItem(
+          id: 'TKT-201',
+          subject: 'Projector bulb dim in Room 204',
+          category: 'Facilities',
+          status: 'Open',
+          slaLabel: '6h left',
+        ),
+      ],
+      leaveRequests: const [
+        ('28 Dec 2026', 'Casual Leave', 'Pending'),
+        ('14 Nov 2026', 'Medical Leave', 'Approved'),
       ],
       queueState: OfflineQueueVisualState.synced,
       queuedCount: 0,
@@ -242,12 +364,22 @@ class TeacherController extends StateNotifier<TeacherPortalState> {
   final OfflineSyncEngine _syncEngine;
   final CampusOsMobileRepository _repository;
 
-  void setLocale(String localeCode) {
-    state = state.copyWith(localeCode: localeCode);
+  void setLocale(String localeCode) => state = state.copyWith(localeCode: localeCode);
+
+  void toggleOfflineMode(bool offline) => state = state.copyWith(offlineMode: offline);
+
+  void markAllNotificationsRead() {
+    state = state.copyWith(
+      notifications: state.notifications.map((n) => n.copyWith(unread: false)).toList(growable: false),
+    );
   }
 
-  void toggleOfflineMode(bool offline) {
-    state = state.copyWith(offlineMode: offline);
+  void markNotificationRead(String id) {
+    state = state.copyWith(
+      notifications: state.notifications
+          .map((n) => n.id == id ? n.copyWith(unread: false) : n)
+          .toList(growable: false),
+    );
   }
 
   Future<void> markAllPresent() async {
@@ -323,9 +455,7 @@ class TeacherController extends StateNotifier<TeacherPortalState> {
             date: DateTime.now().toIso8601String().substring(0, 10),
             records: [item.payload],
           );
-        } catch (_) {
-          // Offline queue fallback stays lossless
-        }
+        } catch (_) {}
       }
       return const SyncResult(SyncUploadOutcome.applied);
     });
@@ -333,7 +463,6 @@ class TeacherController extends StateNotifier<TeacherPortalState> {
   }
 
   Future<void> resolveConflictKeepServer() async {
-    // Re-sync marking Diya Sharma excused as accepted server truth
     final nextRoster = state.roster
         .map((r) => r.name == 'Diya Sharma' ? r.copyWith(mark: AttendanceMark.absent) : r)
         .toList(growable: false);
@@ -368,8 +497,50 @@ class TeacherController extends StateNotifier<TeacherPortalState> {
     state = state.copyWith(roster: nextRoster);
   }
 
-  void submitModerationGate() {
-    state = state.copyWith(moderationSubmitted: true);
+  void submitModerationGate() => state = state.copyWith(moderationSubmitted: true);
+
+  void sendChat(String text) {
+    if (text.trim().isEmpty) return;
+    state = state.copyWith(
+      chatLog: [...state.chatLog, (isMe: true, text: text.trim(), time: 'Just now')],
+    );
+  }
+
+  void applyLeave(String range, String type) {
+    state = state.copyWith(
+      leaveRequests: [(range, type, state.offlineMode ? 'Queued' : 'Pending'), ...state.leaveRequests],
+    );
+  }
+
+  void createTicket(String subject, String category) {
+    state = state.copyWith(
+      tickets: [
+        SchoolOneTicketItem(
+          id: 'TKT-${202 + state.tickets.length}',
+          subject: subject,
+          category: category,
+          status: state.offlineMode ? 'Queued' : 'Open',
+          slaLabel: '24h SLA',
+        ),
+        ...state.tickets,
+      ],
+    );
+  }
+
+  String aiAnswer(String q) {
+    final s = q.toLowerCase();
+    if (s.contains('att') || s.contains('present')) {
+      return 'Class 6B roll-call: ${state.presentCount}/40 present, ${state.absentCount} absent, ${state.queuedCount} queued offline.';
+    }
+    if (s.contains('moderat') || s.contains('mark') || s.contains('result')) {
+      return state.moderationSubmitted
+          ? 'Term 2 Mathematics marks are locked & submitted to the moderation gate.'
+          : 'Term 2 Mathematics marks sheet is still Draft Open. Submit under Results / Marks.';
+    }
+    if (s.contains('leave')) {
+      return 'Casual Leave balance: 8 days. Latest request: ${state.leaveRequests.first.$1} (${state.leaveRequests.first.$3}).';
+    }
+    return 'Try asking about "attendance", "marks moderation", or "leave balance".';
   }
 
   Future<void> _refreshQueueCounts({List<TeacherStudentRow>? nextRoster}) async {

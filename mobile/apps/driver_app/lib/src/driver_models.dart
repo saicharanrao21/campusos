@@ -1,6 +1,7 @@
 import 'package:campusos_core/campusos_core.dart';
+import 'package:campusos_design/campusos_design.dart';
 import 'package:campusos_offline/campusos_offline.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum RiderBoardingState { waiting, boarded, droppedOff, absent }
@@ -9,23 +10,32 @@ enum RiderBoardingState { waiting, boarded, droppedOff, absent }
 class DriverStopInfo {
   const DriverStopInfo({
     required this.sequence,
+    required this.id,
     required this.stopName,
     required this.scheduledTime,
     required this.ridersCount,
+    required this.dx,
+    required this.dy,
     this.reached = false,
   });
 
   final int sequence;
+  final String id;
   final String stopName;
   final String scheduledTime;
   final int ridersCount;
+  final double dx;
+  final double dy;
   final bool reached;
 
   DriverStopInfo copyWith({bool? reached}) => DriverStopInfo(
         sequence: sequence,
+        id: id,
         stopName: stopName,
         scheduledTime: scheduledTime,
         ridersCount: ridersCount,
+        dx: dx,
+        dy: dy,
         reached: reached ?? this.reached,
       );
 }
@@ -78,9 +88,14 @@ class DriverIncidentLog {
 class DriverPortalState {
   const DriverPortalState({
     required this.localeCode,
+    required this.driverName,
+    required this.schoolName,
     required this.routeTitle,
+    required this.busLabel,
     required this.vehicleReg,
     required this.permitExpiry,
+    required this.shiftMode,
+    required this.busProgress,
     required this.precheckPassed,
     required this.tripActive,
     required this.tripCompleted,
@@ -91,6 +106,8 @@ class DriverPortalState {
     required this.stops,
     required this.riders,
     required this.incidents,
+    required this.events,
+    required this.notifications,
     required this.loading,
     required this.isLiveConnected,
     this.errorMessage,
@@ -98,9 +115,14 @@ class DriverPortalState {
   });
 
   final String localeCode;
+  final String driverName;
+  final String schoolName;
   final String routeTitle;
+  final String busLabel;
   final String vehicleReg;
   final String permitExpiry;
+  final String shiftMode; // 'pickup' | 'drop'
+  final double busProgress;
   final bool precheckPassed;
   final bool tripActive;
   final bool tripCompleted;
@@ -111,6 +133,8 @@ class DriverPortalState {
   final List<DriverStopInfo> stops;
   final List<DriverRiderItem> riders;
   final List<DriverIncidentLog> incidents;
+  final List<SchoolOneEventItem> events;
+  final List<SchoolOneNotificationItem> notifications;
   final bool loading;
   final bool isLiveConnected;
   final String? errorMessage;
@@ -122,8 +146,45 @@ class DriverPortalState {
   int get droppedCount =>
       riders.where((r) => r.status == RiderBoardingState.droppedOff).length;
 
+  int get unreadCount => notifications.where((n) => n.unread).length;
+
+  List<SchoolOneBusStop> get mapStops => stops
+      .map(
+        (s) => SchoolOneBusStop(
+          id: s.id,
+          name: s.stopName,
+          time: s.scheduledTime,
+          dx: s.dx,
+          dy: s.dy,
+        ),
+      )
+      .toList(growable: false);
+
+  static const kbArticles = <SchoolOneKbArticle>[
+    SchoolOneKbArticle(
+      id: 'dkb-1',
+      category: 'Safety Gate',
+      title: 'Pre-trip safety check before moving',
+      body: 'Confirm brakes, first-aid kit, CCTV, permit, and fire extinguisher to unlock Start Morning Trip.',
+    ),
+    SchoolOneKbArticle(
+      id: 'dkb-2',
+      category: 'Boarding & PIN',
+      title: 'Verifying guardian pickup PINs',
+      body: 'Always match the 4-digit guardian PIN before marking a rider boarded or dropped off. No fee or grade data is shown here.',
+    ),
+    SchoolOneKbArticle(
+      id: 'dkb-3',
+      category: 'Dead-Zone Mode',
+      title: 'GPS & boarding pings without signal',
+      body: 'Pings queue locally with monotonic IDs and sync automatically once cellular service returns.',
+    ),
+  ];
+
   DriverPortalState copyWith({
     String? localeCode,
+    String? shiftMode,
+    double? busProgress,
     bool? precheckPassed,
     bool? tripActive,
     bool? tripCompleted,
@@ -134,6 +195,7 @@ class DriverPortalState {
     List<DriverStopInfo>? stops,
     List<DriverRiderItem>? riders,
     List<DriverIncidentLog>? incidents,
+    List<SchoolOneNotificationItem>? notifications,
     bool? loading,
     bool? isLiveConnected,
     String? errorMessage,
@@ -142,9 +204,14 @@ class DriverPortalState {
   }) {
     return DriverPortalState(
       localeCode: localeCode ?? this.localeCode,
+      driverName: driverName,
+      schoolName: schoolName,
       routeTitle: routeTitle,
+      busLabel: busLabel,
       vehicleReg: vehicleReg,
       permitExpiry: permitExpiry,
+      shiftMode: shiftMode ?? this.shiftMode,
+      busProgress: busProgress ?? this.busProgress,
       precheckPassed: precheckPassed ?? this.precheckPassed,
       tripActive: tripActive ?? this.tripActive,
       tripCompleted: tripCompleted ?? this.tripCompleted,
@@ -155,6 +222,8 @@ class DriverPortalState {
       stops: stops ?? this.stops,
       riders: riders ?? this.riders,
       incidents: incidents ?? this.incidents,
+      events: events,
+      notifications: notifications ?? this.notifications,
       loading: loading ?? this.loading,
       isLiveConnected: isLiveConnected ?? this.isLiveConnected,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
@@ -164,9 +233,14 @@ class DriverPortalState {
 
   factory DriverPortalState.initial() => const DriverPortalState(
         localeCode: 'en',
+        driverName: 'Suresh Babu',
+        schoolName: 'Sunrise Public School',
         routeTitle: 'Route 4 · Karimnagar South',
+        busLabel: 'Bus 12',
         vehicleReg: 'TS-02-UB-2026',
         permitExpiry: 'Valid until 31 Dec 2027',
+        shiftMode: 'pickup',
+        busProgress: 0.16,
         precheckPassed: false,
         tripActive: false,
         tripCompleted: false,
@@ -179,21 +253,30 @@ class DriverPortalState {
         stops: [
           DriverStopInfo(
             sequence: 1,
+            id: 'st-1',
             stopName: 'Vidyanagar Gate 2',
             scheduledTime: '07:40 AM',
             ridersCount: 2,
+            dx: 0.16,
+            dy: 0.72,
           ),
           DriverStopInfo(
             sequence: 2,
+            id: 'st-2',
             stopName: 'Kaman Chowk Circle',
             scheduledTime: '07:52 AM',
             ridersCount: 1,
+            dx: 0.48,
+            dy: 0.46,
           ),
           DriverStopInfo(
             sequence: 3,
+            id: 'st-3',
             stopName: 'Green Valley Campus Gate',
             scheduledTime: '08:10 AM',
             ridersCount: 3,
+            dx: 0.84,
+            dy: 0.28,
           ),
         ],
         riders: [
@@ -223,6 +306,44 @@ class DriverPortalState {
           ),
         ],
         incidents: [],
+        events: [
+          SchoolOneEventItem(
+            monthShort: 'DEC',
+            dayNumber: '21',
+            weekdayShort: 'Mon',
+            title: 'Monthly Fleet Safety Drill',
+            timeLabel: '03:00 PM',
+            venue: 'Bus Bay 2',
+          ),
+          SchoolOneEventItem(
+            monthShort: 'DEC',
+            dayNumber: '29',
+            weekdayShort: 'Tue',
+            title: 'Annual Sports Day Early Drop',
+            timeLabel: '01:30 PM',
+            venue: 'Campus Gate',
+          ),
+        ],
+        notifications: [
+          SchoolOneNotificationItem(
+            id: 'dn-1',
+            title: 'Pre-trip safety check required',
+            body: 'Complete safety checklist to unlock Start Morning Trip.',
+            timeLabel: 'Just now',
+            icon: Icons.verified_user_outlined,
+            unread: true,
+            targetScreen: 'transport',
+          ),
+          SchoolOneNotificationItem(
+            id: 'dn-2',
+            title: 'Weather clear along Route 4',
+            body: 'Normal traffic expected near Kaman Chowk Circle.',
+            timeLabel: '30m ago',
+            icon: Icons.traffic_outlined,
+            unread: false,
+            targetScreen: 'transport',
+          ),
+        ],
       );
 }
 
@@ -249,20 +370,28 @@ class DriverController extends StateNotifier<DriverPortalState> {
   final OfflineSyncEngine _syncEngine;
   final CampusOsMobileRepository _repository;
 
-  void setLocale(String localeCode) {
-    state = state.copyWith(localeCode: localeCode);
+  void setLocale(String localeCode) => state = state.copyWith(localeCode: localeCode);
+
+  void setShiftMode(String mode) => state = state.copyWith(shiftMode: mode);
+
+  void togglePrecheck(bool checked) => state = state.copyWith(precheckPassed: checked);
+
+  void toggleGpsUnavailable(bool unavailable) => state = state.copyWith(gpsUnavailable: unavailable);
+
+  void toggleOfflineMode(bool offline) => state = state.copyWith(offlineMode: offline);
+
+  void markAllNotificationsRead() {
+    state = state.copyWith(
+      notifications: state.notifications.map((n) => n.copyWith(unread: false)).toList(growable: false),
+    );
   }
 
-  void togglePrecheck(bool checked) {
-    state = state.copyWith(precheckPassed: checked);
-  }
-
-  void toggleGpsUnavailable(bool unavailable) {
-    state = state.copyWith(gpsUnavailable: unavailable);
-  }
-
-  void toggleOfflineMode(bool offline) {
-    state = state.copyWith(offlineMode: offline);
+  void markNotificationRead(String id) {
+    state = state.copyWith(
+      notifications: state.notifications
+          .map((n) => n.id == id ? n.copyWith(unread: false) : n)
+          .toList(growable: false),
+    );
   }
 
   Future<void> startMorningTrip() async {
@@ -275,10 +404,22 @@ class DriverController extends StateNotifier<DriverPortalState> {
           tripDate: DateTime.now().toIso8601String().substring(0, 10),
           precheckPassed: state.precheckPassed,
         );
-      } catch (_) {
-        // Offline-first fallback keeps driver operational
-      }
+      } catch (_) {}
     }
+  }
+
+  void moveToNextStop() {
+    final nextIdx = state.stops.indexWhere((s) => !s.reached);
+    if (nextIdx == -1) return;
+    final updatedStops = [
+      for (var i = 0; i < state.stops.length; i++)
+        i == nextIdx ? state.stops[i].copyWith(reached: true) : state.stops[i],
+    ];
+    final reachedCount = updatedStops.where((s) => s.reached).length;
+    state = state.copyWith(
+      stops: updatedStops,
+      busProgress: (reachedCount / updatedStops.length).clamp(0.0, 1.0),
+    );
   }
 
   Future<void> queueGpsTelemetryPing() async {
@@ -299,7 +440,11 @@ class DriverController extends StateNotifier<DriverPortalState> {
     final updatedStops = state.stops
         .map((s) => s.sequence == sequence ? s.copyWith(reached: !s.reached) : s)
         .toList(growable: false);
-    state = state.copyWith(stops: updatedStops);
+    final reachedCount = updatedStops.where((s) => s.reached).length;
+    state = state.copyWith(
+      stops: updatedStops,
+      busProgress: (reachedCount / updatedStops.length).clamp(0.1, 1.0),
+    );
   }
 
   Future<void> verifyRider(
@@ -319,9 +464,7 @@ class DriverController extends StateNotifier<DriverPortalState> {
           verificationMethod: 'guardian_pin',
           clientOperationId: 'brd-$riderId-${DateTime.now().millisecondsSinceEpoch}',
         );
-      } catch (_) {
-        // Queued seamlessly for sync
-      }
+      } catch (_) {}
     }
   }
 
@@ -335,27 +478,41 @@ class DriverController extends StateNotifier<DriverPortalState> {
           tripId: 'trip-route-4',
           description: 'Driver emergency SOS triggered from Route 4',
         );
-      } catch (_) {
-        // Local SOS banner stays armed cleanly
-      }
+      } catch (_) {}
     }
   }
 
   void logIncident(String category, String notes) {
-    final next = [
-      DriverIncidentLog(
-        id: 'inc-${state.incidents.length + 1}',
-        category: category,
-        notes: notes,
-        timestampLabel: 'Just now',
-      ),
-      ...state.incidents,
-    ];
-    state = state.copyWith(incidents: next);
+    state = state.copyWith(
+      incidents: [
+        DriverIncidentLog(
+          id: 'inc-${state.incidents.length + 1}',
+          category: category,
+          notes: notes,
+          timestampLabel: 'Just now',
+        ),
+        ...state.incidents,
+      ],
+    );
   }
 
-  void finishTripReconciliation() {
-    state = state.copyWith(tripActive: false, tripCompleted: true);
+  void finishTripReconciliation() => state = state.copyWith(tripActive: false, tripCompleted: true);
+
+  String aiAnswer(String q) {
+    final s = q.toLowerCase();
+    if (s.contains('stop') || s.contains('next')) {
+      final next = state.stops.firstWhere((st) => !st.reached, orElse: () => state.stops.last);
+      return 'Next stop: ${next.stopName} (${next.scheduledTime}) · ${next.ridersCount} riders assigned.';
+    }
+    if (s.contains('board') || s.contains('rider')) {
+      return '${state.boardedCount}/${state.riders.length} riders boarded, ${state.droppedCount} dropped off.';
+    }
+    if (s.contains('pre') || s.contains('safe')) {
+      return state.precheckPassed
+          ? 'Pre-trip safety check is completed. Ready to run Route 4.'
+          : 'Complete the pre-trip safety check inside Transport to unlock Start Morning Trip.';
+    }
+    return 'Ask about "next stop", "riders", or "safety check". (Strict privacy: no academic or fee records accessible.)';
   }
 
   Future<void> signInAndSync(String email, String password) async {

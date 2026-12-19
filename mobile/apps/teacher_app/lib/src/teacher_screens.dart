@@ -4,162 +4,149 @@ import 'package:flutter/material.dart';
 
 import 'teacher_models.dart';
 
-class TeacherTodayTab extends StatelessWidget {
-  const TeacherTodayTab({
+const teacherQuickTiles = <SchoolOneQuickTile>[
+  SchoolOneQuickTile(id: 'profile', label: 'Profile', subtitle: 'Faculty card', icon: Icons.person_outline, tone: SchoolOneTone.lavender),
+  SchoolOneQuickTile(id: 'calendar', label: 'Events', subtitle: 'School calendar', icon: Icons.event_outlined, tone: SchoolOneTone.peach),
+  SchoolOneQuickTile(id: 'attendance', label: 'Attendance', subtitle: 'Roll call (40)', icon: Icons.fact_check_outlined, tone: SchoolOneTone.mint),
+  SchoolOneQuickTile(id: 'exams', label: 'Exams', subtitle: 'Invigilation', icon: Icons.menu_book_outlined, tone: SchoolOneTone.lime),
+  SchoolOneQuickTile(id: 'assignments', label: 'Assignments', subtitle: 'Homework & plans', icon: Icons.edit_note_outlined, tone: SchoolOneTone.peach),
+  SchoolOneQuickTile(id: 'timetable', label: 'Timetable', subtitle: 'My periods', icon: Icons.schedule_outlined, tone: SchoolOneTone.sky),
+  SchoolOneQuickTile(id: 'students', label: 'Students', subtitle: 'Assigned roster', icon: Icons.groups_outlined, tone: SchoolOneTone.blue),
+  SchoolOneQuickTile(id: 'notices', label: 'Notices', subtitle: 'Circulars & DLT', icon: Icons.campaign_outlined, tone: SchoolOneTone.purple),
+  SchoolOneQuickTile(id: 'behaviour', label: 'Behaviour', subtitle: 'Merits & remarks', icon: Icons.star_outline_rounded, tone: SchoolOneTone.yellow),
+  SchoolOneQuickTile(id: 'results', label: 'Results', subtitle: 'Marks entry', icon: Icons.grading_outlined, tone: SchoolOneTone.aqua),
+  SchoolOneQuickTile(id: 'courses', label: 'Online Courses', subtitle: 'LMS modules', icon: Icons.play_lesson_outlined, tone: SchoolOneTone.pink),
+  SchoolOneQuickTile(id: 'cbt', label: 'Online Exams', subtitle: 'CBT bank', icon: Icons.quiz_outlined, tone: SchoolOneTone.orange),
+];
+
+class TeacherDashboardBody extends StatelessWidget {
+  const TeacherDashboardBody({
     super.key,
     required this.state,
-    required this.onJumpTab,
+    required this.onTapTile,
+    required this.onViewAllEvents,
+    required this.onOpenDrawer,
   });
 
   final TeacherPortalState state;
-  final ValueChanged<int> onJumpTab;
+  final ValueChanged<String> onTapTile;
+  final VoidCallback onViewAllEvents;
+  final VoidCallback onOpenDrawer;
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        CampusOsHeroCard(
-          title: 'Good morning, Teacher',
-          subtitle: 'Class 6B Coordinator · 4 periods today · 40 students in roll-call scope',
-          trailingChip: CampusOsStatusBadge(
-            label: '${state.presentCount}/40 Present',
-            tone: CampusOsBadgeTone.success,
+    final todo = <SchoolOneAlertRowData>[
+      SchoolOneAlertRowData(
+        icon: Icons.fact_check_outlined,
+        title: 'Class 6B morning attendance',
+        subtitle: '${state.presentCount}/40 marked · Queue: ${state.queuedCount}',
+        badgeLabel: state.presentCount == 40 ? 'Done' : 'Mark',
+        bgColor: state.conflictCount > 0 ? SchoolOneColors.redSoft : SchoolOneColors.brandSoft,
+        fgColor: state.conflictCount > 0 ? SchoolOneColors.redText : SchoolOneColors.brand,
+        targetId: 'attendance',
+      ),
+      SchoolOneAlertRowData(
+        icon: Icons.grading_outlined,
+        title: state.moderationSubmitted ? 'Term 2 Marks Locked' : 'Term 2 Marks Moderation Pending',
+        subtitle: state.moderationSubmitted ? 'Submitted for coordinator review.' : 'Class 6B Mathematics draft still open.',
+        badgeLabel: state.moderationSubmitted ? 'Locked' : 'Review',
+        bgColor: state.moderationSubmitted ? SchoolOneColors.greenSoft : SchoolOneColors.amberSoft,
+        fgColor: state.moderationSubmitted ? SchoolOneColors.greenText : SchoolOneColors.amberText,
+        targetId: 'results',
+      ),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SchoolOneSectionHead(
+            title: 'Quick Access',
+            actionLabel: 'View All',
+            onAction: onOpenDrawer,
           ),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            const Expanded(
-              child: CampusOsKpiCard(
-                title: 'Periods Today',
+          const SizedBox(height: 8),
+          SchoolOneQuickGrid(
+            tiles: teacherQuickTiles,
+            onTapTile: (t) => onTapTile(t.id),
+          ),
+          const SizedBox(height: 18),
+          SchoolOneSectionHead(
+            title: 'Upcoming Events',
+            actionLabel: 'View Calendar',
+            onAction: onViewAllEvents,
+          ),
+          const SizedBox(height: 8),
+          SchoolOneEventsCard(events: state.events, onViewAll: onViewAllEvents),
+          const SchoolOneSubSectionLabel('My day at a glance'),
+          SchoolOneStatGrid(
+            items: [
+              const SchoolOneStatItem(
+                label: 'Periods Today',
                 value: '4',
-                semanticsLabel: '4 scheduled teaching periods today',
+                icon: Icons.schedule_outlined,
+                color: SchoolOneColors.brand,
+                bgColor: SchoolOneColors.brandSoft,
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: CampusOsKpiCard(
-                title: 'Roll-Call',
+              SchoolOneStatItem(
+                label: 'Roll-Call',
                 value: '${state.presentCount}/40',
-                semanticsLabel: '${state.presentCount} of 40 present',
+                icon: Icons.fact_check_outlined,
+                color: SchoolOneColors.green,
+                bgColor: SchoolOneColors.greenSoft,
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: CampusOsKpiCard(
-                title: 'Tasks Open',
+              SchoolOneStatItem(
+                label: 'Tasks Active',
                 value: '${state.tasks.length}',
-                semanticsLabel: '${state.tasks.length} teacher tasks active',
+                icon: Icons.assignment_outlined,
+                color: SchoolOneColors.blue,
+                bgColor: SchoolOneColors.blueSoft,
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        const CampusOsSectionHeader(title: "Today's Teaching Schedule"),
-        const SizedBox(height: 8),
-        const Card(
-          child: Padding(
-            padding: EdgeInsets.all(14),
+              SchoolOneStatItem(
+                label: 'Sync Conflicts',
+                value: '${state.conflictCount}',
+                icon: Icons.warning_amber_rounded,
+                color: state.conflictCount > 0 ? SchoolOneColors.redText : SchoolOneColors.amberText,
+                bgColor: state.conflictCount > 0 ? SchoolOneColors.redSoft : SchoolOneColors.amberSoft,
+              ),
+            ],
+          ),
+          SchoolOneAlertCard(
+            title: 'To do',
+            alerts: todo,
+            onTapAlert: onTapTile,
+          ),
+          const SchoolOneSubSectionLabel("Today's periods"),
+          Card(
             child: Column(
               children: [
                 ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.schedule),
-                  title: Text('08:30 AM · Class 6B Mathematics'),
-                  subtitle: Text('Room 204 · Linear Equations'),
-                  trailing: CampusOsStatusBadge(label: 'Next', tone: CampusOsBadgeTone.success),
+                  leading: SchoolOneBadge.success('08:30'),
+                  title: const Text('Class 6B Mathematics', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('Room 204 · Linear Equations'),
+                  trailing: SchoolOneBadge.success('Next'),
+                  onTap: () => onTapTile('attendance'),
                 ),
-                Divider(),
+                const Divider(height: 1),
                 ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.swap_horiz),
-                  title: Text('10:15 AM · Class 7A Substitution'),
-                  subtitle: Text('Covering for Mr. Verma · Practice Drill'),
-                  trailing: CampusOsStatusBadge(label: 'Substitution', tone: CampusOsBadgeTone.warning),
+                  leading: SchoolOneBadge.warning('10:15'),
+                  title: const Text('Class 7A Substitution', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('Covering for Mr. Verma · Practice Drill'),
+                  trailing: SchoolOneBadge.warning('Sub'),
+                  onTap: () => onTapTile('timetable'),
                 ),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () => onJumpTab(2),
-                icon: const Icon(Icons.fact_check_outlined),
-                label: const Text('Rapid Attendance'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => onJumpTab(3),
-                icon: const Icon(Icons.grading_outlined),
-                label: const Text('Marks Entry'),
-              ),
-            ),
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class TeacherClassesTab extends StatelessWidget {
-  const TeacherClassesTab({super.key, required this.state});
-
-  final TeacherPortalState state;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const CampusOsSectionHeader(
-          title: 'Assigned Classes & Syllabus Scope',
-          subtitle: 'Scoped by section-subject ABAC assignments.',
-        ),
-        const SizedBox(height: 10),
-        ...state.sections.map(
-          (sec) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(sec.name, style: Theme.of(context).textTheme.titleMedium),
-                        ),
-                        CampusOsStatusBadge(
-                          label: '${sec.studentCount} students',
-                          tone: CampusOsBadgeTone.neutral,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text('${sec.subject} · Syllabus ${sec.syllabusPct}% complete'),
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(value: sec.syllabusPct / 100),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class TeacherAttendanceTab extends StatelessWidget {
-  const TeacherAttendanceTab({
+class TeacherAttendanceScreen extends StatelessWidget {
+  const TeacherAttendanceScreen({
     super.key,
     required this.state,
     required this.strings,
@@ -179,7 +166,7 @@ class TeacherAttendanceTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       children: [
         Card(
           child: Padding(
@@ -189,11 +176,12 @@ class TeacherAttendanceTab extends StatelessWidget {
               children: [
                 Text(
                   '${state.sectionName} · 40 Students Roll-Call',
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Present: ${state.presentCount} · Absent: ${state.absentCount} · Queue Pending: ${state.queuedCount}',
+                  style: const TextStyle(color: SchoolOneColors.muted, fontSize: 12.5),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -233,17 +221,11 @@ class TeacherAttendanceTab extends StatelessWidget {
                 children: [
                   const Text(
                     'Server Conflict Detected (Zero Silent Overwrite)',
-                    style: TextStyle(
-                      color: CampusOsColors.dangerText,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: TextStyle(color: CampusOsColors.dangerText, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 6),
                   ...state.conflictReasons.map(
-                    (c) => Text(
-                      c.$2,
-                      style: const TextStyle(color: CampusOsColors.dangerText),
-                    ),
+                    (c) => Text(c.$2, style: const TextStyle(color: CampusOsColors.dangerText)),
                   ),
                   const SizedBox(height: 10),
                   FilledButton(
@@ -255,11 +237,7 @@ class TeacherAttendanceTab extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 14),
-        const CampusOsSectionHeader(
-          title: 'Tap Student to Toggle (Present -> Absent -> Late)',
-        ),
-        const SizedBox(height: 8),
+        const SchoolOneSubSectionLabel('Tap Student to Toggle (Present -> Absent -> Late)'),
         ...state.roster.map((stu) {
           final (label, tone) = switch (stu.mark) {
             AttendanceMark.present => ('Present', CampusOsBadgeTone.success),
@@ -273,16 +251,13 @@ class TeacherAttendanceTab extends StatelessWidget {
               child: ListTile(
                 onTap: () => onCycleStudent(stu.id),
                 leading: CircleAvatar(
-                  backgroundColor: CampusOsColors.brand100,
+                  backgroundColor: SchoolOneColors.brandSoft,
                   child: Text(
                     '${stu.rollNumber}',
-                    style: const TextStyle(
-                      color: CampusOsColors.brand700,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: const TextStyle(color: SchoolOneColors.brand, fontWeight: FontWeight.w700),
                   ),
                 ),
-                title: Text(stu.name),
+                title: Text(stu.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                 trailing: CampusOsStatusBadge(label: label, tone: tone),
               ),
             ),
@@ -293,268 +268,76 @@ class TeacherAttendanceTab extends StatelessWidget {
   }
 }
 
-class TeacherTasksTab extends StatefulWidget {
-  const TeacherTasksTab({
+class TeacherMarksScreen extends StatelessWidget {
+  const TeacherMarksScreen({
     super.key,
     required this.state,
-    required this.onAddTask,
     required this.onAdjustScore,
     required this.onSubmitModeration,
   });
 
   final TeacherPortalState state;
-  final void Function(String kind, String title) onAddTask;
   final void Function(String studentId, int score) onAdjustScore;
   final VoidCallback onSubmitModeration;
 
   @override
-  State<TeacherTasksTab> createState() => _TeacherTasksTabState();
-}
-
-class _TeacherTasksTabState extends State<TeacherTasksTab> {
-  int _segment = 0;
-
-  @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       children: [
-        SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 0, label: Text('Homework & Plans')),
-            ButtonSegment(value: 1, label: Text('Marks Entry')),
-          ],
-          selected: {_segment},
-          onSelectionChanged: (v) => setState(() => _segment = v.first),
-        ),
-        const SizedBox(height: 14),
-        if (_segment == 0) ...[
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () =>
-                      widget.onAddTask('Homework', 'Quadratic Roots Ex 5.1'),
-                  icon: const Icon(Icons.add_task),
-                  label: const Text('Assign Homework'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => widget.onAddTask(
-                    'Lesson Plan',
-                    'Coordinate Geometry Unit 5',
-                  ),
-                  icon: const Icon(Icons.menu_book_outlined),
-                  label: const Text('Submit Plan'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ...widget.state.tasks.map(
-            (t) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                child: ListTile(
-                  title: Text(t.title),
-                  subtitle: Text('${t.kind} · ${t.section}'),
-                  trailing: CampusOsStatusBadge(
-                    label: t.status,
-                    tone: CampusOsBadgeTone.success,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ] else ...[
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'Term 2 Maths · Subject Teacher Scoped',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      CampusOsStatusBadge(
-                        label: widget.state.moderationSubmitted
-                            ? 'Moderation Locked'
-                            : 'Draft Open',
-                        tone: widget.state.moderationSubmitted
-                            ? CampusOsBadgeTone.success
-                            : CampusOsBadgeTone.warning,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  ...widget.state.roster.take(5).map(
-                        (s) => ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text('${s.rollNumber}. ${s.name}'),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                tooltip: 'Decrease marks',
-                                onPressed: widget.state.moderationSubmitted
-                                    ? null
-                                    : () => widget.onAdjustScore(s.id, s.marksScore - 1),
-                                icon: const Icon(Icons.remove_circle_outline),
-                              ),
-                              Text(
-                                '${s.marksScore}/100',
-                                style: const TextStyle(fontWeight: FontWeight.w700),
-                              ),
-                              IconButton(
-                                tooltip: 'Increase marks',
-                                onPressed: widget.state.moderationSubmitted
-                                    ? null
-                                    : () => widget.onAdjustScore(s.id, s.marksScore + 1),
-                                icon: const Icon(Icons.add_circle_outline),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: widget.state.moderationSubmitted
-                          ? null
-                          : widget.onSubmitModeration,
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Expanded(
                       child: Text(
-                        widget.state.moderationSubmitted
-                            ? 'Submitted for Moderation Approval'
-                            : 'Submit to Moderation Gate',
+                        'Term 2 Maths · Subject Teacher Scoped',
+                        style: TextStyle(fontWeight: FontWeight.w800),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class TeacherMoreTab extends StatelessWidget {
-  const TeacherMoreTab({
-    super.key,
-    required this.state,
-    required this.strings,
-    required this.onLocaleChange,
-    required this.onOfflineToggle,
-    required this.onOpenSignIn,
-  });
-
-  final TeacherPortalState state;
-  final CampusOsStrings strings;
-  final ValueChanged<String> onLocaleChange;
-  final ValueChanged<bool> onOfflineToggle;
-  final VoidCallback onOpenSignIn;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Approved Parent Message Templates', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    'PTM Slot Confirmation',
-                    'Lab Journal Reminder',
-                    'Academic Appreciation',
-                  ]
-                      .map(
-                        (tpl) => ActionChip(
-                          label: Text(tpl),
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Queued DLT-approved template: $tpl')),
-                            );
-                          },
-                        ),
-                      )
-                      .toList(growable: false),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Faculty Account & Leave/CPD', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 4),
-                const Text('Casual Leave Balance: 8 days · CPD Hours Logged: 18 hrs'),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: onOpenSignIn,
-                  icon: const Icon(Icons.login_outlined),
-                  label: Text(strings.signInLabel),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Language / భాష / भाषा', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: const Text('English'),
-                      selected: state.localeCode == 'en',
-                      onSelected: (_) => onLocaleChange('en'),
-                    ),
-                    ChoiceChip(
-                      label: const Text('తెలుగు'),
-                      selected: state.localeCode == 'te',
-                      onSelected: (_) => onLocaleChange('te'),
-                    ),
-                    ChoiceChip(
-                      label: const Text('हिन्दी'),
-                      selected: state.localeCode == 'hi',
-                      onSelected: (_) => onLocaleChange('hi'),
+                    CampusOsStatusBadge(
+                      label: state.moderationSubmitted ? 'Moderation Locked' : 'Draft Open',
+                      tone: state.moderationSubmitted ? CampusOsBadgeTone.success : CampusOsBadgeTone.warning,
                     ),
                   ],
                 ),
-                const Divider(),
-                SwitchListTile(
-                  title: const Text('Offline Campus Area Simulation'),
-                  value: state.offlineMode,
-                  onChanged: onOfflineToggle,
+                const SizedBox(height: 10),
+                ...state.roster.take(5).map(
+                      (s) => ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text('${s.rollNumber}. ${s.name}'),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Decrease marks',
+                              onPressed: state.moderationSubmitted ? null : () => onAdjustScore(s.id, s.marksScore - 1),
+                              icon: const Icon(Icons.remove_circle_outline),
+                            ),
+                            Text('${s.marksScore}/100', style: const TextStyle(fontWeight: FontWeight.w800)),
+                            IconButton(
+                              tooltip: 'Increase marks',
+                              onPressed: state.moderationSubmitted ? null : () => onAdjustScore(s.id, s.marksScore + 1),
+                              icon: const Icon(Icons.add_circle_outline),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: state.moderationSubmitted ? null : onSubmitModeration,
+                    child: Text(
+                      state.moderationSubmitted ? 'Submitted for Moderation Approval' : 'Submit to Moderation Gate',
+                    ),
+                  ),
                 ),
               ],
             ),

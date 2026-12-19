@@ -1,3 +1,4 @@
+import 'package:campusos_design/campusos_design.dart';
 import 'package:campusos_parent_app/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,74 +6,129 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets(
-      'Parent app renders 5 tabs, switches children, pays invoice, acknowledges message, toggles DPDP consents & localizes to Telugu/Hindi',
+      'Parent app renders SchoolOne hero, 12 quick tiles, live bus map, fees QR receipt, chat, canteen, gate pass, DPDP consents, AI assistant & te/hi localization',
       (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final handle = tester.ensureSemantics();
     try {
       await tester.pumpWidget(const ProviderScope(child: ParentApp()));
       await tester.pumpAndSettle();
 
-      // Home tab hero card & child selector
-      expect(find.text('Good morning, Rao Family'), findsOneWidget);
-      expect(find.text('96.4%'), findsOneWidget);
-      expect(find.text('₹18500'), findsAtLeastNWidgets(1));
+      // SchoolOne Hero Header + Quick Access
+      expect(find.text('Parent Portal'), findsOneWidget);
+      expect(find.text('Hello, Rajesh 👋'), findsOneWidget);
+      expect(find.text('Quick Access'), findsOneWidget);
+      expect(find.text('Transport'), findsOneWidget);
+      expect(find.text('Fees Details'), findsOneWidget);
+      expect(find.text('Canteen'), findsOneWidget);
 
-      // Switch child to Anvi Rao (Class 3A)
-      await tester.tap(find.text('Anvi Rao (Class 3A)'));
+      // Transport live bus map
+      await tester.ensureVisible(find.text('Transport'));
+      await tester.tap(find.text('Transport'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SchoolOneBusMap), findsOneWidget);
+      expect(find.textContaining('Bus 12'), findsAtLeastNWidgets(1));
+
+      // Back to Home -> Fees Details -> switch child -> Pay -> QR receipt
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Fees Details'));
+      await tester.tap(find.text('Fees Details'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Anvi Rao (Class 5A)'));
+      await tester.tap(find.text('Anvi Rao (Class 5A)'));
       await tester.pumpAndSettle();
       expect(find.text('₹14200'), findsAtLeastNWidgets(1));
-
-      // Children tab -> Results & HPC
-      await tester.tap(find.byIcon(Icons.family_restroom_outlined));
-      await tester.pumpAndSettle();
-      expect(find.text('Anvi Rao · Attendance Ledger'), findsOneWidget);
-      await tester.tap(find.text('Results & HPC'));
-      await tester.pumpAndSettle();
-      expect(find.text('Published Results & NEP 2020 Holistic Progress'), findsOneWidget);
-
-      // Messages tab -> Acknowledge circular
-      await tester.tap(find.byIcon(Icons.chat_bubble_outline));
-      await tester.pumpAndSettle();
-      expect(find.text('Parent-Teacher Meeting Scheduled (Sat 10 AM)'), findsOneWidget);
-      await tester.tap(find.text('Acknowledge Notice').first);
-      await tester.pumpAndSettle();
-      expect(find.text('Acknowledged'), findsAtLeastNWidgets(1));
-
-      // Payments tab -> Pay invoice via sheet
-      await tester.tap(find.byIcon(Icons.payments_outlined));
-      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Pay Fee Now ₹14200'));
       await tester.tap(find.text('Pay Fee Now ₹14200'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm ₹14200 Payment'));
       await tester.pumpAndSettle();
       expect(find.text('₹0'), findsAtLeastNWidgets(1));
 
-      // More tab -> DPDP Consent toggle + Telugu/Hindi localization
-      await tester.tap(find.byIcon(Icons.menu_outlined));
+      // Back -> Canteen wallet top-up
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Canteen'));
+      await tester.tap(find.text('Canteen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Top Up +₹200 (UPI)'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Top Up +₹200'), findsOneWidget);
+
+      // Drawer -> Parent Chat
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('More'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('DPDP Privacy & Consent Controls'),
-        200,
+        find.text('Parent Chat'),
+        180,
         scrollable: find.byType(Scrollable).last,
       );
-      expect(find.text('DPDP Privacy & Consent Controls'), findsOneWidget);
+      await tester.tap(find.text('Parent Chat'));
+      await tester.pumpAndSettle();
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first)).clearSnackBars();
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Thank you for the update!');
+      await tester.tap(find.byIcon(Icons.send_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Thank you for the update!'), findsOneWidget);
 
+      // Drawer -> Gate Pass QR
+      await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('తెలుగు'),
-        200,
+        find.text('Gate Pass'),
+        180,
         scrollable: find.byType(Scrollable).last,
       );
-      await tester.tap(find.text('తెలుగు'));
+      await tester.tap(find.text('Gate Pass'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Request Early Pickup Pass'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SchoolOneQrMatrix), findsAtLeastNWidgets(1));
+
+      // Drawer -> DPDP Consents
+      await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('DPDP Consents'),
+        180,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.text('DPDP Consents'));
+      await tester.pumpAndSettle();
+      expect(find.text('Transport SMS & Pickup Alerts'), findsOneWidget);
+
+      // Drawer -> AI Assistant
+      await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('AI Assistant'),
+        180,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.text('AI Assistant'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Bus status'));
+      await tester.tap(find.text('Bus status'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bus'), findsAtLeastNWidgets(2));
+
+      // Locale toggle EN -> TE -> HI via Drawer secondary action
+      await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('EN'));
       await tester.pumpAndSettle();
       expect(find.text('హోమ్'), findsOneWidget);
-
-      await tester.tap(find.text('हिन्दी'));
+      await tester.tap(find.text('TE'));
       await tester.pumpAndSettle();
       expect(find.text('होम'), findsOneWidget);
-
-      await tester.tap(find.text('English'));
-      await tester.pumpAndSettle();
-      expect(find.text('Home'), findsAtLeastNWidgets(1));
     } finally {
       handle.dispose();
     }
