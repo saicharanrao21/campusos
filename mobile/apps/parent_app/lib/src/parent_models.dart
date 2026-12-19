@@ -797,10 +797,30 @@ class ParentController extends StateNotifier<ParentPortalState> {
     try {
       await _repository.login(email: email.trim(), password: password);
       final liveKids = await _repository.fetchParentChildren();
+      List<Map<String, dynamic>> liveTickets = const [];
+      try {
+        liveTickets = await _repository.fetchSupportTickets();
+      } catch (_) {}
+      try {
+        await _repository.fetchCommunicationInbox();
+        await _repository.fetchKnowledgeBase(locale: state.localeCode);
+      } catch (_) {}
       state = state.copyWith(
         loading: false,
         isLiveConnected: true,
         connectedEmail: email.trim(),
+        tickets: liveTickets.isEmpty
+            ? state.tickets
+            : liveTickets
+                .take(8)
+                .map((t) => SchoolOneTicketItem(
+                      id: t['ticketNumber']?.toString() ?? t['id']?.toString() ?? 'TKT',
+                      subject: t['subject']?.toString() ?? 'Support Ticket',
+                      category: t['workflowArea']?.toString() ?? 'general',
+                      status: t['status']?.toString() ?? 'open',
+                      slaLabel: t['severity']?.toString() ?? 'P3',
+                    ))
+                .toList(growable: false),
         children: liveKids.isEmpty
             ? state.children
             : liveKids.take(4).map((s) {
@@ -819,9 +839,14 @@ class ParentController extends StateNotifier<ParentPortalState> {
     } catch (e) {
       state = state.copyWith(
         loading: false,
-        errorMessage: 'Server unreachable ($e). Using local family preview.',
+        errorMessage: 'Server unreachable ($e). Check connection and retry.',
       );
     }
+  }
+
+  Future<void> signOut() async {
+    await _repository.logout();
+    state = state.copyWith(isLiveConnected: false, clearError: true);
   }
 }
 

@@ -17,6 +17,7 @@ import {
   jobApplicants,
   jobPostings,
   knowledgeBaseArticles,
+  memberships,
   passwordResetTokens,
   ptmAppointments,
   purchaseOrders,
@@ -851,5 +852,90 @@ export class ExtensionsService {
 
   async triggerOutboxRelayOnce() {
     return this.outboxRelay.runOnce(50);
+  }
+
+  // --- Role Assignment (Memberships) ---
+  async listMemberships(actor: AuthenticatedActor) {
+    return this.dbService.withTenant(
+      { organizationId: actor.scope.organizationId, isPlatformAdmin: actor.isPlatformAdmin },
+      async (tx) => {
+        const mems = await tx
+          .select()
+          .from(memberships)
+          .where(eq(memberships.organizationId, actor.scope.organizationId));
+        const usrs = await tx.select({ id: users.id, displayName: users.displayName, email: users.email }).from(users);
+        const byUser = new Map(usrs.map((u) => [u.id, u]));
+        return mems.map((m) => ({
+          id: m.id,
+          userId: m.userId,
+          displayName: byUser.get(m.userId)?.displayName ?? 'Member',
+          email: byUser.get(m.userId)?.email ?? '',
+          roleId: m.roleId,
+          schoolId: m.schoolId,
+          campusId: m.campusId,
+          status: m.status,
+        }));
+      },
+    );
+  }
+
+  async assignMembershipRole(
+    actor: AuthenticatedActor,
+    membershipId: string,
+    roleId: string,
+    correlationId: string,
+  ) {
+    if (roleId === 'ROLE-001' && !actor.isPlatformAdmin) {
+      throw new ForbiddenException('Only Platform Admin can assign ROLE-001');
+    }
+    return this.dbService.withTenant(
+      { organizationId: actor.scope.organizationId, isPlatformAdmin: actor.isPlatformAdmin },
+      async (tx) => {
+        const [roleRow] = await tx.select().from(roles).where(eq(roles.id, roleId)).limit(1);
+        if (!roleRow) throw new NotFoundException(`Role ${roleId} not found`);
+        if (
+          !actor.isPlatformAdmin &&
+          roleRow.permissions.some((p) => p.startsWith('platform:'))
+        ) {
+          throw new ForbiddenException('Cannot assign a role containing platform:* permissions');
+        }
+        const [updated] = await tx
+          .update(memberships)
+          .set({ roleId })
+          .where(and(eq(memberships.id, membershipId), eq(memberships.organizationId, actor.scope.organizationId)))
+          .returning();
+        if (!updated) throw new NotFoundException('Membership not found in organization');
+
+        await this.auditOutbox.recordAudit(tx, {
+          scope: actor.scope,
+          actorType: 'user',
+          actorId: actor.userId,
+          roleId: actor.roleId,
+          action: 'membership.role.assigned',
+          entityType: 'membership',
+          entityId: membershipId,
+          correlationId,
+          diff: { newRoleId: roleId },
+        });
+        return updated;
+      },
+    );
+  }
+
+  // --- Tenant-Prefixed S3/MinIO Signed URL ---
+  createSignedStorageUrl(
+    actor: AuthenticatedActor,
+    input: { objectKey: string; method: 'GET' | 'PUT'; expiresInSeconds?: number },
+  ) {
+    return this.storage.createSignedUrl({
+      organizationId: actor.scope.organizationId,
+      objectKey: input.objectKey,
+      method: input.method,
+      expiresInSeconds: input.expiresInSeconds,
+    });
+  }
+
+  subscribeTenantEvents(organizationId: string, listener: (evt: Record<string, unknown>) => void) {
+    return this.outboxRelay.subscribeOrganization(organizationId, listener);
   }
 }

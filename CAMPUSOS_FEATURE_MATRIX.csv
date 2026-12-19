@@ -8,21 +8,22 @@ Security,Web token auto-refresh & HTTP security headers,VERIFIED IMPLEMENTED,app
 Security,Release build disables mobile demo role shortcuts,VERIFIED IMPLEMENTED,schoolone_common_screens.dart kDebugMode gate
 Security,Env-driven ROLE-001 Super Admin bootstrap CLI,VERIFIED IMPLEMENTED,apps/api/src/database/bootstrap-super-admin.ts
 Infrastructure,Redis/Valkey distributed rate limiter w/ memory fallback,VERIFIED IMPLEMENTED,apps/api/src/infrastructure/redis.service.ts wired into main.ts
-Infrastructure,Transactional outbox_events relay worker,VERIFIED IMPLEMENTED,apps/api/src/infrastructure/outbox-relay.service.ts + stage2_4_extensions.spec.ts
-Infrastructure,S3/MinIO tenant-prefixed signed URL adapter,PARTIAL,storage.adapter.ts verified unit test; live MinIO/S3 creds pending
+Infrastructure,Transactional outbox_events relay worker + tenant SSE stream,VERIFIED IMPLEMENTED,outbox-relay.service.ts + GET /extensions/events/stream + batch3_integration.spec.ts
+Infrastructure,S3/MinIO tenant-prefixed signed URL endpoint,VERIFIED IMPLEMENTED,POST /extensions/storage/signed-url w/ path traversal collapse + batch3_integration.spec.ts
 Design Tokens,Synced SchoolOne tokens across contracts/ui/flutter,VERIFIED IMPLEMENTED,packages/contracts/src/design-tokens.ts matches campusos-tokens.css & schoolone_palette.dart
 Hierarchy,School Groups + school_group_id additive FK,VERIFIED IMPLEMENTED,Migration 0020 + /extensions/school-groups + stage2_4_extensions.spec.ts
-RBAC,34 system roles (ROLE-001..034) + custom role clone/edit,VERIFIED IMPLEMENTED,Migration 0020 + /extensions/roles + stage2_4_extensions.spec.ts
+RBAC,34 system roles + custom role create/clone/edit + membership assign,VERIFIED IMPLEMENTED,Migration 0020 + /extensions/roles + /extensions/memberships/:id/role + batch3_integration.spec.ts
 Auth,Phone OTP & self-service password reset,VERIFIED IMPLEMENTED,Migration 0020 + /extensions/auth/* + stage2_4_extensions.spec.ts (live SMS gated)
 ERP Modules,PTM Appointments & Surveys/Feedback,VERIFIED IMPLEMENTED,Migration 0020 + /extensions/ptm & /extensions/surveys + /extensions UI
 ERP Modules,HR Recruitment (jobs/applicants/offers),VERIFIED IMPLEMENTED,Migration 0020 + /extensions/recruitment + /extensions UI
 ERP Modules,Procurement (PR -> Approve -> PO -> GRN),VERIFIED IMPLEMENTED,Migration 0020 + /extensions/procurement + /extensions UI
 Support,DB-backed Knowledge Base (/extensions/kb -> /help),VERIFIED IMPLEMENTED,Migration 0020 + apps/web/src/app/help/page.tsx
-Super Admin,Interactive Plans/Incidents/Infra Matrix/Outbox Relay,VERIFIED IMPLEMENTED,apps/web/src/app/super-admin/page.tsx
+Super Admin,Plans/Assign/Transition/GST Invoice/Flags/Incident/Chart/Outbox,VERIFIED IMPLEMENTED,apps/web/src/app/super-admin/page.tsx (CreatePlan/CreateIncident schemas fixed)
+Adapters,Payment (Razorpay/Cashfree) & Comms (MSG91/Meta WA) HTTP adapters,VERIFIED IMPLEMENTED,Mocked HTTP + honest sandbox_only/config_required modes in batch3_integration.spec.ts
 Compliance,Canteen Wallet renamed to Meal Ledger/Orders,VERIFIED IMPLEMENTED,Web & Flutter copy updated (no regulated wallet claims)
 Mobile,4 primary Android apps (Parent/Student/Teacher/Driver),PARTIAL,SchoolOne M3 UI + refresh/logout + SchoolOneReleaseAuthGate (!kDebugMode) + FlutterSecureKvBackend; iOS pending macOS runner
 Mobile,company_app archived to Web Super Admin,VERIFIED IMPLEMENTED,mobile/apps/company_app/ARCHIVED.md (source preserved)
-Edge Agent,.NET 10 Windows Service + AES-256-GCM SQLite queue + xUnit tests,PARTIAL,apps/edge-agent/* + apps/edge-agent.Tests/* authored; compilation gated on Windows .NET 10 SDK runner
+Edge Agent,.NET 10 Windows Service + SQLite AES-GCM + xUnit + install-service.ps1,PARTIAL,Uncompiled locally (.NET 10 SDK absent) — GATED on Windows runner
 iOS,iOS runners & App Store builds,NOT IMPLEMENTED,Requires macOS/Xcode runner (workstation is Windows 11)
 Integrations,Live external credentials (INT-001..INT-010),GATED / PROVIDER DEPENDENT,Adapters & honest status catalog ready; zero live vendor keys provisioned
 Localization,Expanded en/te/hi web & mobile form/validation/error keys,PARTIAL,apps/web/src/lib/i18n.ts + campusos_l10n.dart expanded; deep sub-form copy ongoing

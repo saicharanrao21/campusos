@@ -574,17 +574,40 @@ class TeacherController extends StateNotifier<TeacherPortalState> {
     try {
       await _repository.login(email: email.trim(), password: password);
       await _repository.fetchAcademicsOverview();
+      List<Map<String, dynamic>> liveTickets = const [];
+      try {
+        liveTickets = await _repository.fetchSupportTickets();
+        await _repository.fetchCommunicationInbox();
+      } catch (_) {}
       state = state.copyWith(
         loading: false,
         isLiveConnected: true,
         connectedEmail: email.trim(),
+        tickets: liveTickets.isEmpty
+            ? state.tickets
+            : liveTickets
+                .take(8)
+                .map((t) => SchoolOneTicketItem(
+                      id: t['ticketNumber']?.toString() ?? t['id']?.toString() ?? 'TKT',
+                      subject: t['subject']?.toString() ?? 'Support Ticket',
+                      category: t['workflowArea']?.toString() ?? 'general',
+                      status: t['status']?.toString() ?? 'open',
+                      slaLabel: t['severity']?.toString() ?? 'P3',
+                    ))
+                .toList(growable: false),
       );
     } catch (e) {
       state = state.copyWith(
         loading: false,
-        errorMessage: 'API sign-in failed: $e. Using local teacher workspace.',
+        errorMessage: 'API sign-in failed: $e. Check credentials and retry.',
       );
     }
+  }
+
+  Future<void> signOut() async {
+    await _repository.logout();
+    await _syncEngine.wipeOnLogoutOrRevocation();
+    state = state.copyWith(isLiveConnected: false, queuedCount: 0, clearError: true);
   }
 }
 

@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { and, asc, eq, lt, sql } from 'drizzle-orm';
 import { DatabaseService } from '../database/db.module.js';
@@ -30,12 +31,36 @@ const MAX_OUTBOX_ATTEMPTS = 5;
 @Injectable()
 export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
   private readonly handlers = new Map<string, OutboxHandler[]>();
+  private readonly bus = new EventEmitter();
   private timer: NodeJS.Timeout | null = null;
   private isRunning = false;
   private lastReport: OutboxRelayReport = { scanned: 0, published: 0, retried: 0, deadLettered: 0 };
   private lastRunAt: string | null = null;
+  private totalRelayed = 0;
 
-  constructor(private readonly dbService: DatabaseService) {}
+  constructor(private readonly dbService: DatabaseService) {
+    this.bus.setMaxListeners(200);
+    // Built-in fan-out handler publishing relayed events to tenant-scoped SSE subscribers.
+    this.registerHandler('*', async (evt) => {
+      this.totalRelayed += 1;
+      this.bus.emit(`org:${evt.organizationId}`, {
+        id: evt.id,
+        eventType: evt.eventType,
+        correlationId: evt.correlationId,
+        schoolId: evt.schoolId,
+        campusId: evt.campusId,
+        emittedAt: new Date().toISOString(),
+      });
+    });
+  }
+
+  subscribeOrganization(organizationId: string, listener: (evt: Record<string, unknown>) => void): () => void {
+    const channel = `org:${organizationId}`;
+    this.bus.on(channel, listener);
+    return () => {
+      this.bus.off(channel, listener);
+    };
+  }
 
   registerHandler(eventTypePattern: string, handler: OutboxHandler): void {
     const existing = this.handlers.get(eventTypePattern) ?? [];
@@ -70,6 +95,7 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
     return {
       running: Boolean(this.timer),
       registeredPatterns: [...this.handlers.keys()],
+      totalRelayedSinceBoot: this.totalRelayed,
       lastRunAt: this.lastRunAt,
       lastReport: this.lastReport,
     };

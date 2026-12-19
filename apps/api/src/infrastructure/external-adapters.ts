@@ -153,4 +153,49 @@ export class IntegrationRegistryService {
 
     return entries;
   }
+
+  async dispatchSmsDlt(
+    input: { toE164: string; dltTemplateId: string; message: string },
+    fetchImpl: typeof fetch = fetch,
+  ): Promise<{ mode: 'live_dispatched' | 'config_required'; provider: string; accepted: boolean }> {
+    const authKey = process.env['MSG91_AUTH_KEY'];
+    const senderId = process.env['MSG91_SENDER_ID'];
+    if (!authKey || !senderId) {
+      return { mode: 'config_required', provider: 'msg91', accepted: false };
+    }
+    const res = await fetchImpl('https://control.msg91.com/api/v5/flow/', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authkey: authKey },
+      body: JSON.stringify({
+        template_id: input.dltTemplateId,
+        sender: senderId,
+        recipients: [{ mobiles: input.toE164.replace(/^\+/, ''), message: input.message }],
+      }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    return { mode: 'live_dispatched', provider: 'msg91', accepted: res.ok };
+  }
+
+  async dispatchWhatsAppTemplate(
+    input: { toE164: string; templateName: string; localeCode: string },
+    fetchImpl: typeof fetch = fetch,
+  ): Promise<{ mode: 'live_dispatched' | 'config_required'; provider: string; accepted: boolean }> {
+    const token = process.env['META_WA_TOKEN'];
+    const phoneId = process.env['META_WA_PHONE_NUMBER_ID'];
+    if (!token || !phoneId) {
+      return { mode: 'config_required', provider: 'meta_whatsapp', accepted: false };
+    }
+    const res = await fetchImpl(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        to: input.toE164.replace(/^\+/, ''),
+        type: 'template',
+        template: { name: input.templateName, language: { code: input.localeCode } },
+      }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    return { mode: 'live_dispatched', provider: 'meta_whatsapp', accepted: res.ok };
+  }
 }

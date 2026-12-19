@@ -574,6 +574,11 @@ class StudentController extends StateNotifier<StudentPortalState> {
     state = state.copyWith(loading: true, clearError: true);
     try {
       final lms = await _repository.fetchLmsOverview();
+      try {
+        await _repository.fetchExamsOverview();
+        await _repository.fetchCommunicationInbox();
+        await _repository.fetchKnowledgeBase(locale: state.localeCode);
+      } catch (_) {}
       final rawAsg = (lms['assignments'] as List<dynamic>?) ?? const [];
       final mergedAssignments = rawAsg.isEmpty
           ? state.assignments
@@ -601,6 +606,11 @@ class StudentController extends StateNotifier<StudentPortalState> {
         errorMessage: 'Sync skipped: $e',
       );
     }
+  }
+
+  Future<void> signOut() async {
+    await _repository.logout();
+    state = state.copyWith(isLiveConnected: false, clearError: true);
   }
 }
 

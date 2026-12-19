@@ -51,7 +51,11 @@ export class S3CompatibleStorageAdapter implements ObjectStorageAdapter {
     method: 'GET' | 'PUT';
     expiresInSeconds?: number;
   }): SignedUrlResult {
-    const cleanKey = input.objectKey.replace(/^\/+/, '').replace(/\.\./g, '');
+    const cleanKey = input.objectKey
+      .replace(/\\/g, '/')
+      .replace(/\.\./g, '')
+      .replace(/\/+/g, '/')
+      .replace(/^\/+/, '');
     const tenantKey = `org/${input.organizationId}/${cleanKey}`;
     const ttl = Math.min(3600, Math.max(60, input.expiresInSeconds ?? 900));
     const expiresEpoch = Math.floor(Date.now() / 1000) + ttl;

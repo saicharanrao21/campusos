@@ -1,4 +1,5 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, Param, Patch, Post, Query, Req, Res } from '@nestjs/common';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import {
   AllowPublic,
   AuthenticatedSelf,
@@ -368,5 +369,65 @@ export class ExtensionsController {
   @Post('outbox/relay-once')
   relayOnce() {
     return this.ext.triggerOutboxRelayOnce();
+  }
+
+  // --- Membership Role Assignment ---
+  @RequireAnyPermissions('roles:assign', 'users:manage', 'org:manage')
+  @Get('memberships')
+  listMemberships(@Req() req: RequestWithActor) {
+    return this.ext.listMemberships(req.actor!);
+  }
+
+  @RequireAnyPermissions('roles:assign', 'org:manage')
+  @Patch('memberships/:id/role')
+  assignMembershipRole(
+    @Param('id') membershipId: string,
+    @Body() body: { roleId?: string },
+    @Req() req: RequestWithActor,
+  ) {
+    if (!body?.roleId) throw new BadRequestException('roleId is required');
+    return this.ext.assignMembershipRole(req.actor!, membershipId, body.roleId, req.correlationId ?? 'corr-mem-role');
+  }
+
+  // --- S3 / MinIO Signed URLs ---
+  @AuthenticatedSelf()
+  @Post('storage/signed-url')
+  createSignedUrl(
+    @Body() body: { objectKey?: string; method?: 'GET' | 'PUT'; expiresInSeconds?: number },
+    @Req() req: RequestWithActor,
+  ) {
+    if (!body?.objectKey || (body.method !== 'GET' && body.method !== 'PUT')) {
+      throw new BadRequestException('objectKey and method (GET|PUT) are required');
+    }
+    return this.ext.createSignedStorageUrl(req.actor!, {
+      objectKey: body.objectKey,
+      method: body.method,
+      expiresInSeconds: body.expiresInSeconds,
+    });
+  }
+
+  // --- Real-time Tenant-Scoped Server-Sent Events (SSE) ---
+  @AuthenticatedSelf()
+  @Get('events/stream')
+  streamEvents(@Req() req: FastifyRequest & RequestWithActor, @Res() reply: FastifyReply) {
+    reply.hijack();
+    const res = reply.raw;
+    res.writeHead(200, {
+      'content-type': 'text/event-stream; charset=utf-8',
+      'cache-control': 'no-cache, no-transform',
+      connection: 'keep-alive',
+    });
+    res.write(`event: connected\ndata: ${JSON.stringify({ orgId: req.actor!.scope.organizationId })}\n\n`);
+    const unsubscribe = this.ext.subscribeTenantEvents(req.actor!.scope.organizationId, (evt) => {
+      res.write(`event: outbox\ndata: ${JSON.stringify(evt)}\n\n`);
+    });
+    const ping = setInterval(() => {
+      res.write(': keepalive\n\n');
+    }, 25_000);
+    req.raw.on('close', () => {
+      clearInterval(ping);
+      unsubscribe();
+      res.end();
+    });
   }
 }

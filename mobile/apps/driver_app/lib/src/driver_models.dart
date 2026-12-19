@@ -183,6 +183,7 @@ class DriverPortalState {
 
   DriverPortalState copyWith({
     String? localeCode,
+    String? routeTitle,
     String? shiftMode,
     double? busProgress,
     bool? precheckPassed,
@@ -206,7 +207,7 @@ class DriverPortalState {
       localeCode: localeCode ?? this.localeCode,
       driverName: driverName,
       schoolName: schoolName,
-      routeTitle: routeTitle,
+      routeTitle: routeTitle ?? this.routeTitle,
       busLabel: busLabel,
       vehicleReg: vehicleReg,
       permitExpiry: permitExpiry,
@@ -519,18 +520,28 @@ class DriverController extends StateNotifier<DriverPortalState> {
     state = state.copyWith(loading: true, clearError: true);
     try {
       await _repository.login(email: email.trim(), password: password);
-      await _repository.fetchTransportOverview();
+      final overview = await _repository.fetchTransportOverview();
+      final rawRoutes = (overview['routes'] as List<dynamic>?) ?? const [];
+      final routeTitle = rawRoutes.isNotEmpty
+          ? ((rawRoutes.first as Map<String, dynamic>)['name']?.toString() ?? state.routeTitle)
+          : state.routeTitle;
       state = state.copyWith(
         loading: false,
         isLiveConnected: true,
         connectedEmail: email.trim(),
+        routeTitle: routeTitle,
       );
     } catch (e) {
       state = state.copyWith(
         loading: false,
-        errorMessage: 'API sign-in failed: $e. Continuing in assigned Route 4 mode.',
+        errorMessage: 'API sign-in failed: $e. Check connection and retry.',
       );
     }
+  }
+
+  Future<void> signOut() async {
+    await _repository.logout();
+    state = state.copyWith(isLiveConnected: false, clearError: true);
   }
 }
 
