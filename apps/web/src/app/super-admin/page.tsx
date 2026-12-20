@@ -36,15 +36,37 @@ interface OrgRow { id: string; name: string; slug: string; status: string }
 interface PlanRow { id: string; code: string; name: string; maxSchools: number; maxCampuses: number }
 interface SupportGrantRow { id: string; ticketId: string; reason: string; status: string; durationMinutes: number }
 interface SupportTicketRow { id: string; ticketNumber: string; subject: string; severity: string; status: string }
+interface SchoolRow {
+  id: string;
+  organizationId: string;
+  code: string;
+  name: string;
+  boardAffiliation: string;
+  schoolGroupId?: string | null;
+  status: string;
+}
+interface CampusRow {
+  id: string;
+  organizationId: string;
+  schoolId: string;
+  code: string;
+  name: string;
+  city?: string | null;
+  status: string;
+}
 interface OverviewPayload {
   metrics: {
     totalOrganizations: number;
+    totalSchools?: number;
+    totalCampuses?: number;
     activeSubscriptions: number;
     trialSubscriptions: number;
     suspendedSubscriptions: number;
     openIncidents: number;
   };
   organizations: OrgRow[];
+  schools?: SchoolRow[];
+  campuses?: CampusRow[];
   plans: { code: string; name: string; maxSchools: number; maxCampuses: number }[];
 }
 interface DlqRow { id: string; eventType: string; attempts: number; correlationId: string; createdAt: string }
@@ -104,6 +126,27 @@ export default function SuperAdminPage() {
   const [flagKey, setFlagKey] = useState('ai_copilot_v2');
   const [flagEnabled, setFlagEnabled] = useState(true);
   const [incidentTitle, setIncidentTitle] = useState('');
+
+  // Add / Onboard New School form (calls real POST /api/v1/auth/register-org)
+  const [obOrgName, setObOrgName] = useState('');
+  const [obOrgSlug, setObOrgSlug] = useState('');
+  const [obSchoolCode, setObSchoolCode] = useState('MAIN');
+  const [obSchoolName, setObSchoolName] = useState('');
+  const [obCampusCode, setObCampusCode] = useState('CMP1');
+  const [obCampusName, setObCampusName] = useState('Main Campus');
+  const [obOwnerName, setObOwnerName] = useState('');
+  const [obOwnerEmail, setObOwnerEmail] = useState('');
+  const [obPassword, setObPassword] = useState('');
+  const [obResult, setObResult] = useState<{ orgName: string; schoolName: string; ownerEmail: string } | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const qTab = new URLSearchParams(window.location.search).get('tab');
+      if (qTab && ['tenants', 'onboard', 'plans', 'security', 'tickets', 'integrations', 'dlq', 'apps'].includes(qTab)) {
+        setTab(qTab);
+      }
+    }
+  }, []);
 
   const t = WEB_TRANSLATIONS[locale];
   const notify = (msg: string) => {
@@ -205,15 +248,18 @@ export default function SuperAdminPage() {
 
   return (
     <AppShell
-      workspaceLabel="COMPANY · SUPER ADMIN"
-      contextBanner="PLATFORM ADMINISTRATION · MULTI-TENANT GOVERNANCE"
+      shellMode="platform"
+      workspaceLabel="SUPER ADMIN · SAAS"
+      contextBanner="PLATFORM CONTROL PLANE · MULTI-SCHOOL GOVERNANCE"
       breadcrumbs={[{ label: 'Hub', href: '/' }, { label: 'Super Admin' }]}
       navItems={[
-        { id: 'tenants', label: 'Organizations & Tenants', icon: <Building size={18} aria-hidden="true" /> },
+        { id: 'tenants', label: 'All Schools & Tenants', icon: <Building size={18} aria-hidden="true" /> },
+        { id: 'onboard', label: 'Add / Onboard School', icon: <Building size={18} aria-hidden="true" /> },
         { id: 'plans', label: 'Plans, Billing & Flags', icon: <Flag size={18} aria-hidden="true" /> },
-        { id: 'security', label: 'Consented Support Access', icon: <Shield size={18} aria-hidden="true" /> },
-        { id: 'tickets', label: 'Support Tickets SLA', icon: <LifeBuoy size={18} aria-hidden="true" /> },
         { id: 'integrations', label: 'Adapters & Integrations', icon: <SlidersHorizontal size={18} aria-hidden="true" /> },
+        { id: 'dlq', label: 'Outbox & DLQ', badge: dlq.length > 0 ? String(dlq.length) : undefined, icon: <SlidersHorizontal size={18} aria-hidden="true" /> },
+        { id: 'tickets', label: 'Support Tickets SLA', icon: <LifeBuoy size={18} aria-hidden="true" /> },
+        { id: 'security', label: 'Consented Support Access', icon: <Shield size={18} aria-hidden="true" /> },
         { id: 'apps', label: 'Apps Center', icon: <Smartphone size={18} aria-hidden="true" /> },
       ]}
       activeNavId={tab}
@@ -255,6 +301,141 @@ export default function SuperAdminPage() {
           <LoadingDashboardSkeleton />
         ) : error && (tab === 'tenants' || tab === 'plans' || tab === 'security' || tab === 'tickets') ? (
           <PermissionDeniedPanel title="Platform Access Denied" message={error} requiredPermission="platform:tenants:manage" />
+        ) : null}
+
+        {tab === 'onboard' ? (
+          <section className="cos-card" aria-label="Onboard new school wizard">
+            <PageHeader
+              title="Add / Onboard New School"
+              subtitle="Creates a real isolated Organization, School, Campus, and School Admin owner account inside PostgreSQL (POST /api/v1/auth/register-org)."
+            />
+            {obResult ? (
+              <div style={{ padding: 14, borderRadius: 12, border: '1px solid #0B6B43', background: '#ecfdf5', marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <div>
+                  <strong>Onboarded: {obResult.schoolName} ({obResult.orgName})</strong>
+                  <div style={{ fontSize: 13 }}>School Admin sign-in: <code>{obResult.ownerEmail}</code></div>
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <Link href="/erp" className="cos-btn cos-btn-primary">Open School Admin ERP →</Link>
+                  <Button variant="secondary" onClick={() => setTab('tenants')}>View All Schools</Button>
+                </div>
+              </div>
+            ) : null}
+            <form
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setError(null);
+                try {
+                  const res = await apiFetch<{ organization: { name: string }; school: { name: string } }>('/auth/register-org', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                      organizationName: obOrgName.trim(),
+                      organizationSlug: obOrgSlug.trim().toLowerCase(),
+                      schoolCode: obSchoolCode.trim().toUpperCase(),
+                      schoolName: obSchoolName.trim(),
+                      campusCode: obCampusCode.trim().toUpperCase(),
+                      campusName: obCampusName.trim(),
+                      ownerName: obOwnerName.trim(),
+                      ownerEmail: obOwnerEmail.trim(),
+                      password: obPassword,
+                    }),
+                  });
+                  setObResult({ orgName: res.organization.name, schoolName: res.school.name, ownerEmail: obOwnerEmail.trim() });
+                  notify(`Onboarded ${res.school.name} successfully`);
+                  setObOrgName('');
+                  setObOrgSlug('');
+                  setObSchoolName('');
+                  setObOwnerName('');
+                  setObOwnerEmail('');
+                  setObPassword('');
+                  await loadAll();
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : 'Onboarding failed');
+                }
+              }}
+            >
+              <input required aria-label="Organization or trust name" value={obOrgName} onChange={(e) => setObOrgName(e.target.value)} placeholder="Trust / Organization Name" style={{ minHeight: 48, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+              <input required aria-label="Organization slug" value={obOrgSlug} onChange={(e) => setObOrgSlug(e.target.value)} placeholder="Slug (e.g. sunrise-trust)" style={{ minHeight: 48, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+              <input required aria-label="School name" value={obSchoolName} onChange={(e) => setObSchoolName(e.target.value)} placeholder="School Name" style={{ minHeight: 48, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+              <input required aria-label="School code" value={obSchoolCode} onChange={(e) => setObSchoolCode(e.target.value)} placeholder="School Code (e.g. SRS)" style={{ minHeight: 48, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+              <input required aria-label="Campus name" value={obCampusName} onChange={(e) => setObCampusName(e.target.value)} placeholder="Main Campus Name" style={{ minHeight: 48, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+              <input required aria-label="Campus code" value={obCampusCode} onChange={(e) => setObCampusCode(e.target.value)} placeholder="Campus Code (e.g. MAIN)" style={{ minHeight: 48, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+              <input required aria-label="School admin full name" value={obOwnerName} onChange={(e) => setObOwnerName(e.target.value)} placeholder="School Admin Full Name" style={{ minHeight: 48, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+              <input required type="email" aria-label="School admin email" value={obOwnerEmail} onChange={(e) => setObOwnerEmail(e.target.value)} placeholder="School Admin Email" style={{ minHeight: 48, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+              <input required minLength={10} type="password" aria-label="Initial strong password" value={obPassword} onChange={(e) => setObPassword(e.target.value)} placeholder="Initial Password (10+ chars)" style={{ minHeight: 48, borderRadius: 10, border: '1px solid var(--cos-border)', padding: '0 12px' }} />
+              <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <Button type="submit">Create School &amp; Provision Admin</Button>
+                <Button variant="secondary" onClick={() => setTab('tenants')}>Cancel</Button>
+              </div>
+            </form>
+          </section>
+        ) : null}
+
+        {tab === 'dlq' ? (
+          <section className="cos-card" aria-label="Outbox relay and dead-letter queue">
+            <PageHeader
+              title="Outbox Relay & Dead-Letter Queue"
+              subtitle="Live transactional outbox monitoring across 16 idempotent domain consumers (event_consumer_receipts)."
+              actions={
+                hasToken ? (
+                  <Button
+                    variant="secondary"
+                    onClick={async () => {
+                      try {
+                        const r = await apiFetch<{ published: number; scanned: number }>('/extensions/outbox/relay-once', { method: 'POST' });
+                        notify(`Outbox relay scanned ${r.scanned}, published ${r.published}`);
+                        await loadAll();
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : 'Outbox relay failed');
+                      }
+                    }}
+                  >
+                    Run Outbox Relay Now
+                  </Button>
+                ) : null
+              }
+            />
+            {infra ? (
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
+                <StatusBadge label={`Redis: ${infra.redis.backend}`} tone={infra.redis.connected ? 'success' : 'warning'} />
+                <StatusBadge label={`SSE Fan-Out: ${infra.outbox.fanoutTransport ?? 'local_event_emitter'}`} tone={infra.outbox.fanoutTransport === 'redis_pubsub' ? 'success' : 'neutral'} />
+                <StatusBadge label={`Pending: ${infra.outbox.queue.pending}`} tone="neutral" />
+                <StatusBadge label={`Published: ${infra.outbox.queue.published}`} tone="success" />
+                <StatusBadge label={`Dead-Letter: ${infra.outbox.queue.deadLettered}`} tone={infra.outbox.queue.deadLettered > 0 ? 'warning' : 'success'} />
+              </div>
+            ) : (
+              <RuleNote text="Sign in as Platform Admin (ROLE-001) to inspect live outbox queues and replay dead-letter events." />
+            )}
+            {dlq.length === 0 ? (
+              <EmptyState title="Dead-letter queue is empty" description="All relayed domain events processed cleanly within retry limits." />
+            ) : (
+              <div style={{ display: 'grid', gap: 8 }}>
+                {dlq.map((evt) => (
+                  <div key={evt.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: 12, border: '1px solid var(--cos-border)', borderRadius: 12, flexWrap: 'wrap' }}>
+                    <div>
+                      <code>{evt.eventType}</code>
+                      <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)' }}>Attempts: {evt.attempts} · Corr: {evt.correlationId}</div>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      onClick={async () => {
+                        try {
+                          await apiFetch(`/extensions/outbox/${evt.id}/replay`, { method: 'POST' });
+                          notify(`Re-queued ${evt.eventType}`);
+                          await loadAll();
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : 'Replay failed');
+                        }
+                      }}
+                    >
+                      Replay Event
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         ) : null}
 
         {tab === 'tenants' ? (
@@ -396,12 +577,49 @@ export default function SuperAdminPage() {
           <>
             <KpiStrip
               items={[
-                { id: 'orgs', label: 'Organizations', value: String(data.metrics.totalOrganizations), statusText: 'RLS Isolated', tone: 'success' },
+                { id: 'orgs', label: 'Organizations', value: String(data.metrics.totalOrganizations), statusText: `${data.metrics.totalSchools ?? 0} schools · ${data.metrics.totalCampuses ?? 0} campuses`, tone: 'success' },
                 { id: 'act', label: 'Active Plans', value: String(data.metrics.activeSubscriptions), statusText: `${data.metrics.trialSubscriptions} on trial`, tone: 'success' },
                 { id: 'sus', label: 'Suspended', value: String(data.metrics.suspendedSubscriptions), statusText: 'Export preserved', tone: data.metrics.suspendedSubscriptions > 0 ? 'warning' : 'success' },
                 { id: 'inc', label: 'Open Incidents', value: String(data.metrics.openIncidents), statusText: 'Public status synced', tone: data.metrics.openIncidents > 0 ? 'warning' : 'success' },
               ]}
             />
+
+            {tab === 'tenants' && data.schools && data.schools.length > 0 ? (
+              <section className="cos-card" aria-label="All schools hierarchy">
+                <PageHeader
+                  title={`All Registered Schools (${data.schools.length})`}
+                  subtitle="Click Open School ERP to work inside the School Admin portal with full left-bar modules."
+                  actions={
+                    <Button onClick={() => setTab('onboard')}>+ Add / Onboard School</Button>
+                  }
+                />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: 10 }}>
+                  {data.schools.slice(0, 12).map((sch) => {
+                    const org = data.organizations.find((o) => o.id === sch.organizationId);
+                    const cmpCount = (data.campuses ?? []).filter((c) => c.schoolId === sch.id).length;
+                    return (
+                      <article key={sch.id} style={{ border: '1px solid var(--cos-border)', borderRadius: 12, padding: 12, background: 'var(--cos-canvas)', display: 'grid', gap: 6 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                          <strong>{sch.name}</strong>
+                          <StatusBadge label={sch.status} tone={sch.status === 'active' ? 'success' : 'warning'} />
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)' }}>
+                          {org?.name ?? 'Tenant Org'} · Code: <code>{sch.code}</code> · {sch.boardAffiliation} · {cmpCount} campus{cmpCount === 1 ? '' : 'es'}
+                        </div>
+                        <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+                          <Link href="/erp" className="cos-btn cos-btn-primary" style={{ minHeight: 36, fontSize: 12.5, padding: '0 12px' }}>
+                            Open School ERP →
+                          </Link>
+                          <Link href="/setup" className="cos-btn cos-btn-secondary" style={{ minHeight: 36, fontSize: 12.5, padding: '0 10px' }}>
+                            Setup
+                          </Link>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
 
             <section className="cos-card" aria-label="Platform analytics chart">
               <PageHeader title="Tenant & Subscription Distribution" subtitle="Accessible live SVG summary of tenant subscriptions and open platform incidents." />

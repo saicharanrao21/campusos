@@ -195,12 +195,10 @@ textarea:focus-visible {
   position: sticky;
   top: 0;
   height: 100vh;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  overflow-y: auto;
+  gap: 10px;
   box-shadow: 2px 0 16px rgba(19, 35, 27, 0.04);
 }
 
@@ -211,6 +209,7 @@ textarea:focus-visible {
   border-radius: 0 0 20px 0;
   position: relative;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .so-sidebar-hero::after {
@@ -250,6 +249,49 @@ textarea:focus-visible {
   background: var(--cos-brand-100);
   color: var(--cos-brand-700);
   font-weight: 800;
+}
+
+.cos-page-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  margin-bottom: 18px;
+  background: #ffffff;
+  border: 1px solid var(--cos-border);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(19, 35, 27, 0.03);
+}
+
+.cos-page-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #374151;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.cos-page-tab-btn:hover {
+  background: #f5f6ff;
+  color: var(--cos-brand-700);
+}
+
+.cos-page-tab-btn[aria-current="page"] {
+  background: var(--so-hero-gradient);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24);
+}
+
+.cos-page-tab-btn[aria-current="page"] svg {
+  color: #ffffff !important;
 }
 
 .cos-workspace-frame {

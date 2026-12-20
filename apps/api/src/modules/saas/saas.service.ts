@@ -160,18 +160,44 @@ export class SaasService {
     this.assertPlatformAdmin(actor);
     return this.dbService.withTenant({ isPlatformAdmin: true, userId: actor.userId }, async (tx) => {
       const orgs = await tx.select().from(organizations).orderBy(desc(organizations.createdAt));
+      const schoolRows = await tx
+        .select({
+          id: schools.id,
+          organizationId: schools.organizationId,
+          code: schools.code,
+          name: schools.name,
+          boardAffiliation: schools.boardAffiliation,
+          schoolGroupId: schools.schoolGroupId,
+          status: schools.status,
+        })
+        .from(schools);
+      const campusRows = await tx
+        .select({
+          id: campuses.id,
+          organizationId: campuses.organizationId,
+          schoolId: campuses.schoolId,
+          code: campuses.code,
+          name: campuses.name,
+          city: campuses.city,
+          status: campuses.status,
+        })
+        .from(campuses);
       const subs = await tx.select().from(subscriptions);
       const openIncidents = await tx.select().from(incidents).orderBy(desc(incidents.startedAt));
       const planRows = await tx.select().from(plans);
       return {
         metrics: {
           totalOrganizations: orgs.length,
+          totalSchools: schoolRows.length,
+          totalCampuses: campusRows.length,
           activeSubscriptions: subs.filter((s) => s.status === 'active').length,
           trialSubscriptions: subs.filter((s) => s.status === 'trial').length,
           suspendedSubscriptions: subs.filter((s) => s.status === 'suspended').length,
           openIncidents: openIncidents.filter((i) => i.status !== 'resolved').length,
         },
         organizations: orgs,
+        schools: schoolRows,
+        campuses: campusRows,
         subscriptions: subs,
         plans: planRows,
         incidents: openIncidents,
