@@ -24,7 +24,7 @@ test('End-to-end Phase 18 Hardening & DR flow: Retention -> Legal Hold -> KMS Ro
   await page.getByLabel('Owner Email').fill(`dpo-${uid}@nalanda.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('NalStrong#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/compliance');
   await expect(

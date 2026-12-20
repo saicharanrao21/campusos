@@ -27,7 +27,9 @@ test('End-to-end DB-backed org onboarding, school creation, MFA setup, and audit
   await page.getByLabel('Password (minimum 10 characters)').fill('KakatiyaPass#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
 
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
+  // Navigate to /security to verify org/school hierarchy, school creation, MFA setup, and audit trail
+  await page.goto('/security');
   await expect(page.getByText(`Kakatiya Trust ${uid}`)).toBeVisible();
   await expect(page.getByText('GVS · Kakatiya Public School')).toBeVisible();
 

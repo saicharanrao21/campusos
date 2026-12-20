@@ -22,12 +22,14 @@ export function setStoredTokens(accessToken: string, refreshToken?: string | nul
   if (refreshToken) {
     window.sessionStorage.setItem(REFRESH_KEY, refreshToken);
   }
+  window.dispatchEvent(new Event('campusos:auth-changed'));
 }
 
 export function clearStoredTokens(): void {
   if (typeof window === 'undefined') return;
   window.sessionStorage.removeItem(ACCESS_KEY);
   window.sessionStorage.removeItem(REFRESH_KEY);
+  window.dispatchEvent(new Event('campusos:auth-changed'));
 }
 
 async function refreshAccessTokenOnce(): Promise<string | null> {

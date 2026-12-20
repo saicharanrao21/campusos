@@ -24,7 +24,7 @@ test('End-to-end Exams & Curriculum flow: Outcome -> Term & Exam -> Marks Entry 
   await page.getByLabel('Owner Email').fill(`lakshmi-${uid}@godavari.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('GodavariStrong#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/setup');
   await page.getByRole('button', { name: 'Save Academic Year' }).click();

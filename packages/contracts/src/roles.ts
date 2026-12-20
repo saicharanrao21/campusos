@@ -535,3 +535,54 @@ export const TenantScopeSchema = z.object({
 });
 
 export type TenantScope = z.infer<typeof TenantScopeSchema>;
+
+/**
+ * Single authoritative landing-route map for every system role (ROLE-001..ROLE-039).
+ * Custom organization roles (CUST-*) fall back to `/workspaces`.
+ */
+export const ROLE_HOME_ROUTES: Record<RoleId, string> = {
+  'ROLE-001': '/super-admin',
+  'ROLE-002': '/erp',
+  'ROLE-003': '/erp',
+  'ROLE-004': '/erp',
+  'ROLE-005': '/erp',
+  'ROLE-006': '/erp',
+  'ROLE-007': '/exams',
+  'ROLE-008': '/admissions',
+  'ROLE-009': '/operations',
+  'ROLE-010': '/finance',
+  'ROLE-011': '/hr',
+  'ROLE-012': '/attendance',
+  'ROLE-013': '/operations',
+  'ROLE-014': '/transport',
+  'ROLE-015': '/transport',
+  'ROLE-016': '/students',
+  'ROLE-017': '/portal',
+  'ROLE-018': '/portal',
+  'ROLE-019': '/compliance',
+  'ROLE-020': '/super-admin',
+  'ROLE-021': '/operations',
+  'ROLE-022': '/operations',
+  'ROLE-023': '/operations',
+  'ROLE-024': '/setup',
+  'ROLE-025': '/finance',
+  'ROLE-026': '/exams',
+  'ROLE-027': '/attendance',
+  'ROLE-028': '/extensions',
+  'ROLE-029': '/extensions',
+  'ROLE-030': '/operations',
+  'ROLE-031': '/transport',
+  'ROLE-032': '/operations',
+  'ROLE-033': '/site',
+  'ROLE-034': '/lms',
+  'ROLE-035': '/extensions',
+  'ROLE-036': '/operations',
+  'ROLE-037': '/operations',
+  'ROLE-038': '/operations',
+  'ROLE-039': '/operations',
+};
+
+export function resolveRoleHomeRoute(roleId: string | null | undefined): string {
+  if (!roleId) return '/erp';
+  return (ROLE_HOME_ROUTES as Record<string, string>)[roleId] ?? '/workspaces';
+}

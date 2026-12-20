@@ -24,6 +24,7 @@ import {
   PermissionDeniedPanel,
   QuickAccessGrid,
   RuleNote,
+  SideDrawer,
   StatusBadge,
   ToastLiveRegion,
   type DataColumn,
@@ -54,6 +55,16 @@ interface CampusRow {
   city?: string | null;
   status: string;
 }
+interface SubscriptionRow {
+  id: string;
+  organizationId: string;
+  planCode: string;
+  status: string;
+  billingCycle: string;
+  trialEndsAt?: string | null;
+  currentPeriodEnd?: string | null;
+  graceEndsAt?: string | null;
+}
 interface OverviewPayload {
   metrics: {
     totalOrganizations: number;
@@ -67,6 +78,7 @@ interface OverviewPayload {
   organizations: OrgRow[];
   schools?: SchoolRow[];
   campuses?: CampusRow[];
+  subscriptions?: SubscriptionRow[];
   plans: { code: string; name: string; maxSchools: number; maxCampuses: number }[];
 }
 interface DlqRow { id: string; eventType: string; attempts: number; correlationId: string; createdAt: string }
@@ -112,6 +124,7 @@ export default function SuperAdminPage() {
   const [loading, setLoading] = useState(false);
   const [hasToken, setHasToken] = useState(false);
   const [search, setSearch] = useState('');
+  const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
 
   // Interactive write form states (exact CreatePlanSchema, AssignSubscriptionSchema, IssueSaasInvoiceSchema, UpsertFeatureFlagSchema, CreateIncidentSchema)
   const [planCode, setPlanCode] = useState('');
@@ -198,7 +211,37 @@ export default function SuperAdminPage() {
     { key: 'name', header: 'Organization', render: (r) => <strong>{r.name}</strong> },
     { key: 'slug', header: 'Slug', render: (r) => <code>{r.slug}</code> },
     { key: 'status', header: 'Status', render: (r) => <StatusBadge label={r.status} tone={r.status === 'active' ? 'success' : 'warning'} /> },
+    {
+      key: 'actions',
+      header: 'Inspect',
+      render: (r) => (
+        <Button
+          variant="secondary"
+          onClick={() => setSelectedOrgId(r.id)}
+          style={{ minHeight: 36, fontSize: 12.5, padding: '0 12px' }}
+        >
+          View Details
+        </Button>
+      ),
+    },
   ];
+
+  const selectedOrg = useMemo(
+    () => (data?.organizations ?? []).find((o) => o.id === selectedOrgId) ?? null,
+    [data?.organizations, selectedOrgId],
+  );
+  const selectedOrgSchools = useMemo(
+    () => (data?.schools ?? []).filter((s) => s.organizationId === selectedOrgId),
+    [data?.schools, selectedOrgId],
+  );
+  const selectedOrgCampuses = useMemo(
+    () => (data?.campuses ?? []).filter((c) => c.organizationId === selectedOrgId),
+    [data?.campuses, selectedOrgId],
+  );
+  const selectedOrgSub = useMemo(
+    () => (data?.subscriptions ?? []).find((s) => s.organizationId === selectedOrgId) ?? null,
+    [data?.subscriptions, selectedOrgId],
+  );
 
   const planRows: PlanRow[] = (data?.plans ?? []).map((p) => ({ id: p.code, ...p }));
   const planCols: DataColumn<PlanRow>[] = [
@@ -606,12 +649,15 @@ export default function SuperAdminPage() {
                         <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)' }}>
                           {org?.name ?? 'Tenant Org'} · Code: <code>{sch.code}</code> · {sch.boardAffiliation} · {cmpCount} campus{cmpCount === 1 ? '' : 'es'}
                         </div>
-                        <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-                          <Link href="/erp" className="cos-btn cos-btn-primary" style={{ minHeight: 36, fontSize: 12.5, padding: '0 12px' }}>
-                            Open School ERP →
-                          </Link>
-                          <Link href="/setup" className="cos-btn cos-btn-secondary" style={{ minHeight: 36, fontSize: 12.5, padding: '0 10px' }}>
-                            Setup
+                        <div style={{ display: 'flex', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
+                          <Button
+                            onClick={() => setSelectedOrgId(sch.organizationId)}
+                            style={{ minHeight: 36, fontSize: 12.5, padding: '0 12px' }}
+                          >
+                            Tenant Details
+                          </Button>
+                          <Link href="/erp" className="cos-btn cos-btn-secondary" style={{ minHeight: 36, fontSize: 12.5, padding: '0 12px' }}>
+                            School ERP →
                           </Link>
                         </div>
                       </article>
@@ -830,6 +876,115 @@ export default function SuperAdminPage() {
           </>
         ) : null}
       </div>
+
+      <SideDrawer
+        open={Boolean(selectedOrg)}
+        title={selectedOrg ? `${selectedOrg.name} — Tenant Profile` : 'Tenant Profile'}
+        onClose={() => setSelectedOrgId(null)}
+      >
+        {selectedOrg ? (
+          <div style={{ display: 'grid', gap: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <div>
+                <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)' }}>Organization Slug</div>
+                <code>{selectedOrg.slug}</code>
+              </div>
+              <StatusBadge label={selectedOrg.status} tone={selectedOrg.status === 'active' ? 'success' : 'warning'} />
+            </div>
+
+            <div style={{ border: '1px solid var(--cos-border)', borderRadius: 12, padding: 12, background: 'var(--cos-canvas)', display: 'grid', gap: 6 }}>
+              <strong>Subscription &amp; Billing State</strong>
+              {selectedOrgSub ? (
+                <>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <StatusBadge label={selectedOrgSub.planCode} tone="neutral" />
+                    <StatusBadge label={selectedOrgSub.status} tone={selectedOrgSub.status === 'active' ? 'success' : 'warning'} />
+                    <span style={{ fontSize: 12.5, color: 'var(--cos-text-secondary)' }}>{selectedOrgSub.billingCycle}</span>
+                  </div>
+                  <div style={{ fontSize: 12.5, color: 'var(--cos-text-secondary)' }}>
+                    {selectedOrgSub.currentPeriodEnd ? `Period ends: ${selectedOrgSub.currentPeriodEnd.slice(0, 10)}` : 'Period active'}
+                    {selectedOrgSub.trialEndsAt ? ` · Trial ends: ${selectedOrgSub.trialEndsAt.slice(0, 10)}` : ''}
+                    {selectedOrgSub.graceEndsAt ? ` · Grace ends: ${selectedOrgSub.graceEndsAt.slice(0, 10)}` : ''}
+                  </div>
+                </>
+              ) : (
+                <div style={{ fontSize: 12.5, color: 'var(--cos-text-secondary)' }}>
+                  No subscription assigned yet. Use Assign Plan below to provision entitlements.
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'grid', gap: 8 }}>
+              <strong>Schools &amp; Campuses ({selectedOrgSchools.length} school{selectedOrgSchools.length === 1 ? '' : 's'} · {selectedOrgCampuses.length} campus{selectedOrgCampuses.length === 1 ? '' : 'es'})</strong>
+              {selectedOrgSchools.length === 0 ? (
+                <div style={{ fontSize: 13, color: 'var(--cos-text-secondary)' }}>No schools registered under this organization yet.</div>
+              ) : (
+                selectedOrgSchools.map((sch) => {
+                  const childCampuses = selectedOrgCampuses.filter((c) => c.schoolId === sch.id);
+                  return (
+                    <div key={sch.id} style={{ border: '1px solid var(--cos-border)', borderRadius: 12, padding: 10, display: 'grid', gap: 6 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                        <strong>{sch.name}</strong>
+                        <StatusBadge label={sch.code} tone="neutral" />
+                      </div>
+                      <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)' }}>
+                        Board: {sch.boardAffiliation} · Status: {sch.status}
+                      </div>
+                      {childCampuses.length > 0 ? (
+                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, color: 'var(--cos-text-primary)' }}>
+                          {childCampuses.map((cmp) => (
+                            <li key={cmp.id}>
+                              {cmp.name} (<code>{cmp.code}</code>{cmp.city ? ` · ${cmp.city}` : ''})
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)' }}>No campuses linked.</div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div style={{ display: 'grid', gap: 8 }}>
+              <strong>Quick Commercial Actions</strong>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <Button
+                  onClick={() => {
+                    setSubOrgId(selectedOrg.id);
+                    setTab('plans');
+                    setSelectedOrgId(null);
+                  }}
+                >
+                  Assign Plan / Transition
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setSubOrgId(selectedOrg.id);
+                    setTab('plans');
+                    setSelectedOrgId(null);
+                  }}
+                >
+                  Issue GST Invoice
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setTab('security');
+                    setSelectedOrgId(null);
+                  }}
+                >
+                  Support Access Grants
+                </Button>
+              </div>
+            </div>
+
+            <RuleNote text="Tenant PII Isolation: Platform Admin (ROLE-001) manages commercial subscriptions, plans, feature flags, and incidents. Viewing student, parent, medical, or fee ledger records inside a school requires a School Admin session or an explicitly approved, time-bound Support Access Grant." />
+          </div>
+        ) : null}
+      </SideDrawer>
     </AppShell>
   );
 }

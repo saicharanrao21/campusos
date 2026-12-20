@@ -25,7 +25,7 @@ test('End-to-end Finance flow: Fee Head -> Structure -> Demand -> Collection -> 
   await page.getByLabel('Owner Email').fill(`venkat-${uid}@cauvery.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('CauveryStrong#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/setup');
   await page.getByRole('button', { name: 'Save Academic Year' }).click();

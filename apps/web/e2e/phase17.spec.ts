@@ -24,7 +24,7 @@ test('End-to-end Analytics & Safe AI flow: Report Builder -> Safe AI Guardrail -
   await page.getByLabel('Owner Email').fill(`meera-${uid}@saraswati.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('SaraStrong#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/analytics');
   await expect(

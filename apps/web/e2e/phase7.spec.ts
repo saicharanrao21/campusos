@@ -25,7 +25,7 @@ test('End-to-end Attendance & Offline Sync queue survives page reload and protec
   await page.getByLabel('Owner Email').fill(`padma-${uid}@vamsi.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('VamsiStrong#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/setup');
   await page.getByRole('button', { name: 'Save Academic Year' }).click();

@@ -24,7 +24,7 @@ test('End-to-end Communication Hub flow: Credits -> DLT Template -> Outage Simul
   await page.getByLabel('Owner Email').fill(`sita-${uid}@krishna.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('KrishnaStrong#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/communications');
   await expect(page.getByRole('heading', { name: 'Communication Hub, DLT & Failover Delivery' })).toBeVisible();

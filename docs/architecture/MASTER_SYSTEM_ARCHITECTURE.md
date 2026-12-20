@@ -31,7 +31,7 @@ flowchart TB
   subgraph Backend["API Modular Monolith (apps/api)"]
     Guards["AuthSessionGuard -> PermissionsGuard (fail-closed)"]
     RateLimit["RedisService Rate Limiter (in-memory fallback)"]
-    Modules["21 NestJS Domain Modules (23 controllers, 338 routes)"]
+    Modules["21 NestJS Domain Modules (23 controllers, 343 routes)"]
     Infra["OutboxRelayService (EventEmitter SSE) + Adapters"]
   end
 

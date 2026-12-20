@@ -10,7 +10,18 @@ import {
   FormSection,
   StatusBadge,
 } from '@campusos/ui';
+import { resolveRoleHomeRoute } from '@campusos/contracts';
 import { apiFetch, setStoredTokens } from '../../lib/api-client';
+
+function resolveSafeNextRoute(roleId: string | undefined): string {
+  if (typeof window !== 'undefined') {
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next && next.startsWith('/') && !next.startsWith('//')) {
+      return next;
+    }
+  }
+  return resolveRoleHomeRoute(roleId);
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -57,7 +68,14 @@ export default function LoginPage() {
         setMfaPrompted(true);
       } else if (res.accessToken) {
         setStoredTokens(res.accessToken, res.refreshToken);
-        router.push('/security');
+        let roleId: string | undefined;
+        try {
+          const me = await apiFetch<{ roleId: string }>('/auth/me', { token: res.accessToken });
+          roleId = me.roleId;
+        } catch {
+          // Fall back to default role router
+        }
+        router.push(resolveSafeNextRoute(roleId));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed');
@@ -89,7 +107,7 @@ export default function LoginPage() {
         }),
       });
       setStoredTokens(res.accessToken, res.refreshToken);
-      router.push('/security');
+      router.push(resolveSafeNextRoute('ROLE-002'));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Organization onboarding failed');
     } finally {

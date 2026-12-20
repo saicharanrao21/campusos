@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useId, useMemo, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -70,11 +70,23 @@ export interface AppShellProps {
   children: React.ReactNode;
 }
 
+export interface CampusOsSessionUser {
+  userId: string;
+  roleId: string;
+  roleName: string;
+  permissions: readonly string[];
+  isPlatformRole: boolean;
+  onSignOut?: () => void;
+}
+
+export const CampusOsSessionContext = createContext<CampusOsSessionUser | null>(null);
+
 interface SidebarNavLink {
   href: string;
   label: string;
   tabId?: string;
   badge?: string;
+  requiredAnyPermissions?: readonly string[];
   icon: React.ReactNode;
 }
 
@@ -146,54 +158,54 @@ export const SCHOOL_ERP_NAV_GROUPS: readonly SidebarNavGroup[] = [
     id: 's-students',
     title: 'Students',
     links: [
-      { href: '/admissions', label: 'Admissions CRM', icon: <UserPlus size={15} aria-hidden="true" /> },
-      { href: '/students', label: 'Students 360 & Health', icon: <Users size={15} aria-hidden="true" /> },
+      { href: '/admissions', label: 'Admissions CRM', requiredAnyPermissions: ['admissions:manage', 'admissions:assess', 'admissions:offer', 'admissions:report:read', 'org:manage'], icon: <UserPlus size={15} aria-hidden="true" /> },
+      { href: '/students', label: 'Students 360 & Health', requiredAnyPermissions: ['students:read', 'students:health:read', 'students:gatepass:manage', 'family:children:read', 'student:self:read', 'org:manage'], icon: <Users size={15} aria-hidden="true" /> },
     ],
   },
   {
     id: 's-academics',
     title: 'Academics',
     links: [
-      { href: '/setup', label: 'School Setup & Sessions', icon: <Settings size={15} aria-hidden="true" /> },
-      { href: '/attendance', label: 'Attendance & Timetable', icon: <CalendarClock size={15} aria-hidden="true" /> },
-      { href: '/exams', label: 'Exams, CBT & Report Cards', icon: <GraduationCap size={15} aria-hidden="true" /> },
-      { href: '/lms', label: 'LMS & Live Classes', icon: <BookOpen size={15} aria-hidden="true" /> },
+      { href: '/setup', label: 'School Setup & Sessions', requiredAnyPermissions: ['school:setup:manage', 'campus:setup:manage', 'schools:manage', 'org:manage'], icon: <Settings size={15} aria-hidden="true" /> },
+      { href: '/attendance', label: 'Attendance & Timetable', requiredAnyPermissions: ['academics:attendance:mark', 'academics:attendance:correct_approve', 'academics:timetable:manage', 'academics:leave:approve', 'principal:dashboard:read', 'org:manage'], icon: <CalendarClock size={15} aria-hidden="true" /> },
+      { href: '/exams', label: 'Exams, CBT & Report Cards', requiredAnyPermissions: ['exams:schedule:manage', 'exams:marks:entry', 'exams:publish', 'exams:cbt:attempt', 'student:academics:read', 'principal:dashboard:read', 'org:manage'], icon: <GraduationCap size={15} aria-hidden="true" /> },
+      { href: '/lms', label: 'LMS & Live Classes', requiredAnyPermissions: ['lms:courses:manage', 'lms:learn', 'student:homework:submit', 'academics:curriculum:manage', 'org:manage'], icon: <BookOpen size={15} aria-hidden="true" /> },
     ],
   },
   {
     id: 's-finance',
     title: 'Finance',
     links: [
-      { href: '/finance', label: 'Fees, Collections & Ledger', icon: <IndianRupee size={15} aria-hidden="true" /> },
+      { href: '/finance', label: 'Fees, Collections & Ledger', requiredAnyPermissions: ['finance:structures:manage', 'finance:collection:record', 'finance:refund:approve', 'finance:ledger:read', 'family:fees:pay', 'org:manage'], icon: <IndianRupee size={15} aria-hidden="true" /> },
     ],
   },
   {
     id: 's-hr',
     title: 'HR & Staff',
     links: [
-      { href: '/hr', label: 'Staff, Leave & Payroll', icon: <Users size={15} aria-hidden="true" /> },
-      { href: '/extensions', label: 'Roles, PTM & Procurement', badge: '39', icon: <Settings size={15} aria-hidden="true" /> },
+      { href: '/hr', label: 'Staff, Leave & Payroll', requiredAnyPermissions: ['hr:staff:manage', 'hr:attendance:manage', 'hr:leave:approve', 'hr:salary:read', 'hr:payroll:run', 'org:manage'], icon: <Users size={15} aria-hidden="true" /> },
+      { href: '/extensions', label: 'Roles, PTM & Procurement', badge: '39', requiredAnyPermissions: ['roles:assign', 'org:manage', 'operations:manage', 'hr:staff:manage', 'communication:send', 'family:children:read'], icon: <Settings size={15} aria-hidden="true" /> },
     ],
   },
   {
     id: 's-ops',
     title: 'Campus Operations',
     links: [
-      { href: '/transport', label: 'Transport & Live GPS', icon: <Bus size={15} aria-hidden="true" /> },
-      { href: '/operations', label: 'Library, Hostel & Canteen', icon: <Wrench size={15} aria-hidden="true" /> },
-      { href: '/communications', label: 'Communication Hub', icon: <Mail size={15} aria-hidden="true" /> },
-      { href: '/site', label: 'School Website CMS', icon: <Building2 size={15} aria-hidden="true" /> },
+      { href: '/transport', label: 'Transport & Live GPS', requiredAnyPermissions: ['transport:fleet:manage', 'transport:trips:monitor', 'transport:trip:run', 'family:transport:read', 'org:manage'], icon: <Bus size={15} aria-hidden="true" /> },
+      { href: '/operations', label: 'Library, Hostel & Canteen', requiredAnyPermissions: ['operations:library:manage', 'operations:manage', 'operations:clinic:manage', 'operations:facilities:book', 'students:gatepass:manage', 'org:manage'], icon: <Wrench size={15} aria-hidden="true" /> },
+      { href: '/communications', label: 'Communication Hub', requiredAnyPermissions: ['communication:send', 'communication:policy:manage', 'communication:ledger:read', 'communication:inbox:read', 'org:manage'], icon: <Mail size={15} aria-hidden="true" /> },
+      { href: '/site', label: 'School Website CMS', requiredAnyPermissions: ['lms:courses:manage', 'schools:manage', 'org:manage'], icon: <Building2 size={15} aria-hidden="true" /> },
     ],
   },
   {
     id: 's-reports',
     title: 'Reports & Settings',
     links: [
-      { href: '/analytics', label: 'Reports, BI & Safe AI', icon: <BarChart3 size={15} aria-hidden="true" /> },
-      { href: '/migration', label: 'Import / Export Studio', icon: <FileSpreadsheet size={15} aria-hidden="true" /> },
-      { href: '/integrations', label: 'Biometrics & Tally', icon: <Plug size={15} aria-hidden="true" /> },
-      { href: '/compliance', label: 'DPDP, KMS & DR', icon: <DatabaseBackup size={15} aria-hidden="true" /> },
-      { href: '/billing', label: 'Plan & GST Billing', icon: <CreditCard size={15} aria-hidden="true" /> },
+      { href: '/analytics', label: 'Reports, BI & Safe AI', requiredAnyPermissions: ['analytics:read', 'analytics:reports:build', 'principal:dashboard:read', 'org:manage'], icon: <BarChart3 size={15} aria-hidden="true" /> },
+      { href: '/migration', label: 'Import / Export Studio', requiredAnyPermissions: ['migration:manage', 'tenant:export:run', 'org:manage'], icon: <FileSpreadsheet size={15} aria-hidden="true" /> },
+      { href: '/integrations', label: 'Biometrics & Tally', requiredAnyPermissions: ['integrations:manage', 'integrations:tally:manage', 'integrations:regulatory:export', 'org:manage'], icon: <Plug size={15} aria-hidden="true" /> },
+      { href: '/compliance', label: 'DPDP, KMS & DR', requiredAnyPermissions: ['privacy:dsr:approve', 'privacy:legal_hold:manage', 'audit:read', 'ops:dr:run', 'org:manage'], icon: <DatabaseBackup size={15} aria-hidden="true" /> },
+      { href: '/billing', label: 'Plan & GST Billing', requiredAnyPermissions: ['org:manage', 'schools:manage', 'finance:ledger:read'], icon: <CreditCard size={15} aria-hidden="true" /> },
       { href: '/security', label: 'Security, MFA & Audit', icon: <ShieldCheck size={15} aria-hidden="true" /> },
     ],
   },
@@ -242,6 +254,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const mainId = useId();
+  const session = useContext(CampusOsSessionContext);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [moduleFilter, setModuleFilter] = useState('');
@@ -264,14 +277,26 @@ export function AppShell({
 
   const filteredGroups = useMemo(() => {
     const q = moduleFilter.trim().toLowerCase();
-    if (!q) return navGroups;
     return navGroups
       .map((g) => ({
         ...g,
-        links: g.links.filter((l) => `${l.label} ${l.href} ${g.title}`.toLowerCase().includes(q)),
+        links: g.links.filter((l) => {
+          if (q && !`${l.label} ${l.href} ${g.title}`.toLowerCase().includes(q)) return false;
+          // Permission-filter School ERP links when signed in (UX layer; backend PermissionsGuard enforces security).
+          if (
+            session &&
+            resolvedMode === 'school' &&
+            !session.isPlatformRole &&
+            l.requiredAnyPermissions &&
+            l.requiredAnyPermissions.length > 0
+          ) {
+            return l.requiredAnyPermissions.some((p) => session.permissions.includes(p));
+          }
+          return true;
+        }),
       }))
       .filter((g) => g.links.length > 0);
-  }, [moduleFilter, navGroups]);
+  }, [moduleFilter, navGroups, session, resolvedMode]);
 
   const mobileSlice = navItems.slice(0, 4);
 
@@ -512,10 +537,14 @@ export function AppShell({
                 <span>Portals &amp; Help</span>
               </div>
               <div style={{ fontSize: 12, color: 'var(--cos-text-secondary)', marginTop: 4, lineHeight: 1.6 }}>
-                <a href={resolvedMode === 'platform' ? '/erp' : '/super-admin'} style={{ color: 'var(--cos-brand-700)', fontWeight: 700, textDecoration: 'underline' }}>
-                  {resolvedMode === 'platform' ? 'School ERP' : 'Super Admin'}
-                </a>{' '}
-                ·{' '}
+                {!session || session.isPlatformRole ? (
+                  <>
+                    <a href={resolvedMode === 'platform' ? '/erp' : '/super-admin'} style={{ color: 'var(--cos-brand-700)', fontWeight: 700, textDecoration: 'underline' }}>
+                      {resolvedMode === 'platform' ? 'School ERP' : 'Super Admin'}
+                    </a>{' '}
+                    ·{' '}
+                  </>
+                ) : null}
                 <a href="/portal" style={{ color: 'var(--cos-brand-700)', fontWeight: 700, textDecoration: 'underline' }}>
                   Parent
                 </a>{' '}
@@ -524,9 +553,19 @@ export function AppShell({
                   Help
                 </a>{' '}
                 ·{' '}
-                <a href="/login" style={{ color: 'var(--cos-brand-700)', fontWeight: 700, textDecoration: 'underline' }}>
-                  Sign In
-                </a>
+                {session ? (
+                  <button
+                    type="button"
+                    onClick={() => session.onSignOut?.()}
+                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--cos-brand-700)', fontWeight: 700, textDecoration: 'underline', fontSize: 12 }}
+                  >
+                    Sign Out
+                  </button>
+                ) : (
+                  <a href="/login" style={{ color: 'var(--cos-brand-700)', fontWeight: 700, textDecoration: 'underline' }}>
+                    Sign In
+                  </a>
+                )}
               </div>
             </div>
             {footerNote ? (
@@ -627,10 +666,31 @@ export function AppShell({
                 />
               </a>
 
-              <a href="/security" className="cos-btn cos-btn-ghost" style={{ padding: '0 12px' }}>
-                <UserCircle2 size={18} aria-hidden="true" />
-                <span>Account</span>
-              </a>
+              {session ? (
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <a
+                    href="/security"
+                    className="cos-btn cos-btn-ghost"
+                    style={{ padding: '0 10px', fontSize: 12.5, background: '#f5f6ff', borderRadius: 999 }}
+                  >
+                    <UserCircle2 size={17} aria-hidden="true" />
+                    <span>{session.roleName}</span>
+                  </a>
+                  <button
+                    type="button"
+                    className="cos-btn cos-btn-secondary"
+                    style={{ minHeight: 38, padding: '0 12px', fontSize: 12.5 }}
+                    onClick={() => session.onSignOut?.()}
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              ) : (
+                <a href="/login" className="cos-btn cos-btn-ghost" style={{ padding: '0 12px' }}>
+                  <UserCircle2 size={18} aria-hidden="true" />
+                  <span>Sign In</span>
+                </a>
+              )}
             </div>
           </div>
 

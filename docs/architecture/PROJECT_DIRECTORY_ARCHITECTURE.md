@@ -13,7 +13,7 @@ d:\Flutter\SCHOOL APP\
 │   │   ├── src/config/                   # env.ts (Zod env loader)
 │   │   ├── src/database/                 # db.module.ts, rls.ts, schema/ (20), migrations/ (40 up+down)
 │   │   ├── src/infrastructure/           # redis, outbox-relay, storage, email, payment-gateway, external-adapters
-│   │   ├── src/modules/                  # 21 domain modules (23 controllers, 338 routes)
+│   │   ├── src/modules/                  # 21 domain modules (23 controllers, 343 routes)
 │   │   ├── src/security/                 # permissions.guard.ts
 │   │   └── test/                         # 21 API integration test files
 │   ├── web/                              # Next.js 16 App Router Web ERP + Super Admin (57 src files)

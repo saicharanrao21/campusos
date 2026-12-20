@@ -337,3 +337,8 @@ POST,/api/v1/transport/trips/:id/complete,transport,transport.controller.ts,comp
 POST,/api/v1/transport/trips/:id/gps,transport,transport.controller.ts,recordGps,80,ANY_PERM,transport:trip:run | transport:trips:monitor,/transport,NONE,NONE,NONE,CONSUMED
 POST,/api/v1/transport/trips/start,transport,transport.controller.ts,startTrip,70,ANY_PERM,transport:trip:run | transport:trips:monitor,/transport,campusos_core,driver_app,NONE,CONSUMED
 POST,/api/v1/transport/vehicles,transport,transport.controller.ts,createVehicle,49,ALL_PERM,transport:fleet:manage,/transport,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/extensions/outbox/dead-letter,extensions,extensions.controller.ts,listDeadLetter,375,ANY_PERM,platform:incidents:manage | platform:tenants:manage | org:manage | audit:read,/super-admin,NONE,NONE,NONE,CONSUMED
+POST,/api/v1/extensions/outbox/:id/replay,extensions,extensions.controller.ts,replayDeadLetter,381,ANY_PERM,platform:incidents:manage | platform:tenants:manage | org:manage,/super-admin,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/extensions/workspace-summary,extensions,extensions.controller.ts,workspaceSummary,388,AUTH_ONLY,NONE,/workspaces,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/extensions/workspace-queues,extensions,extensions.controller.ts,workspaceQueues,394,AUTH_ONLY,NONE,/workspaces,NONE,NONE,NONE,CONSUMED
+GET,/api/v1/students/family/children,students,students.controller.ts,familyChildren,71,ANY_PERM,family:children:read | student:self:read,/portal,campusos_core,parent_app,NONE,CONSUMED

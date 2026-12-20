@@ -27,7 +27,7 @@ test('End-to-end org commercial billing, domain verification, white-label brandi
   await page.getByLabel('Password (minimum 10 characters)').fill('GodavariPass#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
 
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   // Navigate to Billing & Commercial console
   await page.goto('/billing');

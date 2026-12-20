@@ -26,7 +26,7 @@ test('End-to-end HR & Payroll flow: Director Blocked From Salaries -> Invite HR 
   await page.getByLabel('Owner Email').fill(`raghav-${uid}@bhadra.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('BhadraStrong#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/hr');
   await expect(page.getByRole('heading', { name: 'HR, Staff Attendance & Statutory Payroll' })).toBeVisible();
@@ -69,15 +69,20 @@ test('End-to-end HR & Payroll flow: Director Blocked From Salaries -> Invite HR 
     data: { token: invJson.inviteToken, displayName: 'Aruna HR Manager', password: 'HrStrongPassword#2026' },
   });
 
-  // Sign in as HR Manager via /login
+  // Sign in as HR Manager via /login — lands directly on /hr home route
   await page.goto('/login');
   await page.getByLabel('Work Email').fill(hrEmail);
   await page.getByLabel('Password').fill('HrStrongPassword#2026');
   await page.locator('form button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/hr/);
 
-  // 3. HR Manager opens /hr -> configures salary -> runs locked payroll -> verifies post-payroll attendance correction blocks 409!
-  await page.goto('/hr');
+  // 3. Verify role badge + Sign Out + permission-filtered School ERP sidebar, then run payroll flow
+  await expect(page.getByRole('link', { name: 'HR Manager' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign Out' }).first()).toBeVisible();
+  await expect(page.locator('aside a[href="/transport"]')).toHaveCount(0);
+  await expect(page.locator('aside a[href="/super-admin"]')).toHaveCount(0);
+  await expect(page.locator('aside a[href="/finance"]')).toHaveCount(0);
+  await expect(page.locator('aside a[href="/hr"]')).toBeVisible();
   await page.getByRole('button', { name: 'Attendance & Leaves' }).click();
   await page.getByRole('button', { name: 'Record Staff Present (2026-08-10)' }).click();
   await expect(page.getByText('Logged Biometric Present Day').first()).toBeVisible();
@@ -95,4 +100,10 @@ test('End-to-end HR & Payroll flow: Director Blocked From Salaries -> Invite HR 
   await page.getByRole('button', { name: 'CPD & Exit Settlement' }).click();
   await page.getByRole('button', { name: 'Process Full & Final Exit' }).click();
   await expect(page.getByText('Processed Final Exit & Revoked Staff Access').first()).toBeVisible();
+
+  // 4. Sign Out clears session and returns to /login
+  await page.getByRole('button', { name: 'Sign Out' }).first().click();
+  await expect(page).toHaveURL(/\/login/);
+  const remaining = await page.evaluate(() => window.sessionStorage.getItem('campusos_access_token'));
+  expect(remaining).toBeNull();
 });

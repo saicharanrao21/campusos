@@ -22,7 +22,7 @@ test('End-to-end school setup: academic year, grade, section, and subject', asyn
   await page.getByLabel('Owner Email').fill(`lakshmi-${uid}@saraswati.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('SaraswatiPass#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/setup');
   await expect(page.getByRole('heading', { name: 'School Setup & Academic Structure' })).toBeVisible();

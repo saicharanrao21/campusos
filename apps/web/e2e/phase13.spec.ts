@@ -24,7 +24,7 @@ test('End-to-end Campus Operations: Library Issue/Return -> Hostel -> Inventory 
   await page.getByLabel('Owner Email').fill(`suresh-${uid}@kaveri.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('KaveriStrong#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/setup');
   await page.getByRole('button', { name: 'Save Academic Year' }).click();

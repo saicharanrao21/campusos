@@ -25,7 +25,7 @@ test('End-to-end Migration Studio: CSV error dry-run block -> clean dry-run pass
   await page.getByLabel('Owner Email').fill(`suresh-${uid}@mig.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('MigStrongPass#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/setup');
   await page.getByRole('button', { name: 'Save Academic Year' }).click();

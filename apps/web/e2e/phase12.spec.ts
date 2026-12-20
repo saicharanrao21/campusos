@@ -24,7 +24,7 @@ test('End-to-end Transport flow: Register Bus -> Route & Stops -> Assign Student
   await page.getByLabel('Owner Email').fill(`mohan-${uid}@nila.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('NilaStrong#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/setup');
   await page.getByRole('button', { name: 'Save Academic Year' }).click();

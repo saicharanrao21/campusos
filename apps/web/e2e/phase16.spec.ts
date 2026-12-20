@@ -24,7 +24,7 @@ test('End-to-end Integrations flow: Biometric Pair -> Webhook Dispatch -> KMS Re
   await page.getByLabel('Owner Email').fill(`arjun-${uid}@veda.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('VedaStrong#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   await page.goto('/integrations');
   await expect(page.getByRole('heading', { name: 'Integrations Hub, Edge Agent & Regulatory Exports' })).toBeVisible();

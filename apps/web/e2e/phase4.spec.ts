@@ -32,7 +32,7 @@ test('End-to-end Admissions CRM & Public Applicant Portal flow -> student conver
   await page.getByLabel('Owner Email').fill(`meenakshi-${uid}@vidya.test`);
   await page.getByLabel('Password (minimum 10 characters)').fill('VidyaPass#2026');
   await page.getByRole('button', { name: 'Create Organization & Sign In' }).click();
-  await expect(page).toHaveURL(/\/security/);
+  await expect(page).toHaveURL(/\/erp/);
 
   // 2. Setup AY, Grade 6, Section A via /setup
   await page.goto('/setup');
